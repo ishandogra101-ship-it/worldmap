@@ -6,7 +6,7 @@ import cities from "./cities.json";
 // Files the Wikidata import writes (see .github/workflows/import.yml). Absent
 // until it has run; fetch failures are expected and ignored so the app works on
 // the curated highlights alone.
-const IMPORTED = ["data/rulers.json", "data/figures.json", "data/events.json"];
+const IMPORTED = ["data/people.json", "data/events.json"];
 
 async function fetchImported(path: string): Promise<Entity[]> {
   try {
@@ -21,7 +21,7 @@ async function fetchImported(path: string): Promise<Entity[]> {
 
 /** A bare QID is enough to point at the item page it came from. */
 function withSource(e: Entity): Entity {
-  if (e.source || !/^Q\d+$/.test(e.id)) return e;
+  if (e.source || e.wp || !/^Q\d+$/.test(e.id)) return e;
   return { ...e, source: `https://www.wikidata.org/wiki/${e.id}` };
 }
 
@@ -94,14 +94,24 @@ async function build(): Promise<Entity[]> {
   const curated = [...(highlights as Entity[]), ...(cities as Entity[])];
   const imported = (await Promise.all(IMPORTED.map(fetchImported))).flat();
 
+  // Same Wikipedia article, same subject. The import knows separate terms and
+  // living people, so it wins; it keeps the hand-written sentence if there is one.
+  const written = new Map(curated.filter((e) => e.wp).map((e) => [e.wp!, e]));
+  const covered = new Set<string>();
+  for (const e of imported) {
+    const mine = e.wp ? written.get(e.wp) : undefined;
+    if (mine && mine.kind !== "city") { covered.add(mine.id); e.description = mine.description ?? e.description; }
+  }
+
   const byId = new Map<string, Entity>();
-  for (const e of curated) byId.set(e.id, e);
+  for (const e of curated) if (!covered.has(e.id)) byId.set(e.id, e);
 
   // A curated record carries a written description and a chosen source, so it
   // wins; the imported twin is dropped rather than drawn beside it.
   let suppressed = 0;
   const byKind = new Map<string, Entity[]>();
   for (const e of curated) {
+    if (covered.has(e.id)) continue;
     const list = byKind.get(e.kind);
     if (list) list.push(e); else byKind.set(e.kind, [e]);
   }

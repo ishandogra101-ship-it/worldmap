@@ -1,0 +1,173 @@
+{
+ "note": "Places where the map rightly shows the power in control, not the state whose capital it was.",
+ "list": [
+  {
+   "state": "Netherlands",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Belgium",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Luxembourg",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Norway",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Denmark",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Poland",
+   "holder": "Nazi Germany",
+   "from": 1940,
+   "to": 1944,
+   "why": "Occupied by Germany"
+  },
+  {
+   "state": "Poland",
+   "holder": "Nazi Germany",
+   "from": 1939,
+   "to": 1944,
+   "why": "Occupied"
+  },
+  {
+   "state": "Greece",
+   "holder": "Nazi Germany",
+   "from": 1941,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Yugoslavia",
+   "holder": "Nazi Germany",
+   "from": 1941,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Czechoslovakia",
+   "holder": "Nazi Germany",
+   "from": 1939,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Austria",
+   "holder": "Nazi Germany",
+   "from": 1938,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "France",
+   "holder": "Nazi Germany",
+   "from": 1942,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Hungary",
+   "holder": "Nazi Germany",
+   "from": 1944,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Italy",
+   "holder": "Nazi Germany",
+   "from": 1944,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "San Marino",
+   "holder": "Nazi Germany",
+   "from": 1944,
+   "to": 1944,
+   "why": "Occupied or annexed"
+  },
+  {
+   "state": "Ethiopia",
+   "holder": "British Africa",
+   "from": 1941,
+   "to": 1941,
+   "why": "Liberated by British forces that year"
+  },
+  {
+   "state": "China",
+   "holder": "Empire of Japan",
+   "from": 1937,
+   "to": 1945,
+   "why": "Beijing occupied by Japan"
+  },
+  {
+   "state": "Indonesia",
+   "holder": "Dutch East Indies",
+   "from": 1945,
+   "to": 1949,
+   "why": "Jakarta was retaken by the Dutch; the Republic ruled from Yogyakarta"
+  },
+  {
+   "state": "Transvaal",
+   "holder": "British Africa",
+   "from": 1900,
+   "to": 1909,
+   "why": "Annexed by Britain"
+  },
+  {
+   "state": "Orange Free State",
+   "holder": "British Africa",
+   "from": 1900,
+   "to": 1909,
+   "why": "Annexed by Britain"
+  },
+  {
+   "state": "Jordan",
+   "holder": "British Empire",
+   "from": 1945,
+   "to": 1945,
+   "why": "Independent in 1946"
+  },
+  {
+   "state": "Monaco",
+   "holder": "French F",
+   "from": 1945,
+   "to": 2024,
+   "why": "Too small to draw at this scale"
+  },
+  {
+   "state": "Mecklenburg Schwerin",
+   "holder": "Nazi Germany",
+   "from": 1933,
+   "to": 1949,
+   "why": "Part of Germany since 1871"
+  },
+  {
+   "state": "Mecklenburg Schwerin",
+   "holder": "Union of Soviet",
+   "from": 1933,
+   "to": 1949,
+   "why": "Part of Germany since 1871"
+  }
+ ]
+}

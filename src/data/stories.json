@@ -1,0 +1,341 @@
+[
+ {
+  "id": "berlin",
+  "title": "One street, six governments",
+  "blurb": "East Berlin, 1910 to 1995",
+  "stops": [
+   {
+    "year": 1910,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 4.6,
+    "holder": "German Empire",
+    "caption": "Berlin, 1910. Picture a child born here this year, on the east side of town. The country is the German Empire."
+   },
+   {
+    "year": 1925,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 4.6,
+    "holder": "Weimar Republic",
+    "caption": "She is 15. The emperor is gone and Germany is a republic, smaller than the one she was born in."
+   },
+   {
+    "year": 1938,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 4.6,
+    "holder": "Nazi Germany",
+    "caption": "She is 28. Hitler has been in power for five years, and Austria was annexed this spring."
+   },
+   {
+    "year": 1946,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 6,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "She is 36. Germany has been split between the armies that beat it. Her street is in the Soviet part."
+   },
+   {
+    "year": 1970,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 7,
+    "holder": "German Democratic Republic",
+    "caption": "She is 60 and lives in East Germany. West Berlin is the small patch next door, behind a wall."
+   },
+   {
+    "year": 1995,
+    "lng": 13.55,
+    "lat": 52.55,
+    "zoom": 4.6,
+    "holder": "Federal Republic of Germany",
+    "caption": "She would be 85. The wall came down in 1989 and there is one Germany again. She never had to move house."
+   }
+  ]
+ },
+ {
+  "id": "delhi",
+  "title": "Who sat in Delhi",
+  "blurb": "Eight hundred years of new owners",
+  "stops": [
+   {
+    "year": 1250,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Mamluk Dynasty",
+    "caption": "1250. Delhi is ruled by the Mamluks. The word means \"owned\": the founder of this line had been a slave soldier."
+   },
+   {
+    "year": 1300,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Khalji Dynasty",
+    "caption": "1300. The Khaljis took the throne ten years ago. Alauddin Khalji is sultan."
+   },
+   {
+    "year": 1350,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Tughlaq Dynasty",
+    "caption": "1350. Now the Tughlaqs. Their second sultan once moved the capital from Delhi to Daulatabad, far to the south, and then moved it back."
+   },
+   {
+    "year": 1500,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Lodi Dynasty",
+    "caption": "1500. The Lodis hold Delhi, and much less of India than the Tughlaqs did."
+   },
+   {
+    "year": 1530,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Mughal Empire",
+    "caption": "1530. Babur beat the last Lodi at Panipat in 1526. The Mughals are in."
+   },
+   {
+    "year": 1545,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Sur Empire",
+    "caption": "1545. And out again. Sher Shah Suri beat Babur's son Humayun in 1540 and took Delhi."
+   },
+   {
+    "year": 1700,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.6,
+    "holder": "Mughal Empire",
+    "caption": "1700. The Mughals came back in 1555 and kept going. Aurangzeb, now past 80, is fighting in the Deccan."
+   },
+   {
+    "year": 1800,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.8,
+    "holder": "Mughal Empire",
+    "caption": "1800. There is still a Mughal emperor in Delhi, with very little empire left. Look at who surrounds him."
+   },
+   {
+    "year": 1900,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.6,
+    "holder": "British Raj",
+    "caption": "1900. The last Mughal was exiled to Rangoon after the uprising of 1857. Britain rules India, though from Calcutta, not Delhi."
+   },
+   {
+    "year": 1955,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.8,
+    "holder": "Republic of India",
+    "caption": "1955. Delhi is the capital of a republic. Pakistan is on both sides of it."
+   }
+  ]
+ },
+ {
+  "id": "rome",
+  "title": "Who owned Rome",
+  "blurb": "From the Republic to a united Italy",
+  "stops": [
+   {
+    "year": -100,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.4,
+    "holder": "Roman Republic",
+    "caption": "100 BCE. Rome is a republic. Julius Caesar has just been born."
+   },
+   {
+    "year": 117,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 2.8,
+    "holder": "Roman Empire",
+    "caption": "117. The Roman Empire at its largest, in the year the emperor Trajan died."
+   },
+   {
+    "year": 400,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.4,
+    "holder": "Western Roman Empire",
+    "caption": "400. The empire has been run as two halves since 395. Rome is in the western one, and its emperor does not even live there."
+   },
+   {
+    "year": 510,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.6,
+    "holder": "Ostrogothic Kingdom",
+    "caption": "510. The last western emperor was removed in 476. Italy now has a Gothic king, Theodoric, ruling from Ravenna."
+   },
+   {
+    "year": 560,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.2,
+    "holder": "Eastern Roman Empire",
+    "caption": "560. The eastern half took Rome back under Justinian, after a war that wrecked most of Italy."
+   },
+   {
+    "year": 900,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.6,
+    "holder": "Papal States",
+    "caption": "900. The pope is a ruler with land, as he will be for most of the next thousand years."
+   },
+   {
+    "year": 1810,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.6,
+    "holder": "First French Empire",
+    "caption": "1810. Napoleon has annexed Rome, and the pope is his prisoner."
+   },
+   {
+    "year": 1900,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.4,
+    "holder": "Kingdom of Italy",
+    "caption": "1900. Italian troops entered Rome in 1870 and made it the capital. The pope refused to accept it until 1929."
+   }
+  ]
+ },
+ {
+  "id": "mongols",
+  "title": "The Mongol century",
+  "blurb": "One steppe, then most of Asia",
+  "stops": [
+   {
+    "year": 1207,
+    "lng": 102.8,
+    "lat": 47.2,
+    "zoom": 3.6,
+    "holder": "Mongol Empire",
+    "caption": "1207. A year ago Temujin was named Genghis Khan. This is what he has."
+   },
+   {
+    "year": 1228,
+    "lng": 102.8,
+    "lat": 47.2,
+    "zoom": 2.6,
+    "holder": "Mongol Empire",
+    "caption": "1228. Genghis died last year. His empire already reaches from the Pacific coast to the Caspian Sea."
+   },
+   {
+    "year": 1245,
+    "lng": 30.5,
+    "lat": 50.4,
+    "zoom": 3.2,
+    "holder": "Mongol Empire",
+    "caption": "1245. Kyiv was sacked in 1240. Mongol riders have since been as far as Hungary, and turned back."
+   },
+   {
+    "year": 1259,
+    "lng": 44.4,
+    "lat": 33.3,
+    "zoom": 3.2,
+    "holder": "Mongol Empire",
+    "caption": "1259. Baghdad fell last year, and with it the caliphs who had reigned there for most of five centuries."
+   },
+   {
+    "year": 1280,
+    "lng": 116.4,
+    "lat": 39.9,
+    "zoom": 3,
+    "holder": "Yuan Dynasty",
+    "caption": "1280. Kublai rules all of China. Persia and the western steppe go their own way under his relatives."
+   },
+   {
+    "year": 1300,
+    "lng": 46.3,
+    "lat": 38.1,
+    "zoom": 3.4,
+    "holder": "Ilkhanate",
+    "caption": "1300. The Persian branch. Its khan, Ghazan, has converted to Islam."
+   },
+   {
+    "year": 1370,
+    "lng": 116.4,
+    "lat": 39.9,
+    "zoom": 3,
+    "holder": "Ming Dynasty",
+    "caption": "1370. The Ming took Beijing two years ago and sent the last Yuan emperor back to the steppe."
+   }
+  ]
+ },
+ {
+  "id": "ottomans",
+  "title": "The city in the middle",
+  "blurb": "Constantinople and the Ottomans",
+  "stops": [
+   {
+    "year": 1310,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 5,
+    "holder": "Byzantine Empire",
+    "caption": "1310. Constantinople is Byzantine. The Ottomans are a small patch to the south-east of it."
+   },
+   {
+    "year": 1400,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 4.6,
+    "holder": "Byzantine Empire",
+    "caption": "1400. The Ottomans are now on both sides of the city. The Byzantine emperor is touring Paris and London, asking for help."
+   },
+   {
+    "year": 1453,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 4.6,
+    "holder": "Ottoman Empire",
+    "caption": "1453. Mehmed II takes the city on 29 May. He is 21."
+   },
+   {
+    "year": 1600,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 3,
+    "holder": "Ottoman Empire",
+    "caption": "1600. The city now runs an empire on three continents."
+   },
+   {
+    "year": 1914,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 3.2,
+    "holder": "Ottoman Empire",
+    "caption": "1914. Most of its land in Europe is gone, and all of North Africa. The empire joins the First World War this autumn, on the losing side."
+   },
+   {
+    "year": 1920,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 5,
+    "holder": "Allied-occupied Constantinople",
+    "caption": "1920. British, French and Italian troops occupy the city."
+   },
+   {
+    "year": 1925,
+    "lng": 28.6,
+    "lat": 41.15,
+    "zoom": 4.2,
+    "holder": "Republic of Turkey",
+    "caption": "1925. The troops have left and the sultan has too. Turkey is a republic, with its capital at Ankara."
+   }
+  ]
+ }
+]

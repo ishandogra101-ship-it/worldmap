@@ -1,3 +1,5 @@
+> **Out of date.** This describes the first version of the atlas. The rules now are in `docs/HANDOFF.md`.
+
 # The canonical layer
 
 This directory is the Atlas of Power history database. It is the source of

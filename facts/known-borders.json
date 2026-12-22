@@ -1,0 +1,1193 @@
+{
+"note": "Who held a place in a year. If the map disagrees with any of these, the build fails.",
+"checks": [
+{
+"year": -2500,
+"at": [
+31.25,
+29.85
+],
+"holder": "Egypt"
+},
+{
+"year": -2000,
+"at": [
+68.1,
+27.3
+],
+"holder": "Indus"
+},
+{
+"year": -1750,
+"at": [
+44.4,
+32.5
+],
+"holder": "Babylon"
+},
+{
+"year": -1250,
+"at": [
+32.6,
+25.7
+],
+"holder": "Egypt"
+},
+{
+"year": -500,
+"at": [
+52.9,
+29.9
+],
+"holder": "Achaemenid"
+},
+{
+"year": -300,
+"at": [
+10.2,
+36.8
+],
+"holder": "Carthage"
+},
+{
+"year": -250,
+"at": [
+85.1,
+25.6
+],
+"holder": "Maurya"
+},
+{
+"year": -100,
+"at": [
+12.5,
+41.9
+],
+"holder": "Roman Republic"
+},
+{
+"year": -100,
+"at": [
+108.9,
+34.3
+],
+"holder": "Han"
+},
+{
+"year": 117,
+"at": [
+12.5,
+41.9
+],
+"holder": "^Roman Empire"
+},
+{
+"year": 400,
+"at": [
+85.1,
+25.6
+],
+"holder": "Gupta"
+},
+{
+"year": 400,
+"at": [
+12.5,
+41.9
+],
+"holder": "Western Roman"
+},
+{
+"year": 500,
+"at": [
+12.5,
+41.9
+],
+"holder": "Ostrogoth"
+},
+{
+"year": 550,
+"at": [
+32.9,
+39.9
+],
+"holder": "Eastern Roman|Byzantine"
+},
+{
+"year": 700,
+"at": [
+36.3,
+33.5
+],
+"holder": "Umayyad"
+},
+{
+"year": 750,
+"at": [
+108.9,
+34.3
+],
+"holder": "Tang"
+},
+{
+"year": 800,
+"at": [
+2.35,
+48.85
+],
+"holder": "Franks|Carolingian"
+},
+{
+"year": 850,
+"at": [
+44.4,
+33.3
+],
+"holder": "Abbasid"
+},
+{
+"year": 1050,
+"at": [
+79.1,
+10.8
+],
+"holder": "Chola"
+},
+{
+"year": 1100,
+"at": [
+114.3,
+34.8
+],
+"holder": "Song"
+},
+{
+"year": 1200,
+"at": [
+114.3,
+34.8
+],
+"holder": "Jin"
+},
+{
+"year": 1200,
+"at": [
+113.0,
+28.2
+],
+"holder": "Song"
+},
+{
+"year": 1220,
+"at": [
+102.8,
+47.2
+],
+"holder": "Mongol"
+},
+{
+"year": 1300,
+"at": [
+116.4,
+39.9
+],
+"holder": "Yuan"
+},
+{
+"year": 1250,
+"at": [
+31.25,
+30.05
+],
+"holder": "Mamluk"
+},
+{
+"year": 1360,
+"at": [
+76.5,
+15.3
+],
+"holder": "Vijayanagara"
+},
+{
+"year": 1400,
+"at": [
+116.4,
+39.9
+],
+"holder": "Ming"
+},
+{
+"year": 1450,
+"at": [
+37.6,
+55.75
+],
+"holder": "Mosc"
+},
+{
+"year": 1450,
+"at": [
+116.4,
+39.9
+],
+"holder": "Ming"
+},
+{
+"year": 1460,
+"at": [
+28.95,
+41.08
+],
+"holder": "Ottoman"
+},
+{
+"year": 1480,
+"at": [
+-99.1,
+19.4
+],
+"holder": "Aztec"
+},
+{
+"year": 1500,
+"at": [
+-72,
+-13.5
+],
+"holder": "Inca"
+},
+{
+"year": 1600,
+"at": [
+77.2,
+28.6
+],
+"holder": "Mughal"
+},
+{
+"year": 1600,
+"at": [
+51.7,
+32.65
+],
+"holder": "Safavid"
+},
+{
+"year": 1550,
+"at": [
+0,
+16.3
+],
+"holder": "Songhai"
+},
+{
+"year": 1650,
+"at": [
+31.25,
+30.05
+],
+"holder": "Ottoman"
+},
+{
+"year": 1700,
+"at": [
+77.2,
+28.6
+],
+"holder": "Mughal"
+},
+{
+"year": 1750,
+"at": [
+73.9,
+18.5
+],
+"holder": "Maratha"
+},
+{
+"year": 1700,
+"at": [
+-3.7,
+40.4
+],
+"holder": "Spain|Spanish"
+},
+{
+"year": 1800,
+"at": [
+88.4,
+22.6
+],
+"holder": "East India"
+},
+{
+"year": 1830,
+"at": [
+74.3,
+31.5
+],
+"holder": "Sikh"
+},
+{
+"year": 1850,
+"at": [
+-99.1,
+19.4
+],
+"holder": "Mexico"
+},
+{
+"year": 1850,
+"at": [
+-46.6,
+-23.5
+],
+"holder": "Brazil"
+},
+{
+"year": 1850,
+"at": [
+23.7,
+38.0
+],
+"holder": "Greece"
+},
+{
+"year": 1861,
+"at": [
+-90,
+32.3
+],
+"holder": "Confederate"
+},
+{
+"year": 1863,
+"at": [
+-122,
+37.6
+],
+"holder": "United States"
+},
+{
+"year": 1875,
+"at": [
+13.4,
+52.5
+],
+"holder": "German Empire"
+},
+{
+"year": 1875,
+"at": [
+9.2,
+45.5
+],
+"holder": "Italy"
+},
+{
+"year": 1880,
+"at": [
+72.9,
+19.1
+],
+"holder": "Raj"
+},
+{
+"year": 1900,
+"at": [
+-157.9,
+21.4
+],
+"holder": "United States"
+},
+{
+"year": 1910,
+"at": [
+16.4,
+48.2
+],
+"holder": "Austria-Hungary"
+},
+{
+"year": 1914,
+"at": [
+28.95,
+41.08
+],
+"holder": "Ottoman"
+},
+{
+"year": 1925,
+"at": [
+28.95,
+41.08
+],
+"holder": "Turkey"
+},
+{
+"year": 1930,
+"at": [
+127,
+37.5
+],
+"holder": "Japan"
+},
+{
+"year": 1935,
+"at": [
+44.4,
+33.3
+],
+"holder": "Iraq"
+},
+{
+"year": 1942,
+"at": [
+2.35,
+48.85
+],
+"holder": "Germany"
+},
+{
+"year": 1942,
+"at": [
+51.4,
+35.7
+],
+"holder": "Pahlavi"
+},
+{
+"year": 1948,
+"at": [
+77.2,
+28.6
+],
+"holder": "India"
+},
+{
+"year": 1948,
+"at": [
+90.4,
+23.8
+],
+"holder": "Pakistan"
+},
+{
+"year": 1950,
+"at": [
+74.3,
+31.5
+],
+"holder": "Pakistan"
+},
+{
+"year": 1950,
+"at": [
+11.6,
+48.1
+],
+"holder": "Federal Republic"
+},
+{
+"year": 1950,
+"at": [
+13.4,
+52.5
+],
+"holder": "German Democratic"
+},
+{
+"year": 1955,
+"at": [
+127,
+37.5
+],
+"holder": "Republic of Korea"
+},
+{
+"year": 1965,
+"at": [
+105.8,
+21.0
+],
+"holder": "Vietnam"
+},
+{
+"year": 1965,
+"at": [
+106.7,
+10.8
+],
+"holder": "Republic of Vietnam"
+},
+{
+"year": 1972,
+"at": [
+90.4,
+23.8
+],
+"holder": "Bangladesh"
+},
+{
+"year": 1960,
+"at": [
+13.3,
+-8.9
+],
+"holder": "Estado|Portug"
+},
+{
+"year": 1970,
+"at": [
+14.4,
+50.1
+],
+"holder": "Czechoslovakia"
+},
+{
+"year": 1975,
+"at": [
+21,
+52.2
+],
+"holder": "Poland"
+},
+{
+"year": 1985,
+"at": [
+37.6,
+55.7
+],
+"holder": "Soviet"
+},
+{
+"year": 1985,
+"at": [
+31,
+-17.8
+],
+"holder": "Zimbabwe"
+},
+{
+"year": 1992,
+"at": [
+37.6,
+55.7
+],
+"holder": "Russia"
+},
+{
+"year": 1995,
+"at": [
+14.4,
+50.1
+],
+"holder": "Czech"
+},
+{
+"year": 2008,
+"at": [
+44.4,
+33.3
+],
+"holder": "Iraq"
+},
+{
+"year": 2012,
+"at": [
+31.6,
+4.85
+],
+"holder": "South Sudan"
+},
+{
+"year": 2005,
+"at": [
+125.6,
+-8.6
+],
+"holder": "East Timor"
+},
+{
+"year": 2024,
+"at": [
+15.3,
+-4.35
+],
+"holder": "Congo"
+},
+{
+"year": 2024,
+"at": [
+77.2,
+28.6
+],
+"holder": "India"
+},
+{
+"year": 2024,
+"at": [
+-0.1,
+51.5
+],
+"holder": "United Kingdom"
+},
+{
+"year": 1925,
+"at": [
+-75.7,
+45.4
+],
+"holder": "Canada"
+},
+{
+"year": 1868,
+"at": [
+-75.7,
+45.4
+],
+"holder": "Canada"
+},
+{
+"year": 1925,
+"at": [
+174.8,
+-41.2
+],
+"holder": "New Zealand"
+},
+{
+"year": 1903,
+"at": [
+149,
+-35.3
+],
+"holder": "Australia"
+},
+{
+"year": 1920,
+"at": [
+28.2,
+-25.7
+],
+"holder": "South Africa"
+},
+{
+"year": 1925,
+"at": [
+44.4,
+33.3
+],
+"holder": "Mandatory Iraq"
+},
+{
+"year": 1919,
+"at": [
+17,
+-22.5
+],
+"holder": "British|South Africa"
+},
+{
+"year": 1900,
+"at": [
+31.2,
+30
+],
+"holder": "Egypt"
+},
+{
+"year": 1980,
+"at": [
+69.2,
+34.5
+],
+"holder": "^Afghanistan"
+},
+{
+"year": 2003,
+"at": [
+69.2,
+34.5
+],
+"holder": "^Afghanistan"
+},
+{
+"year": 1999,
+"at": [
+69.2,
+34.5
+],
+"holder": "Taliban"
+},
+{
+"year": 1970,
+"at": [
+13.3,
+52.52
+],
+"holder": "West Berlin"
+},
+{
+"year": 1970,
+"at": [
+13.55,
+52.55
+],
+"holder": "German Democratic"
+},
+{
+"year": 1896,
+"at": [
+51.4,
+35.7
+],
+"holder": "Qajar|Persia|Iran"
+},
+{
+"year": 1948,
+"at": [
+77.2,
+28.6
+],
+"holder": "Dominion of India"
+},
+{
+"year": 1960,
+"at": [
+77.2,
+28.6
+],
+"holder": "Republic of India"
+},
+{
+"year": 1949,
+"at": [
+67,
+24.95
+],
+"holder": "Dominion of Pakistan"
+},
+{
+"year": 1955,
+"at": [
+80.6,
+7.5
+],
+"holder": "Ceylon"
+},
+{
+"year": 1830,
+"at": [
+80.6,
+7.5
+],
+"holder": "British Ceylon"
+},
+{
+"year": 1975,
+"at": [
+-61.68,
+12.12
+],
+"holder": "Grenada"
+},
+{
+"year": -330,
+"at": [
+44.4,
+33.3
+],
+"holder": "Macedon"
+},
+{
+"year": -630,
+"at": [
+44.4,
+33.3
+],
+"holder": "Assyria"
+},
+{
+"year": 1934,
+"at": [
+13.55,
+52.55
+],
+"holder": "Nazi"
+},
+{
+"year": 1919,
+"at": [
+11.6,
+48.1
+],
+"holder": "Weimar"
+},
+{
+"year": 1932,
+"at": [
+13.55,
+52.55
+],
+"holder": "Weimar"
+},
+{
+"year": 1265,
+"at": [
+28.6,
+41.15
+],
+"holder": "Byzantine"
+},
+{
+"year": 1205,
+"at": [
+28.6,
+41.15
+],
+"holder": "Latin"
+},
+{
+"year": 1245,
+"at": [
+35.2,
+31.8
+],
+"holder": "Ayyubid"
+},
+{
+"year": 1175,
+"at": [
+31.2,
+30
+],
+"holder": "Ayyubid"
+},
+{
+"year": 1207,
+"at": [
+77.2,
+28.6
+],
+"holder": "Mamluk"
+},
+{
+"year": 1292,
+"at": [
+77.2,
+28.6
+],
+"holder": "Khalji"
+},
+{
+"year": 1322,
+"at": [
+77.2,
+28.6
+],
+"holder": "Tughlaq"
+},
+{
+"year": 1527,
+"at": [
+77.2,
+28.6
+],
+"holder": "Mughal"
+},
+{
+"year": 1259,
+"at": [
+44.4,
+33.3
+],
+"holder": "Mongol|Ilkhan"
+},
+{
+"year": 1279,
+"at": [
+116.4,
+39.9
+],
+"holder": "Yuan"
+},
+{
+"year": 1370,
+"at": [
+116.4,
+39.9
+],
+"holder": "Ming"
+},
+{
+"year": 1128,
+"at": [
+114.3,
+34.8
+],
+"holder": "Jin"
+},
+{
+"year": 1130,
+"at": [
+120,
+30.2
+],
+"holder": "Southern Song"
+},
+{
+"year": 1518,
+"at": [
+31.2,
+30
+],
+"holder": "Ottoman"
+},
+{
+"year": 1530,
+"at": [
+16.3,
+48.25
+],
+"holder": "Habsburg"
+},
+{
+"year": 1550,
+"at": [
+14.4,
+50.1
+],
+"holder": "Habsburg"
+},
+{
+"year": 1684,
+"at": [
+16.3,
+48.25
+],
+"holder": "Habsburg"
+},
+{
+"year": 1920,
+"at": [
+28.6,
+41.15
+],
+"holder": "Allied-occupied"
+},
+{
+"year": 1922,
+"at": [
+6.95,
+50.9
+],
+"holder": "Weimar"
+},
+{
+"year": 1930,
+"at": [
+34.9,
+32.1
+],
+"holder": "Mandatory Palestine"
+},
+{
+"year": 1930,
+"at": [
+35.95,
+31.9
+],
+"holder": "Transjordan"
+},
+{
+"year": 1916,
+"at": [
+-99.1,
+19.4
+],
+"holder": "Mexico"
+},
+{
+"year": 1896,
+"at": [
+104.7,
+-3
+],
+"holder": "Dutch East"
+},
+{
+"year": 1896,
+"at": [
+106.8,
+-6.4
+],
+"holder": "Dutch East"
+},
+{
+"year": 1863,
+"at": [
+-90.2,
+30.2
+],
+"holder": "United States"
+},
+{
+"year": 1490,
+"at": [
+67,
+39.65
+],
+"holder": "Timurid"
+},
+{
+"year": 1372,
+"at": [
+67,
+39.65
+],
+"holder": "Timurid"
+},
+{
+"year": 1874,
+"at": [
+-3.7,
+40.4
+],
+"holder": "Spain|Spanish"
+},
+{
+"year": 1644,
+"at": [
+116.4,
+39.9
+],
+"holder": "Qing|Ming"
+},
+{
+"year": 670,
+"at": [
+2.35,
+48.85
+],
+"holder": "Franks"
+},
+{
+"year": 865,
+"at": [
+6.95,
+50.9
+],
+"holder": "Lotharingia"
+},
+{
+"year": 1814,
+"at": [
+2.35,
+48.85
+],
+"holder": "France|French"
+},
+{
+"year": 1925,
+"at": [
+116.4,
+39.9
+],
+"holder": "China"
+},
+{
+"year": 1808,
+"at": [
+-90.2,
+30.2
+],
+"holder": "United States"
+},
+{
+"year": 1930,
+"at": [
+4,
+7.2
+],
+"holder": "Nigeria"
+},
+{
+"year": 1930,
+"at": [
+-1.6,
+6.7
+],
+"holder": "Gold Coast"
+},
+{
+"year": 1925,
+"at": [
+36.6,
+31.3
+],
+"holder": "Transjordan"
+},
+{
+"year": 1880,
+"at": [
+-12,
+8.4
+],
+"holder": "West Africa"
+}
+],
+"areas": [
+[
+"German Democratic Republic",
+1970,
+108300
+],
+[
+"Union of Soviet Socialist Republics",
+1970,
+22400000
+],
+[
+"Republic of India",
+1990,
+3170000
+],
+[
+"United States of America",
+2020,
+9400000
+],
+[
+"Republic of Italy",
+2000,
+301000
+],
+[
+"Kingdom of Spain",
+2000,
+506000
+],
+[
+"Republic of Korea",
+2000,
+100000
+],
+[
+"Canada",
+2000,
+9500000
+],
+[
+"Commonwealth of Australia",
+2000,
+7690000
+],
+[
+"Federative Republic of Brazil",
+1980,
+8500000
+]
+]
+}

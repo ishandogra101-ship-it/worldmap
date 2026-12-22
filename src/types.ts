@@ -9,16 +9,18 @@ export interface Entity {
   category?: string;
   startYear: number;
   endYear: number;
-  /**
-   * True when endYear is a display convention, not a recorded date.
-   *
-   * A ninth of the imported rulers have a reign start in Wikidata and no end.
-   * The importer gives those a span so the marker has something to be shown
-   * across, and that span is invented — it is not what the record says. Every
-   * surface that prints a date range has to say so, or the atlas is quietly
-   * asserting 1,152 end dates nobody wrote down.
-   */
-  endEstimated?: boolean;
+  /** not over yet: still alive, or still in office */
+  ongoing?: boolean;
+  /** the sources agree only roughly, so the dates are printed with "about" */
+  approx?: boolean;
+  /** known to the century only; the years are the bounds of those centuries */
+  vague?: boolean;
+  /** what the coordinates mean, so a birthplace is never read as a residence */
+  place?: string;
+  placeRole?: "born" | "seat";
+  office?: string;
+  /** English Wikipedia article title */
+  wp?: string;
   lng: number;
   lat: number;
   /**
@@ -43,7 +45,6 @@ export interface Entity {
 export interface BorderManifestEntry {
   year: number;
   file: string;
-  bytes: number;
 }
 
 /** Visual weight tier for a polity, derived from its mapped area. */

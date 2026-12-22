@@ -1,6 +1,7 @@
 import type { FeatureCollection, Polygon, MultiPolygon } from "geojson";
-import { loadManifest } from "../data/snapshots";
-import { loadSnapshot } from "./borders";
+import { loadManifest, nearestSnapshot } from "../data/snapshots";
+import { loadEra } from "./borders";
+import { colorForGroup, groupKey } from "./palette";
 
 export interface HeldBy {
   /** the territory's own name at that date */
@@ -58,32 +59,48 @@ export function polityAt(fc: FeatureCollection, lng: number, lat: number): HeldB
 }
 
 /**
- * What held this place in the nearest mapped year before and after the one on
- * screen. Only real snapshots are consulted — nothing is inferred about the
- * years in between.
+ * Who held this exact spot before and after the state on screen.
+ *
+ * Reads the shapes that ever covered the point, era by era outwards, until the
+ * ground changes hands. The year shown is the one the source gives for that
+ * change. A gap is reported as a gap, not skipped over.
  */
 export async function beforeAndAfter(
   lng: number,
   lat: number,
-  snapshotYear: number,
+  year: number,
 ): Promise<{ before: HeldBy | null; after: HeldBy | null }> {
   const manifest = await loadManifest();
-  const i = manifest.findIndex((m) => m.year === snapshotYear);
-  const prev = i > 0 ? manifest[i - 1] : null;
-  const next = i >= 0 && i < manifest.length - 1 ? manifest[i + 1] : null;
-
-  const lookup = async (entry: typeof prev): Promise<HeldBy | null> => {
-    if (!entry) return null;
-    try {
-      const { fc } = await loadSnapshot(entry.file);
-      const held = polityAt(fc, lng, lat);
-      return held ? { ...held, year: entry.year } : null;
-    } catch {
-      return null;
-    }
+  const files = [...new Set(manifest.map((m) => m.file.split("#")[0]))];
+  const home = files.indexOf(nearestSnapshot(manifest, year).file.split("#")[0]);
+  type Span = { from: number; to: number; held: HeldBy };
+  const spans = async (k: number): Promise<Span[]> => {
+    if (k < 0 || k >= files.length) return [];
+    return (await loadEra(files[k])).features.flatMap((f) => {
+      if (!polityAt({ type: "FeatureCollection", features: [{ ...f, properties: { __group: "x" } }] }, lng, lat)) return [];
+      const p = f.properties!;
+      const group = groupKey(p);
+      return [{ from: p.FROM, to: p.TO, held: { name: p.NAME, group, color: colorForGroup(group), year: p.FROM } }];
+    });
   };
-
-  const [before, after] = await Promise.all([lookup(prev), lookup(next)]);
+  const here = await spans(home);
+  const now = here.find((s) => s.from <= year && year <= s.to)?.held.name;
+  const seek = async (dir: 1 | -1): Promise<HeldBy | null> => {
+    let edge = year;
+    for (let k = home; k >= 0 && k < files.length; k += dir) {
+      const list = (k === home ? here : await spans(k)).sort((a, b) => dir * (a.from - b.from));
+      for (const s of list) {
+        if (dir > 0 ? s.to < edge : s.from > edge) continue;
+        if (s.held.name === now) { edge = dir > 0 ? s.to : s.from; continue; }
+        if (dir > 0 ? s.from <= year : s.to >= year) continue;
+        const gap = dir > 0 ? s.from - edge : edge - s.to;
+        if (gap > 2) return null;
+        return { ...s.held, year: dir > 0 ? s.from : s.to };
+      }
+    }
+    return null;
+  };
+  const [before, after] = await Promise.all([seek(-1), seek(1)]);
   return { before, after };
 }
 

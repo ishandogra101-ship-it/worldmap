@@ -1,7 +1,8 @@
 import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson";
 import { asset } from "../util";
 import { isCultureArea } from "./kinds";
-import { CORRECTIONS } from "../data/corrections";
+import { feature } from "topojson-client";
+import type { Topology, GeometryCollection } from "topojson-specification";
 import { groupKey, colorForGroup, tierForArea, type BorderProps } from "./palette";
 import type { PolitySummary, PolityTier } from "../types";
 
@@ -23,47 +24,32 @@ export function loadSnapshot(fileRel: string): Promise<Snapshot> {
   return p;
 }
 
-/**
- * Whether this feature is one a correction names.
- *
- * The test is the polygon's own bounding box against the note's extent, so a
- * realm drawn correctly in one place and wrongly in another is only flagged
- * when the two overlap. The 1815 Marathas are a single 123-point ring running
- * from the Deccan to the Karakoram, so the mark lands on the whole shape — the
- * note says which end of it is wrong, which is more use than quietly splitting
- * a boundary nobody surveyed.
- */
-function inDoubt(year: number | null, name: string | undefined, f: Feature): boolean {
-  if (year === null || !name || !f.geometry) return false;
-  const notes = CORRECTIONS.filter((c) => c.snapshot === year && c.polity === name);
-  if (notes.length === 0) return false;
-  const g = f.geometry as Polygon | MultiPolygon;
-  const rings = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-  let w = 180, s = 90, e = -180, n = -90;
-  for (const poly of rings) {
-    for (const [x, y] of poly[0]) {
-      if (x < w) w = x; if (x > e) e = x;
-      if (y < s) s = y; if (y > n) n = y;
-    }
+/** One download per era, shared by every year inside it. */
+const eras = new Map<string, Promise<FeatureCollection>>();
+export function loadEra(file: string): Promise<FeatureCollection> {
+  let p = eras.get(file);
+  if (!p) {
+    p = fetch(asset(`data/${file}`)).then(async (r) => {
+      if (!r.ok) throw new Error(`Failed to load ${file}: ${r.status}`);
+      const t = (await r.json()) as Topology<{ b: GeometryCollection }>;
+      return feature(t, t.objects.b) as FeatureCollection;
+    });
+    p.catch(() => eras.delete(file));
+    eras.set(file, p);
   }
-  return notes.some((c) => {
-    const [cw, cs, ce, cn] = c.area;
-    return w <= ce && e >= cw && s <= cn && n >= cs;
-  });
-}
-
-/** The snapshot year, read off the file the borders came from. */
-function yearOfFile(fileRel: string): number | null {
-  const m = /world_(bc)?(\d+)/.exec(fileRel);
-  if (!m) return null;
-  return m[1] ? -Number(m[2]) : Number(m[2]);
+  return p;
 }
 
 async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
-  const year = yearOfFile(fileRel);
-  const res = await fetch(asset(`data/${fileRel}`));
-  if (!res.ok) throw new Error(`Failed to load ${fileRel}: ${res.status}`);
-  const fc = (await res.json()) as FeatureCollection;
+  const [file, y] = fileRel.split("#");
+  const year = Number(y);
+  const era = await loadEra(file);
+  const fc: FeatureCollection = {
+    type: "FeatureCollection",
+    features: era.features
+      .filter((f) => f.properties!.FROM <= year && year <= f.properties!.TO)
+      .map((f) => ({ ...f, properties: { ...f.properties } })),
+  };
   const polities = summarise(fc);
   const byGroup = new Map(polities.map((p) => [p.group, p]));
   // second pass: stamp tier and realm size onto each feature now that both are
@@ -79,9 +65,6 @@ async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
     // drawing one around "Savanna hunter-gatherers" claims a frontier nobody
     // held. See kinds.ts for how the two are told apart and how far that goes.
     props.__people = isCultureArea(props.NAME as string ?? props.name as string) ? 1 : 0;
-    // A shape the record contradicts is marked, never redrawn. See
-    // data/corrections.ts for why a wrong border stays on screen.
-    props.__doubt = inDoubt(year, props.NAME as string, f) ? 1 : 0;
   }
   return { fc, polities, byGroup };
 }
@@ -123,6 +106,13 @@ function outerRings(geom: Polygon | MultiPolygon): number[][][] {
   return (geom.coordinates as number[][][][]).map((poly) => poly[0] as number[][]);
 }
 
+/** Where an empire's name belongs, when the source gives home and colonies different names. */
+const HOME: Record<string, string[]> = {
+  "British Empire": ["United Kingdom", "Kingdom of Great Britain"],
+  "Spanish Empire": ["Kingdom of Spain", "Iberian Union"],
+  "Portuguese Empire": ["Kingdom of Portugal"],
+};
+
 interface Acc {
   /** NAME of the feature that *is* the sovereign (NAME === SUBJECTO), if present */
   coreName: string;
@@ -160,15 +150,15 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
       e = { coreName: "", color, area: 0, homeArea: 0, homeCx: 0, homeCy: 0, bestArea: 0, bestCx: 0, bestCy: 0 };
       acc.set(group, e);
     }
-    const isHome = ((props.NAME || "") as string) === group;
+    const isHome = HOME[group]?.includes(name) ?? name === group;
     // Only the realm's own core territory may name it. Taking the first feature
     // we happened to see would label the Mongol Empire "Tibet" and the Ottomans
     // "Bulgar Khanate" — whichever vassal came first in the file.
-    if (isHome && !e.coreName) e.coreName = name;
+    if (isHome && !e.coreName) e.coreName = HOME[group] ? group : name;
     for (const ring of outerRings(geom)) {
       const [cx, cy, a] = ringCentroid(ring);
       e.area += a;
-      if (isHome) { e.homeArea += a; e.homeCx += cx * a; e.homeCy += cy * a; }
+      if (isHome && a > e.homeArea) { e.homeArea = a; e.homeCx = cx; e.homeCy = cy; }
       if (a > e.bestArea) { e.bestArea = a; e.bestCx = cx; e.bestCy = cy; }
     }
   }
@@ -182,8 +172,8 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
       name: e.coreName || group,
       color: e.color,
       tier: tierForArea(e.area) as PolityTier,
-      lng: useHome ? e.homeCx / e.homeArea : e.bestCx,
-      lat: useHome ? e.homeCy / e.homeArea : e.bestCy,
+      lng: useHome ? e.homeCx : e.bestCx,
+      lat: useHome ? e.homeCy : e.bestCy,
       area: e.area,
       hasHome: useHome,
     });

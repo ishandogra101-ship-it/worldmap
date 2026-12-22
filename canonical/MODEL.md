@@ -1,3 +1,5 @@
+> **Out of date.** This describes the first version of the atlas. The rules now are in `docs/HANDOFF.md`.
+
 # Why snapshots were the wrong model
 
 The atlas held 49 fixed years, each a complete map of the world. That model

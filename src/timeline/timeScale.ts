@@ -19,7 +19,7 @@ const SEGMENTS: Segment[] = [
   { from: 1000,  to: 1400,  weight: 0.12 },
   { from: 1400,  to: 1700,  weight: 0.16 },
   { from: 1700,  to: 1900,  weight: 0.18 },
-  { from: 1900,  to: 2026,  weight: 0.14 },
+  { from: 1900,  to: 2024,  weight: 0.14 },
 ];
 
 const CUM: number[] = (() => {
@@ -88,7 +88,7 @@ export function buildTicks(trackWidth: number): Tick[] {
     const x = yearToFrac(t.year) * trackWidth;
     if (t.major && x - lastLabelX >= MIN_LABEL_GAP) {
       lastLabelX = x;
-      out.push({ ...t, label: t.year < 0 ? `${Math.abs(t.year)} BC` : String(t.year) });
+      out.push({ ...t, label: t.year < 0 ? `${Math.abs(t.year)} BC` : t.year === 0 ? "1 CE" : String(t.year) });
     } else {
       out.push({ ...t, label: undefined });
     }

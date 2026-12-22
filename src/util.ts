@@ -1,5 +1,5 @@
 export const MIN_YEAR = -3000;
-export const MAX_YEAR = 2026;
+export const MAX_YEAR = 2024;
 
 declare const __BUILD_STAMP__: string;
 
@@ -47,7 +47,6 @@ function ordinal(n: number): string {
 
 /** "Late 15th century" — a human descriptor beneath the year. */
 export function centuryLabel(year: number): string {
-  if (year === 0) return "1st century BCE";
   const bce = year < 0;
   const abs = Math.abs(year);
   const century = Math.floor((abs - 1) / 100) + 1;
@@ -71,7 +70,7 @@ export const ERAS: Era[] = [
   { id: "late-antiquity", name: "Late Antiquity", start: 300 },
   { id: "medieval", name: "Middle Ages", start: 700 },
   { id: "early-modern", name: "Early Modern", start: 1400 },
-  { id: "revolutions", name: "Age of Revolutions", start: 1700 },
+  { id: "revolutions", name: "Age of Revolutions", start: 1775 },
   { id: "industrial", name: "Industrial", start: 1815 },
   { id: "modern", name: "Modern", start: 1914 },
   { id: "contemporary", name: "Contemporary", start: 1991 },
@@ -102,4 +101,25 @@ export function roughDistance(
   const dLat = a.lat - b.lat;
   const dLng = (a.lng - b.lng) * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
   return dLat * dLat + dLng * dLng;
+}
+
+/** The dates of a record as a sentence fragment, saying only what is known. */
+export function spanText(e: {
+  kind: string; startYear: number; endYear: number;
+  ongoing?: boolean; approx?: boolean; vague?: boolean; continuing?: boolean; placeRole?: string;
+}): string {
+  if (e.vague) {
+    const c = (y: number) => {
+      const n = Math.ceil(Math.abs(y) / 100);
+      return `${ordinal(n)} century${y < 0 ? " BCE" : ""}`;
+    };
+    const a = c(e.startYear), b = c(e.endYear);
+    return a === b ? a : `${a} to ${b}`;
+  }
+  const y = (n: number) => (n < 0 ? `${-n} BCE` : n < 1000 ? `${n} CE` : String(n));
+  const about = e.approx ? "about " : "";
+  if (e.kind === "city" && e.continuing) return `since ${about}${y(e.startYear)}`;
+  if (e.ongoing) return e.kind === "figure" ? `born ${about}${y(e.startYear)}` : `since ${about}${y(e.startYear)}`;
+  if (e.startYear === e.endYear) return `${about}${y(e.startYear)}`;
+  return `${about}${y(e.startYear)} to ${y(e.endYear)}`;
 }

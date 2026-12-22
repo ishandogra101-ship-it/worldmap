@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
-import { formatYear, centuryLabel, asset, roughDistance } from "../util";
+import { formatYear, asset, roughDistance, spanText } from "../util";
 import type { Entity, PolitySelection, PolitySummary } from "../types";
 import { regionOf, type Region } from "../data/regions";
 import { beforeAndAfter, entitiesWithin, type HeldBy } from "../map/pointLookup";
@@ -10,9 +10,7 @@ import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { arcFor, type Arc } from "../data/arcs";
 import { isCultureArea } from "../map/kinds";
-import { correctionsFor } from "../data/corrections";
-import { loadCanon, canonFor, missingFrom, endedBefore, type CanonPolity } from "../data/canon";
-import Provenance from "./Provenance";
+import { disputedAt } from "../data/disputed";
 
 /**
  * Match a realm against the realm named on a person's record.
@@ -229,50 +227,20 @@ function PolityView({ p, entities, polities, year }: {
     [here, year, p.name],
   );
 
-  /**
-   * Counted, not written down. The note below used to say "about fifty rulers
-   * worldwide" in any given year, which was true of the era someone happened to
-   * be looking at and is 76 in 1450 and 567 in 2000. A sentence about how thin
-   * the record is should not itself be a number nobody checked.
-   */
-  const rulersThisYear = useMemo(
-    () => entities.reduce(
-      (n, o) => n + (o.kind === "ruler" && o.startYear <= year && year <= o.endYear ? 1 : 0),
-      0,
-    ),
-    [entities, year],
-  );
-
-  const notes = useMemo(
-    () => correctionsFor(p.snapshotYear, p.name),
-    [p.snapshotYear, p.name],
-  );
-
-  /**
-   * What the research layer says about this realm, and what it says is missing.
-   *
-   * Two separate questions asked of the same backbone. `canon` is the canonical
-   * record for the realm on screen, which is where the provenance panel gets
-   * its sources. `absent` is every realm the atlas knows existed in the drawn
-   * year that this snapshot does not draw at all — the Ming in 1400 being the
-   * case that forced this to exist.
-   */
-  const [canon, setCanon] = useState<CanonPolity | null>(null);
-  const [gone, setGone] = useState<CanonPolity | null>(null);
-  const [absent, setAbsent] = useState<CanonPolity[]>([]);
+  /** What the source says about this shape: how long it lasted, and its article. */
+  const [fact, setFact] = useState<{ from: number; to: number; wp?: string } | null>(null);
   useEffect(() => {
     let alive = true;
+    setFact(null);
     (async () => {
-      const all = await loadCanon();
-      if (!alive || all.length === 0) return;
-      setCanon(canonFor(all, p.name, p.snapshotYear) ?? null);
-      setGone(endedBefore(all, p.name, p.snapshotYear) ?? null);
-      const drawn = polities.map((x) => x.name);
-      const here = regionOf(p.lng, p.lat);
-      setAbsent(missingFrom(all, drawn, p.snapshotYear, { near: here }).slice(0, 5));
-    })().catch(() => { /* canonical layer not built yet */ });
+      const { fc } = await loadSnapshot(nearestSnapshot(await loadManifest(), p.snapshotYear).file);
+      const f = fc.features.find((x) => x.properties?.NAME === p.name)
+        ?? fc.features.find((x) => x.properties?.SUBJECTO === p.group);
+      if (alive && f) setFact({ from: f.properties!.FROM, to: f.properties!.TO, wp: f.properties!.WP });
+    })().catch(() => {});
     return () => { alive = false; };
-  }, [p.name, p.snapshotYear, p.lng, p.lat, polities]);
+  }, [p.name, p.group, p.snapshotYear]);
+  const disputes = disputedAt(p.lng, p.lat, p.snapshotYear);
 
   const tierName = isCultureArea(p.name)
     ? "A people, not a state"
@@ -294,9 +262,9 @@ function PolityView({ p, entities, polities, year }: {
   useEffect(() => {
     let alive = true;
     setArc(null);
-    arcFor(p.group).then((a) => { if (alive) setArc(a); }).catch(() => {});
+    arcFor(p.name === p.group ? p.group : p.name, p.name === p.group).then((a) => { if (alive) setArc(a); }).catch(() => {});
     return () => { alive = false; };
-  }, [p.group]);
+  }, [p.group, p.name]);
 
   // Someone already named above is not "elsewhere", however their coordinates
   // fall: Suleiman sits in Istanbul, which the region lookup calls Europe.
@@ -320,78 +288,13 @@ function PolityView({ p, entities, polities, year }: {
       </div>
 
       <div className="sheet__meta">
-        <span>As drawn in {formatYear(p.snapshotYear)}</span>
+        <span>In {formatYear(year)}</span>
       </div>
 
-      {/*
-        Directly under the name, before anything the shape is used to argue.
-        A reader who opens this panel and scrolls no further should still leave
-        knowing the outline is wrong.
-      */}
-      {notes.map((c) => (
-        <aside className="fix" key={c.where}>
-          <div className="fix__head">
-            <span className="fix__mark" aria-hidden="true">!</span>
-            <span className="eyebrow">The source is wrong here</span>
-          </div>
-          <p className="fix__what">
-            <strong>{c.where}.</strong> {c.drawn}
-          </p>
-          <p className="fix__record">{c.record}</p>
-          <p className="fix__src">
-            {c.sources.join(" · ")}
-          </p>
-          <p className="fix__policy">
-            The outline stays as the dataset drew it, marked with a dashed edge on the
-            map. Redrawing it would mean inventing a border nobody surveyed.
-          </p>
-        </aside>
-      ))}
-
-      {gone && (
-        <aside className="fix">
-          <div className="fix__head">
-            <span className="fix__mark" aria-hidden="true">!</span>
-            <span className="eyebrow">This state had already ended</span>
-          </div>
-          <p className="fix__what">
-            <strong>{gone.name}</strong> ended in{" "}
-            {gone.to !== null && gone.to < 0 ? `${-gone.to} BCE` : gone.to} — {p.snapshotYear - (gone.to ?? 0)} years
-            before the year drawn here.
-          </p>
-          <p className="fix__record">{gone.notes ?? "The boundary source carries the earlier shape forward."}</p>
-          <p className="fix__src">{gone.sources.join(" · ")}</p>
-        </aside>
-      )}
-
-      {absent.length > 0 && (
-        <aside className="absent">
-          <div className="absent__head">
-            <span className="eyebrow">The atlas knows these were here</span>
-          </div>
-          <p className="fix__what">
-            This snapshot does not draw them. Their absence is a gap in the boundary
-            source, not a fact about {formatYear(p.snapshotYear)}.
-          </p>
-          <div className="absent__list">
-            {absent.map((a) => (
-              <div className="absent__row" key={a.id}>
-                <span>{a.name}</span>
-                <span className="absent__years tnum">
-                  {a.from < 0 ? `${-a.from} BCE` : a.from}–{a.to === null ? "" : a.to < 0 ? `${-a.to} BCE` : a.to}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="absent__why">
-            No boundary is drawn for them, because inventing one would be the same
-            error in the other direction.
-          </p>
-        </aside>
-      )}
+      {disputes.map((t) => <p className="sheet__note" key={t}><strong>Disputed.</strong> {t}</p>)}
 
       {(p.subjectTo && p.subjectTo !== p.name) && (
-        <Row label="Subject to" value={p.subjectTo} />
+        <Row label="Part of" value={p.subjectTo} />
       )}
       {(p.partOf && p.partOf !== p.name && p.partOf !== p.subjectTo) && (
         <Row label="Part of" value={p.partOf} />
@@ -401,13 +304,15 @@ function PolityView({ p, entities, polities, year }: {
         <Section title="This place, before and after">
           <div className="ba">
             <BaRow when="Before" held={ba.before} current={p.group} />
-            <BaRow when="Now" held={{ name: p.name, group: p.group, color: p.color, year: p.snapshotYear }} current={p.group} isNow />
+            <BaRow when="Now" held={{ name: p.name, group: p.group, color: p.color, year }} current={p.group} isNow />
             <BaRow when="After" held={ba.after} current={p.group} />
           </div>
         </Section>
       )}
 
       {arc && <ArcView arc={arc} color={p.color} year={year} name={p.name} />}
+
+      <Wiki title={fact?.wp} />
 
       {rulersNow.length > 0 && (
         <Section title={`Ruling in ${formatYear(year)}`}>
@@ -419,35 +324,15 @@ function PolityView({ p, entities, polities, year }: {
         <Section title={`Also inside this territory in ${formatYear(year)}`}>
           {alsoHere.map((r) => <EntityRow key={r.id} e={r} region={r.category} />)}
           <p className="sheet__fine">
-            These are rulers the atlas places inside this outline in {formatYear(year)}. Their
-            own records name a different realm, shown beside each. Being here is not the same
-            as ruling here.
+            They had their seat inside this area, but their own record names another realm.
           </p>
         </Section>
       )}
 
       {figures.length > 0 && (
-        <Section title={`Alive here in ${formatYear(year)}`}>
+        <Section title={`Born here, alive in ${formatYear(year)}`}>
           {figures.map((f) => <EntityRow key={f.id} e={f} />)}
         </Section>
-      )}
-
-      {within !== null && rulersNow.length === 0 && figures.length === 0 && (
-        isCultureArea(p.name) ? (
-          <p className="sheet__note">
-            The source names this a people rather than a state, so the atlas has no ruler
-            to look for and finds none. That is the shape of the record, not of the place:
-            people lived here in {formatYear(year)}, under authority the dataset does not
-            describe.
-          </p>
-        ) : (
-          <p className="sheet__note">
-            Nobody in the atlas is recorded within this territory in {formatYear(year)}. The
-            people layer is far thinner than the border layer — {rulersThisYear} rulers
-            worldwide are recorded as reigning in {formatYear(year)} — and thinner still
-            outside Europe. Absence here means unrecorded, not empty.
-          </p>
-        )
       )}
 
       <Elsewhere
@@ -455,11 +340,10 @@ function PolityView({ p, entities, polities, year }: {
         people={elsewhere}
       />
 
-      {canon && <Provenance p={canon} />}
-
       <p className="sheet__fine">
-        Borders come from the nearest mapped snapshot rather than a reconstruction of this
-        exact year.
+        Borders:{" "}
+        <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>,
+        Seshat Global History Databank (CC BY 4.0), simplified.
       </p>
     </div>
   );
@@ -470,22 +354,12 @@ function EntityView({ e, entities, polities }: {
 }) {
   const kindLabel = KIND_LABEL[e.kind];
   const isPoint = e.kind === "event" && e.startYear === e.endYear;
-  // a city still lived in has a beginning but no recorded end; saying "2026" would
-  // dress a bound up as a fact
-  const span = isPoint
-    ? formatYear(e.startYear)
-    : e.continuing
-      ? `${formatYear(e.startYear)} – present`
-      : e.endEstimated
-        // the end year is the importer's convention, not a record. Printing it
-        // beside a real start year would make one number vouch for the other.
-        ? `from ${formatYear(e.startYear)}`
-        : `${formatYear(e.startYear)} – ${formatYear(e.endYear)}`;
+  const span = spanText(e);
   const verb =
-    e.kind === "ruler" ? "Reigned"
-    : e.kind === "figure" ? "Lived"
-    : e.kind === "city" ? "Inhabited"
-    : "Dated";
+    e.kind === "ruler" ? "In power"
+    : e.kind === "figure" ? (e.ongoing ? "Living" : "Lived")
+    : e.kind === "city" ? (e.continuing ? "City" : "Main period")
+    : "When";
 
   /**
    * Others who held the same realm, in a window around this one.
@@ -564,8 +438,8 @@ function EntityView({ e, entities, polities }: {
   );
 
   const whileLabel = e.kind === "ruler"
-    ? `While ${e.name.split(" ")[0]} ruled`
-    : e.kind === "figure" ? `In ${e.name.split(" ").slice(-1)[0]}'s lifetime`
+    ? "Meanwhile"
+    : e.kind === "figure" ? "In the same years"
     : "";
 
   return (
@@ -595,18 +469,16 @@ function EntityView({ e, entities, polities }: {
       <div className="sheet__dates">
         <span className="eyebrow">{verb}</span>
         <span className="tnum">{span}</span>
-        <span className="sheet__century">{centuryLabel(e.startYear)}</span>
       </div>
 
-      {e.endEstimated && (
+      {e.place && (
         <p className="sheet__fine">
-          The end of this reign is not recorded. The marker is shown to{" "}
-          {formatYear(e.endYear)} so it has a span on the timeline; that year is a
-          convention of this atlas, not a date from the record.
+          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "seat" ? `Shown at ${e.place}.` : `At ${e.place}.`}
         </p>
       )}
 
       {e.description && <p className="sheet__prose">{e.description}</p>}
+      <Wiki title={e.wp} />
 
       <div className="sheet__actions">
         <button
@@ -663,10 +535,6 @@ function EntityView({ e, entities, polities }: {
             Source <Icon name="arrow" size={13} />
           </a>
         )}
-        <span className="sheet__fine">
-          Prominence {Math.round(e.prominence)} — a reference-count proxy that decides when this
-          marker appears, not a judgement of importance.
-        </span>
         {e.portraitCredit && <span className="sheet__fine">Portrait: {e.portraitCredit}</span>}
       </div>
     </div>
@@ -705,70 +573,68 @@ function Elsewhere({
   );
 }
 
-/**
- * A realm's extent across every snapshot it appears in.
- *
- * The dataset is 49 snapshots, not a continuous record, so this says "mapped"
- * everywhere rather than "founded" or "fell": the Ottomans first appear in the
- * 1400 snapshot but were founded around 1299, and nothing here knows that.
- * Extent is a planar measure used only for the shape of the curve — no figure
- * is shown, because none would be meaningful.
- */
+/** Land held over time, in the source's own square kilometres. */
 function ArcView({
   arc, color, year, name,
 }: { arc: Arc; color: string; year: number; name: string }) {
-  const pts = arc.points;
-  const first = pts[0][0];
-  const last = pts[pts.length - 1][0];
-  const peak = pts.reduce((m, q) => (q[1] > m[1] ? q : m), pts[0]);
-  const coverage = `Mapped in ${pts.length} of ${arc.snapshots} snapshots`;
-  // Naming one year the widest over-claims when several are a fraction apart:
-  // the Ottomans are drawn within a percent of each other in 1530, 1600 and
-  // 1650. Where that happens, name the span instead.
-  const near = pts.filter((q) => q[1] >= peak[1] * 0.97);
-  const widest = near.length > 1
-    ? `${formatYear(near[0][0])} to ${formatYear(near[near.length - 1][0])}`
-    : formatYear(peak[0]);
-
-  if (pts.length < 2) {
-    return (
-      <Section title="Across the mapped record">
-        <p className="sheet__note">
-          {coverage} — only {formatYear(first)}. A single appearance says the borders
-          were drawn for that year, not that the realm lasted one year.
-        </p>
-      </Section>
-    );
-  }
-
+  const s = arc.spans;
+  const first = s[0][0], last = s[s.length - 1][1];
+  const peak = s.reduce((m, q) => (q[2] > m[2] ? q : m), s[0]);
+  if (last <= first) return null;
+  const pts = s.map((q) => [q[0], q[2]] as [number, number]).concat([[last, s[s.length - 1][2]]]);
   const W = 100, H = 40;
-  const maxE = Math.max(...pts.map((q) => q[1]));
-  // square root, so a realm that grows sixtyfold still shows its early years
   const x = (yr: number) => ((yr - first) / (last - first)) * W;
-  const h = (e: number) => Math.sqrt(e / maxE) * (H - 3);
+  const h = (e: number) => Math.sqrt(e / peak[2]) * (H - 3);
   const line = pts.map((q) => `${x(q[0]).toFixed(2)},${(H - h(q[1])).toFixed(2)}`).join(" ");
-  const area = `${x(first)},${H} ${line} ${x(last)},${H}`;
-  const inSpan = year >= first && year <= last;
-
+  const km = peak[2] >= 1e6 ? `${(peak[2] / 1e6).toFixed(1)} million` : (Math.round(peak[2] / 1000) * 1000).toLocaleString();
   return (
-    <Section title="Across the mapped record">
+    <Section title="Land held over time">
       <ArcPlot
         pts={pts} color={color} year={year} first={first} last={last}
-        W={W} H={H} line={line} area={area} x={x} h={h} peak={peak} inSpan={inSpan}
+        W={W} H={H} line={line} area={`${x(first)},${H} ${line} ${x(last)},${H}`} x={x} h={h}
+        peak={[peak[0], peak[2]]} inSpan={year >= first && year <= last}
       />
+      <p className="sheet__fine">
+        On this map from {formatYear(first)} to {formatYear(last)}. Largest around {formatYear(peak[0])},
+        at roughly {km} km².
+      </p>
       <div className="sheet__actions sheet__actions--tight">
         <button
           className="btn btn--quiet"
-          onClick={() => { follow(name, first, last); setYear(first); store.set({ playing: true }); }}
+          onClick={() => { follow(name, Math.max(first, -3000), last); setYear(first); store.set({ playing: true }); }}
         >
           <Icon name="follow" size={14} />
           Watch it change
         </button>
       </div>
-      <p className="sheet__fine">
-        {coverage}. Widest mapped extent {widest}.
-      </p>
     </Section>
+  );
+}
+
+/** The article's own opening, fetched when asked for and credited where it stands. */
+function Wiki({ title }: { title?: string }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setText(null);
+    if (!title) return;
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (alive && j?.type === "standard") setText(j.extract); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [title]);
+  if (!title) return null;
+  return (
+    <div className="wiki">
+      {text && <p className="sheet__prose">{text}</p>}
+      <p className="sheet__fine">
+        <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">
+          {text ? "From Wikipedia" : "Read on Wikipedia"}
+        </a>
+        {text ? ", CC BY-SA 4.0" : ""}
+      </p>
+    </div>
   );
 }
 
@@ -835,11 +701,13 @@ function ArcPlot({
 function BaRow({
   when, held, current, isNow,
 }: { when: string; held: HeldBy | null; current: string; isNow?: boolean }) {
+  // the map ends at the present, so nothing comes after it
+  if (!held && when === "After" && store.get().year >= 2024) return null;
   if (!held) {
     return (
       <div className="ba__row ba__row--none">
         <span className="ba__when">{when}</span>
-        <span className="ba__none">Not mapped</span>
+        <span className="ba__none">Nobody on this map</span>
       </div>
     );
   }
@@ -904,12 +772,8 @@ function EntityRow({ e, muted, region }: { e: Entity; muted?: boolean; region?: 
       </span>
       <span className="erow__name">{e.name}</span>
       {region && <span className="erow__region">{region}</span>}
-      <span className="erow__years tnum" title={e.endEstimated ? "End of reign not recorded" : undefined}>
-        {isPoint
-          ? Math.abs(e.startYear)
-          : e.endEstimated
-            ? `${Math.abs(e.startYear)}–?`
-            : `${Math.abs(e.startYear)}–${Math.abs(e.endYear)}`}
+      <span className="erow__years tnum">
+        {spanText(e)}
       </span>
     </button>
   );

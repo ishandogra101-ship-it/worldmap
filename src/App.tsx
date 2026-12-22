@@ -76,7 +76,7 @@ export default function App() {
       else if (e.key === "PageUp") nudge(-0.06);
       else if (e.key === "PageDown") nudge(0.06);
       else if (e.key === "Home") { e.preventDefault(); setYear(-3000); }
-      else if (e.key === "End") { e.preventDefault(); setYear(2026); }
+      else if (e.key === "End") { e.preventDefault(); setYear(2024); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

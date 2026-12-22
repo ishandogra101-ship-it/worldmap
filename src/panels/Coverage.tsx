@@ -11,7 +11,7 @@ import type { Entity } from "../types";
  * these numbers should find them agreeing.
  */
 function measure(entities: Entity[]) {
-  const imported = entities.filter((e) => /^Q\d+$/.test(e.id));
+  const imported = entities.filter((e) => /^(?:.*-)?Q\d+/.test(e.id));
   const byRegion = new Map<string, number>();
   let since1800 = 0;
   for (const e of imported) {
@@ -53,16 +53,11 @@ export default function Coverage() {
   const { total, rows, since1800, era, eraMax } = useMemo(() => measure(entities), [entities]);
   if (total === 0) return null;
   const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-  // read off the measurement rather than written beside it, so a later import
-  // cannot leave this paragraph describing a dataset that no longer exists
-  const ratio = (a: number, b: number) => (b > 0 ? Math.round(a / b) : a).toLocaleString();
 
   return (
     <>
       <p>
-        The people and events layers are imported from Wikidata, and Wikidata is
-        not evenly written. Of the {total.toLocaleString()} imported records the
-        atlas currently holds:
+        {total.toLocaleString()} people and events from Wikidata, by region:
       </p>
 
       <div className="cov">
@@ -79,14 +74,7 @@ export default function Coverage() {
       </div>
 
       <p>
-        {rows[0].region} holds {pct(rows[0].share)} of it, {ratio(rows[0].n, rows[rows.length - 1].n)} times
-        what {rows[rows.length - 1].region} holds. {pct(since1800 / total)} of everything imported
-        falls after 1800.
-      </p>
-
-      <p>
-        The record is as uneven across time as across space. People the atlas
-        holds as alive in each of these years:
+        {pct(since1800 / total)} of them fall after 1800. People alive in each of these years:
       </p>
 
       <div className="cov cov--era">
@@ -104,17 +92,7 @@ export default function Coverage() {
       </div>
 
       <p>
-        That shape comes from the sources, not from the past. Wikidata inherits
-        the coverage of the Wikipedias behind it, which are largest in European
-        languages; records survive unevenly, and a court that kept written
-        annals leaves more of them than one that did not; and the queries
-        themselves reach only people Wikidata models as holding a titled
-        position, which fits some political traditions far better than others.
-      </p>
-
-      <p className="cov__point">
-        Thin coverage on this map means the record is thin. It does not mean
-        less happened there.
+        Less on the map means less has been written down in this source. It does not mean less happened.
       </p>
     </>
   );

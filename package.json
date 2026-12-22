@@ -6,41 +6,30 @@
   "description": "Interactive historical world map: kingdoms, rulers, figures and events through time.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run facts:check && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "build:borders": "node scripts/build-borders.mjs",
-    "build:arcs": "node scripts/build-arcs.mjs",
-    "import:wikidata": "node scripts/import/build-dataset.mjs",
-    "audit:borders": "node scripts/audit/check-borders.mjs",
-    "canonical:validate": "node scripts/canonical/validate.mjs",
-    "test:history": "node tests/history/anchors.mjs",
-    "build:atlas": "node scripts/canonical/build.mjs",
-    "canonical:promote": "node scripts/canonical/promote.mjs",
-    "audit:geometry": "node scripts/geometry/audit.mjs",
-    "audit:precision": "node scripts/geometry/precision.mjs",
-    "audit:capitals": "node scripts/geometry/capitals.mjs",
-    "bake:claims": "node scripts/canonical/bake.mjs",
-    "strip:empty": "node scripts/geometry/strip-empty.mjs",
-    "build:atlas:borders": "node scripts/canonical/bake.mjs && node scripts/canonical/fill-gaps.mjs && node scripts/geometry/strip-empty.mjs",
-    "verify": "node scripts/canonical/validate.mjs && node tests/history/anchors.mjs && node scripts/audit/check-borders.mjs && node scripts/geometry/absences.mjs && tsc --noEmit",
-    "verify:aliases": "node scripts/canonical/verify-aliases.mjs",
-    "fill:gaps": "node scripts/canonical/fill-gaps.mjs",
-    "audit:absences": "node scripts/geometry/absences.mjs"
+    "facts:borders": "node --max-old-space-size=6500 scripts/facts/build-borders.mjs",
+    "facts:import": "node scripts/facts/import.mjs",
+    "facts:publish": "node scripts/facts/publish.mjs",
+    "facts:check": "node scripts/facts/check.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^4.7.1",
     "playwright-core": "^1.63.0",
     "polygon-clipping": "^0.15.7",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "topojson-client": "^3.1.0"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.14",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.3.3",
     "mapshaper": "^0.6.102",
+    "polyclip-ts": "^0.16.8",
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
   }

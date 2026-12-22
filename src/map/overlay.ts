@@ -1,7 +1,7 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
-import { asset } from "../util";
+import { asset, spanText } from "../util";
 import { isCultureArea } from "./kinds";
 
 /**
@@ -31,7 +31,8 @@ interface Candidate {
   subject?: { name: string; group: string; color: string };
 }
 
-interface Placed extends Candidate { x: number; y: number }
+/** x, y is the point on the ground; ox, oy is where the box around it is centred. */
+interface Placed extends Candidate { x: number; y: number; ox: number; oy: number }
 
 export interface OverlayCallbacks {
   onSelectEntity: (e: Entity) => void;
@@ -98,7 +99,7 @@ function labelMinArea(zoom: number): number {
 
 const MAX_MARKERS = 130;
 const MAX_LABELS = 60;
-const EVENT_WINDOW = 6; // years either side, so events are catchable while scrubbing
+const EVENT_WINDOW = 2; // years either side; the label always carries the real year
 
 /**
  * Buckets each entity into every decade its marker could appear in.
@@ -502,7 +503,8 @@ export class OverlayEngine {
         continue;
       }
       if (s) taken[s]++;
-      visible.push({ ...cand, x: pt.x, y: pt.y });
+      const city = cand.kind === "city", mark = cand.kind !== "label" && !city;
+      visible.push({ ...cand, x: pt.x, y: pt.y, ox: city ? cand.w / 2 - 4 : 0, oy: mark ? 8 : 0 });
     }
 
     // 2. priority order, then greedy collision.
@@ -530,13 +532,13 @@ export class OverlayEngine {
       if (isLabel && labelCount >= MAX_LABELS) continue;
       if (!isLabel && markerCount >= MAX_MARKERS) continue;
 
-      const left = item.x - item.w / 2;
-      const top = item.y - item.h / 2;
+      const left = item.x + item.ox - item.w / 2;
+      const top = item.y + item.oy - item.h / 2;
       let hit = false;
       for (const q of placed) {
         if (
-          left < q.x + q.w / 2 && left + item.w > q.x - q.w / 2 &&
-          top < q.y + q.h / 2 && top + item.h > q.y - q.h / 2
+          left < q.x + q.ox + q.w / 2 && left + item.w > q.x + q.ox - q.w / 2 &&
+          top < q.y + q.oy + q.h / 2 && top + item.h > q.y + q.oy - q.h / 2
         ) { hit = true; break; }
       }
       // the selected item always survives collision
@@ -555,7 +557,7 @@ export class OverlayEngine {
         this.nodes.set(item.key, el);
         this.root.appendChild(el);
       }
-      el.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0) translate(-50%, -50%)`;
+      el.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0) ${item.kind === "city" ? "translate(-3.5px, -50%)" : item.kind === "label" ? "translate(-50%, -50%)" : "translate(-50%, calc(var(--mark, 32px) / -2))"}`;
       el.classList.toggle("is-selected", item.key === this.selectedKey);
       // A bare symbol on a map means nothing. Name the marquee figures always,
       // and everyone else as soon as the view is close enough to have room.
@@ -636,6 +638,7 @@ export class OverlayEngine {
     el.className = `ov-marker ov-marker--${kind}`;
     const size = kind === "event" ? 24 : 28 + (e.prominence / 100) * 12;
     el.style.setProperty("--size", `${Math.round(size)}px`);
+    el.style.setProperty("--mark", `${Math.round(kind === "event" ? size * 0.72 : size)}px`);
     el.setAttribute("aria-label", e.name);
 
     const dot = document.createElement("span");
@@ -664,20 +667,15 @@ export class OverlayEngine {
 
     const label = document.createElement("span");
     label.className = "ov-marker__name";
-    label.textContent = e.name;
+    label.textContent = e.kind === "event" ? `${e.name}, ${Math.abs(e.startYear)}` : e.name;
     el.appendChild(label);
 
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectEntity(e); });
     el.addEventListener("pointerenter", (ev) => {
       this.hoveredKey = `${e.kind[0].toUpperCase()}:${e.id}`;
-      const yr = (y: number) => `${Math.abs(y)}${y < 0 ? " BCE" : ""}`;
       const years = e.kind === "event" && e.startYear === e.endYear
         ? undefined
-        // an invented end year does not go on a hover card as though it were read
-        // off a record; see Entity.endEstimated
-        : e.endEstimated
-          ? `from ${yr(e.startYear)}, end unrecorded`
-          : `${yr(e.startYear)} – ${yr(e.endYear)}`;
+        : spanText(e);
       this.cb.onHover({
         name: e.name,
         subtitle: e.category,

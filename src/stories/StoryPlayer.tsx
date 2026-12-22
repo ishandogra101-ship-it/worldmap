@@ -7,25 +7,19 @@ import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { Icon } from "../design/icons";
 import { formatYear } from "../util";
 
-/** Opens whatever the stop points at, once the year's borders are in. */
+/** Opens the state this stop is about, once the year's borders are in. */
 async function applyFocus(stop: StoryStop): Promise<void> {
-  const focus = stop.focus;
-  if (!focus) { select(null); return; }
-  if (focus.kind === "entity") {
-    const e = store.get().entities.find((x) => x.id === focus.id);
-    select(e ? { kind: "entity", entity: e } : null);
-    return;
-  }
-  const group = focus.group;
-  const manifest = await loadManifest();
-  const snap = nearestSnapshot(manifest, stop.year);
-  const { byGroup } = await loadSnapshot(snap.file);
-  const p = byGroup.get(group);
-  if (!p) { select(null); return; }
-  select({
+  // on a phone the panel would sit on top of the caption
+  if (window.matchMedia("(max-width: 760px)").matches) { select(null); return; }
+  const snap = nearestSnapshot(await loadManifest(), stop.year);
+  const { fc, byGroup } = await loadSnapshot(snap.file);
+  const group = fc.features.find((f) => f.properties?.__name === stop.holder)?.properties?.__group;
+  const p = group ? byGroup.get(group) : undefined;
+  if (store.get().year !== stop.year) return; // the reader has moved on
+  select(p ? {
     kind: "polity", name: p.name, group: p.group, color: p.color,
-    tier: p.tier, area: p.area, lng: p.lng, lat: p.lat, snapshotYear: snap.year,
-  });
+    tier: p.tier, area: p.area, lng: stop.lng, lat: stop.lat, snapshotYear: stop.year,
+  } : null);
 }
 
 export default function StoryPlayer() {

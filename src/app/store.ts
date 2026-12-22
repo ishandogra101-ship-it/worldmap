@@ -50,7 +50,7 @@ export function markVisited(): void {
 }
 
 const initial: AtlasState = {
-  year: 1450,
+  year: 1492,
   snapshotYear: null,
   theme: initialTheme(),
   zoom: 1.55,
@@ -136,10 +136,11 @@ export function shallowArrayEqual<T>(a: readonly T[], b: readonly T[]): boolean 
 // ---- actions ----
 
 export const MIN_YEAR = -3000;
-export const MAX_YEAR = 2026;
+export const MAX_YEAR = 2024;
 
 export function setYear(year: number): void {
-  const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year)));
+  // There was no year 0: 1 BCE is followed by 1 CE.
+  const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || (store.get().year < 0 ? 1 : -1);
   store.set({ year: clamped });
 }
 
@@ -180,7 +181,7 @@ export function stepStory(delta: number, length: number): void {
 }
 
 export function setCompareYear(year: number): void {
-  store.set({ compareYear: Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) });
+  store.set({ compareYear: Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || 1 });
 }
 
 /** Opens the split on a year far enough from the current one to show a change. */

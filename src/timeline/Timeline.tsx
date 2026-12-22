@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { yearToFrac, fracToYear, buildTicks } from "./timeScale";
-import { loadManifest } from "../data/snapshots";
 import { store, useAtlas, setYear, unfollow, setCompareYear, toggleCompare } from "../app/store";
 import { Icon } from "../design/icons";
 import { MIN_YEAR, MAX_YEAR, centuryLabel, eraForYear, ERAS, formatYear, yearNumber, yearSuffix } from "../util";
-import type { BorderManifestEntry } from "../types";
 
 /** A full sweep of history takes this long, measured on the track rather than
  *  in years — so playback moves at a constant visual speed across a non-linear
@@ -31,19 +29,15 @@ function fits(name: string, spanPx: number): boolean {
 
 export default function Timeline() {
   const year = useAtlas((s) => s.year);
-  const snapshotYear = useAtlas((s) => s.snapshotYear);
   const playing = useAtlas((s) => s.playing);
   const followed = useAtlas((s) => s.followed);
   const compareYear = useAtlas((s) => s.compareYear);
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(880);
-  const [snapshots, setSnapshots] = useState<BorderManifestEntry[]>([]);
   const draggingRef = useRef(false);
   /** which of the two handles the current drag is moving */
   const grabbed = useRef<"a" | "b">("a");
-
-  useEffect(() => { loadManifest().then(setSnapshots).catch(() => {}); }, []);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -140,8 +134,6 @@ export default function Timeline() {
     setYear(fracToYear(yearToFrac(store.get().year) + steps * 0.004));
   };
 
-  const snapDiff = snapshotYear !== null && snapshotYear !== year;
-
   return (
     <div className="timeline">
       <div className="timeline__head">
@@ -199,13 +191,6 @@ export default function Timeline() {
               <Icon name="close" size={11} />
             </button>
           )}
-          <div className={`snapnote ${snapDiff ? "is-approx" : ""}`}>
-            <span className="snapnote__label">Map snapshot</span>
-            <span className="snapnote__year tnum">
-              {snapshotYear === null ? "—" : formatYear(snapshotYear)}
-            </span>
-            {snapDiff && <span className="snapnote__hint">nearest mapped year</span>}
-          </div>
         </div>
       </div>
 
@@ -245,30 +230,6 @@ export default function Timeline() {
             );
           })}
         </div>
-
-        {/*
-          The years the borders actually come from, and the honesty mechanism of
-          the whole timeline: ask for 1526 and the map draws 1500, and this is
-          where a reader sees why.
-
-          These ticks used to share twenty vertical pixels with a 180-bucket
-          band of event density and a 55-tick year scale. Three tick systems in
-          one strip, none of them readable. The density band is gone — at five
-          pixels a bucket it could not be read as a distribution, and what it
-          was reaching for, where the record is dense, is now stated with
-          numbers in the coverage panel. The ticks that decide which map you are
-          looking at get the room instead.
-        */}
-        <div className="tl-snaps" aria-hidden="true">
-          {snapshots.map((s) => (
-            <span
-              key={s.year}
-              className={`tl-snap ${s.year === snapshotYear ? "is-active" : ""}`}
-              style={{ left: `${yearToFrac(s.year) * 100}%` }}
-            />
-          ))}
-        </div>
-
 
         {followed && (
           <div

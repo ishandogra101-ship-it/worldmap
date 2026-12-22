@@ -17,8 +17,8 @@ export function loadManifest(): Promise<BorderManifestEntry[]> {
   return manifestPromise;
 }
 
-// The snapshot whose year is the latest one <= the requested year; if the
-// requested year predates the first snapshot, use the first.
+// Rows are the years in which the map changes. The source dates every shape, so
+// between two rows nothing changes and the row before is the map for this year.
 export function nearestSnapshot(
   manifest: BorderManifestEntry[],
   year: number,

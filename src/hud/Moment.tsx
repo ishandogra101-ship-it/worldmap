@@ -62,11 +62,7 @@ export default function Moment() {
         <span className="moment__label">
           <span className="eyebrow">Recorded for this year</span>
           <span className="moment__count">
-            <span className="tnum">{held.realms}</span>
-            {held.realms === 1 ? " realm" : " realms"}
-            <span className="moment__sep">·</span>
-            <span className="tnum">{held.people}</span>
-            {held.people === 1 ? " person" : " people"}
+            <span className="tnum">{`${held.realms} realm${held.realms === 1 ? "" : "s"}, ${held.people} ${held.people === 1 ? "person" : "people"}`}</span>
           </span>
         </span>
         <Icon name="chevron" size={14} className={open ? "rot-down" : "rot-up"} />
@@ -137,19 +133,12 @@ export default function Moment() {
               <li><span className="lk lk--t0" /> Large realm</li>
               <li><span className="lk lk--t1" /> Regional realm</li>
               <li><span className="lk lk--t2" /> Small realm</li>
-              <li><span className="lk lk--none" /> Not attested in this snapshot</li>
+              <li><span className="lk lk--none" /> No state recorded here</li>
               <li><span className="lk lk--people" /> A people, not a state</li>
             </ul>
             <p className="moment__fine">
-              Colour identifies a realm; weight shows its scale. Blank land held no state in
-              this dataset, which is not the same as nobody living there.
-            </p>
-            <p className="moment__fine">
-              Some regions are named for a people or a culture rather than a government —
-              "Bantu peoples", "Yamnaya culture". Those are set in italic and drawn without
-              a hard edge, because no frontier was patrolled. The source marks only the ones
-              whose name says so, so more of the map belongs in that category than carries
-              the mark.
+              Colour identifies a realm; weight shows its scale. A blank area means the
+              source records no state there, not that nobody lived there.
             </p>
           </div>
         </div>
