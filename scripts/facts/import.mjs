@@ -21,16 +21,30 @@ const THIS_YEAR = new Date().getUTCFullYear();
 const FLOOR = Number(process.env.FLOOR ?? 30);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/**
+ * How long one request may keep being told "try later" before the run fails.
+ * Wikidata refuses work while a server of its own is behind (maxlag), and that
+ * can last minutes. Waiting is what it asks for; the answer is never skipped.
+ */
+const PATIENCE = 15 * 60 * 1000;
 async function get(params) {
   const url = `${API}?${new URLSearchParams({ format: "json", formatversion: "1", maxlag: "5", ...params })}`;
+  const began = Date.now();
   for (let i = 0; ; i++) {
+    let why, busy = true, after = 0;
     try {
       const r = await fetch(url, { headers: { "User-Agent": UA } });
       const j = r.ok ? await r.json() : null;
       if (j && !j.error) return j;
-      if (i >= 6) throw new Error(j?.error?.info ?? `HTTP ${r.status}`);
-      await sleep((Number(r.headers.get("retry-after")) || 2 ** i) * 1000);
-    } catch (e) { if (i >= 6) throw e; await sleep(2 ** i * 1000); }
+      why = j?.error?.info ?? `HTTP ${r.status}`;
+      busy = j ? j.error.code === "maxlag" : r.status === 429 || r.status >= 500;
+      after = Number(r.headers.get("retry-after")) || 0;
+    } catch (e) { why = e.message; }
+    // Busy servers get the full wait. Any other refusal is not going to change.
+    if (busy ? Date.now() - began >= PATIENCE : i >= 6) throw new Error(why);
+    const wait = Math.max(after, Math.min(2 ** i, 60));
+    if (wait >= 30) console.log(`  waiting ${wait}s: ${why}`);
+    await sleep(wait * 1000);
   }
 }
 /** Whole records run to hundreds of kilobytes; keep only what is used. */
