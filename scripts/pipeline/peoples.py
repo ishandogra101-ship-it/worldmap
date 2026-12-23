@@ -19,9 +19,10 @@ SAME = 0.5            # share of ground two outlines must have in common to be t
 BROAD = 3_500_000     # km2. No single nation's homeland on these maps is larger
 REACH = 0.3           # degrees. The source's own coast is off by about this much, so shapes are grown to the real one
 ORGANISED = re.compile(r"\b(Reservation|Reserve|Treaty|Tribal|Tribes? of|Confederated|Council|Community|Society|Association|Rancheria|Settlement|First Nations?|Nation|Band)\b", re.I)
-WAY = re.compile(r"\b(hunters?|gatherers?|hunter-gatherers?|foraging|foragers?|fishers?|fichers?|fishing|farmers?|herders?|pastoralists?|nomads?|nomadic|cultures|tribes|peoples|speakers?|city-states|chiefdoms|states|kingdoms|principalities|khanates|emirates|sultanates)\b", re.I)
-STATELY = re.compile(r"\b(empire|kingdom|sultanate|khanate|emirate|caliphate|duchy|principality|republic|dynasty|confederacy|confederation|colony|viceroyalty|princely|commonwealth|horde|imperial|khaganate|raj|city-states|states|kingdoms|principalities|khanates|emirates|sultanates|chiefdoms)\b|\((UK|FR|GB|Spain|Portugal|Dutch|Egypt)\)", re.I)
+WAY = re.compile(r"\b(hunters?|gatherers?|hunter-gatherers?|foraging|foragers?|fishers?|fichers?|fishing|farmers?|herders?|pastoralists?|nomads?|nomadic|cultures|tribes|peoples|speakers?|city-states|chiefdoms|chieftainships|states|kingdoms|principalities|khanates|emirates|sultanates)\b", re.I)
+STATELY = re.compile(r"\b(empire|kingdom|sultanate|khanate|emirate|caliphate|duchy|principality|republic|dynasty|confederacy|confederation|colony|viceroyalty|princely|commonwealth|horde|imperial|khaganate|raj|city-states|states|kingdoms|principalities|khanates|emirates|sultanates|chiefdoms|state|colon(y|ies)|territor(y|ies)|dependencies|shogunate|and Ireland|and Ladakh)\b|\((UK|FR|GB|Spain|Portugal|Dutch|Egypt)\)", re.I)
 MIXED = re.compile(r"african diaspora|\bafro-|\bmaroons?\b|m[ée]tis|multiracial|mixed[- ](race|ancestry)|creole peoples|people of (black )?african descent", re.I)
+FORMED = "a people of African or mixed descent in the Americas, so formed after 1492"
 PEOPLE_ROOT = {"Q41710", "Q133311", "Q103817", "Q2472587", "Q4204501"}     # ethnic group, tribe, indigenous peoples, people, historical ethnic group
 CULTURE_ROOT = {"Q465299", "Q28171280", "Q1792379"}                        # archaeological culture, ancient civilisation, civilisation type
 STATE_ROOT = {"Q7275", "Q6256", "Q3024240", "Q1048835", "Q56061", "Q82794", "Q486972", "Q23442", "Q5107"}   # state, country, historical country, political or administrative unit, region, settlement, island, continent
@@ -112,6 +113,8 @@ def judge(name, year, area):
         return None, None, "the source gives no name"
     if modern_name(name):
         return None, None, "a present-day reservation or organisation"
+    if year <= 1492 and MIXED.search(name):
+        return None, None, FORMED
     if WAY.search(name) and not re.search(r"empire|republic", name, re.I):
         return "broad", None, None
     q, k = match(name) or (None, None)
@@ -126,7 +129,7 @@ def judge(name, year, area):
     if k == "people" and a is not None and a > RECENT:
         a = None                   # the year their modern government was recognised, not the year the people began
     if k == "people" and year <= 1492 and any(MIXED.search(c) for c in G["cats"].get(G["items"][q].get("wp"), [])):
-        return None, q, "a people of African or mixed descent in the Americas, so formed after 1492"
+        return None, q, FORMED
     if a is not None and a > year:
         return None, q, "Wikidata says it began later"
     if b is not None and b < year:
@@ -166,10 +169,19 @@ def load():
             g = shapely.make_valid(shapely.geometry.shape(f["geometry"]))
             g = shapely.union_all([p for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon"])
             if not g.is_empty:
-                rows.append([re.sub(r"\s+", " ", f["properties"].get("NAME") or "").strip(), g])
+                n = re.sub(r"\s+", " ", f["properties"].get("NAME") or "").strip()
+                rows.append([n if plain(n) else "", g])
         maps.append((basemap_year(n), rows))
     # the last maps are of today's countries, so their names say which labels are countries
     G["countries"] = {plain(n) for y, rows in maps if y >= 1900 for n, _ in rows if n}
+    # "M?ori": a letter lost in the source's own file, put back where another of its names fits the gap
+    whole = {n for _, rows in maps for n, _ in rows if n and "?" not in n}
+    for _, rows in maps:
+        for row in rows:
+            if "?" in row[0]:
+                fit = {plain(n): n for n in sorted(whole) if re.fullmatch(re.escape(plain(row[0].replace("?", "\0"))).replace("\\ ", ".").replace("\\\0", "."), plain(n))}
+                if len(fit) == 1:
+                    row[0] = next(iter(fit.values()))
     # one map, 1492, is made from a list of homelands that carries no dates: the names no other map has
     seen = collections.defaultdict(set)
     for y, rows in maps:
