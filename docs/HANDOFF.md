@@ -23,6 +23,10 @@ were drawn by hand from recall. That test is gone. Do not bring it back.
 | Borders from 1886 | CShapes 2.0 | `scripts/pipeline/` |
 | Borders before 1886 | OpenHistoricalMap where complete and valid, else Cliopatria (pinned commit) | `scripts/pipeline/rules.py` decides |
 | Coasts | Natural Earth 1:10m, painted over the states | `scripts/pipeline/coast.py` |
+| Peoples | historical-basemaps, names checked against Wikipedia and Wikidata | `scripts/pipeline/peoples.py` decides |
+| Dated sites | p3k14c, calibrated with IntCal20 or SHCal20 | `scripts/pipeline/sites.py` |
+| Cities | Reba, Reitsma and Seto | `scripts/pipeline/cities.py` |
+| "No one known to live here yet" | the first record of people on each remote island | `scripts/pipeline/arrivals.py` |
 | Capitals and independence dates since 1816 | Gleditsch and Ward | `facts/gleditsch-ward.json` |
 | People and events | Wikidata, by statement rank and date precision | `scripts/facts/import.mjs` |
 | What is allowed on screen | the only thing that writes people.json and events.json | `scripts/facts/publish.mjs` |
@@ -44,7 +48,20 @@ To fix a wrong border: add the place and year to `facts/known-borders.json`, see
 the check fail, then change a rule in `scripts/pipeline/rules.py` that compares
 sources. Never add a list of hand corrections.
 
+Peoples need their names looked up first. The `Look up peoples` Action does that
+and commits `facts/peoples/` whenever `peoples_names.py` changes. Then run
+`peoples.py`, `arrivals.py` and `peoples_report.py`, about two minutes in all.
+`docs/peoples-report.md` has the coverage by year and every refusal reason.
+
 ## Known weak spots
+
+- The 1492 homelands have no dates in the source. Groups that Wikipedia's
+  categories show to be of African or mixed descent are refused, but others that
+  formed or moved after 1492 still show (Seminole, Brothertown). Their panels say so.
+- About 800 names on the peoples maps match nothing in Wikipedia or Wikidata.
+  Some are states under an odd spelling. Their panels say the name is not checked.
+- p3k14c has no samples for New Zealand, Madagascar, Indonesia or most of the
+  Pacific. First arrivals there rest on the peoples maps alone, so they are rough.
 
 - Before 1886 Cliopatria samples every few years. Start and end dates are moved
   to Wikidata's when the two are ten years apart or less; larger gaps are only

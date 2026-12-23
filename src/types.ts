@@ -38,6 +38,11 @@ export interface Entity {
    * is already implied by the id on every one of tens of thousands of records.
    */
   source?: string;
+  /** a city: [year, people, C for Chandler or M for Modelski] for each year it is listed */
+  pops?: [number, number, "C" | "M"][];
+  other?: string;
+  /** a city: 2 or 3 where the source is not sure of the place */
+  placeUnsure?: number;
   /** a city still inhabited today, so its end year is a bound rather than a fall */
   continuing?: boolean;
 }
@@ -84,11 +89,56 @@ export interface PolitySelection {
   snapshotYear: number;
 }
 
+/** A homeland drawn where no state is recorded. */
+export interface PeopleInfo {
+  name: string;
+  /** land: a region or state-like area with its own dates; broad: a label too wide to be one nation */
+  kind: "people" | "culture" | "land" | "broad";
+  from: number;
+  to: number;
+  lng: number;
+  lat: number;
+  km2: number;
+  color: string;
+  /** from a list of homelands that carries no dates */
+  undated?: boolean;
+  /** the years of the source maps that draw it */
+  maps?: string;
+  ohm?: string;
+  qid?: string;
+  wp?: string;
+  /** Wikipedia's name for them, when the source uses another */
+  english?: string;
+}
+
+/** Ground that radiocarbon dates to the year shown. */
+export interface SiteInfo {
+  name: string;
+  country: string;
+  sites: number;
+  lab: string;
+  from: number;
+  to: number;
+  samples: number;
+  /** the source moved it to the middle of its county or province on purpose */
+  blurred: boolean;
+  lng: number;
+  lat: number;
+}
+
 export type Selection =
   | PolitySelection
+  | { kind: "people"; people: PeopleInfo; others: PeopleInfo[] }
+  | { kind: "site"; site: SiteInfo }
+  | {
+      kind: "blank"; lng: number; lat: number; year: number;
+      why: "no-source" | "not-yet" | "antarctica";
+      first?: number; what?: string;
+      near?: { name: string; km: number };
+    }
   | { kind: "entity"; entity: Entity };
 
-export type LayerId = "political" | "rulers" | "figures" | "events" | "cities" | "labels";
+export type LayerId = "political" | "peoples" | "sites" | "rulers" | "figures" | "events" | "cities" | "labels";
 
 export interface HoverInfo {
   name: string;

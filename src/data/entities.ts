@@ -1,12 +1,11 @@
 import type { Entity } from "../types";
 import { asset } from "../util";
 import highlights from "./highlights.json";
-import cities from "./cities.json";
 
 // Files the Wikidata import writes (see .github/workflows/import.yml). Absent
 // until it has run; fetch failures are expected and ignored so the app works on
 // the curated highlights alone.
-const IMPORTED = ["data/people.json", "data/events.json"];
+const IMPORTED = ["data/people.json", "data/events.json", "data/cities.json"];
 
 async function fetchImported(path: string): Promise<Entity[]> {
   try {
@@ -91,7 +90,7 @@ export function loadEntities(): Promise<Entity[]> {
 }
 
 async function build(): Promise<Entity[]> {
-  const curated = [...(highlights as Entity[]), ...(cities as Entity[])];
+  const curated = highlights as Entity[];
   const imported = (await Promise.all(IMPORTED.map(fetchImported))).flat();
 
   // Same Wikipedia article, same subject. The import knows separate terms and
@@ -100,7 +99,7 @@ async function build(): Promise<Entity[]> {
   const covered = new Set<string>();
   for (const e of imported) {
     const mine = e.wp ? written.get(e.wp) : undefined;
-    if (mine && mine.kind !== "city") { covered.add(mine.id); e.description = mine.description ?? e.description; }
+    if (mine) { covered.add(mine.id); e.description = mine.description ?? e.description; }
   }
 
   const byId = new Map<string, Entity>();

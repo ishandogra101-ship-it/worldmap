@@ -58,10 +58,45 @@ export default function About() {
           </p>
         </Section>
 
+        <Section title="Peoples">
+          <p>
+            Where no state is drawn, the map shows peoples and cultures from{" "}
+            <A href="https://github.com/aourednik/historical-basemaps">historical-basemaps</A> by Andr&eacute;{" "}
+            Ourednik (GPL-3.0). Names in italics are not states. The outlines are rough, so their edges are
+            faded. The source has a map for certain years only. We show each people from its map until the
+            next one, and never for more than 110 years.
+          </p>
+          <p>
+            Its 1492 map lists over 1,000 homelands in the Americas and elsewhere with no dates. We show them
+            from 1492 and not before. Some of these peoples formed later or lived somewhere else at that
+            time, and the panel says so.
+          </p>
+          <p>
+            A grey area such as &ldquo;Siberians&rdquo; is a way of life or a wide group, not one nation.
+          </p>
+        </Section>
+
+        <Section title="Dated sites and cities">
+          <p>
+            Each small yellow dot is a place where something was dated by radiocarbon, from{" "}
+            <A href="https://github.com/people3k/p3k14c">p3k14c</A> (CC0). We turned the raw ages into years
+            with the <A href="https://doi.org/10.1017/RDC.2020.41">IntCal20</A> and{" "}
+            <A href="https://doi.org/10.1017/RDC.2020.59">SHCal20</A> curves. A blurred dot is a place the
+            source hides on purpose to protect it.
+          </p>
+          <p>
+            Cities and their populations come from{" "}
+            <A href="https://doi.org/10.1038/sdata.2016.34">Reba, Reitsma and Seto</A> (CC BY 4.0), who put
+            two older lists, by Chandler and by Modelski, on a map. The two often disagree, and the panel
+            shows both numbers. The map uses each city&rsquo;s present name, such as Istanbul, because the
+            source gives older names without saying when they were used. The panel lists them.
+          </p>
+        </Section>
+
         <Section title="Blank areas">
           <p>
-            Blank means the source records no state there. People lived in nearly all of these places. Some
-            real states are missing too, including the Ahom kingdom, Benin and Kanem-Bornu.
+            Click any blank land and the panel says why. Either no source covers it that year, or our sources
+            have no sign that anyone had reached it yet. Blank does not mean empty.
           </p>
         </Section>
 

@@ -63,6 +63,7 @@
   color: var(--map-label-2);
   opacity: .78;
 }
+.ov-label--broad { opacity: .55; font-weight: 400; }
 .ov-label:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 .ov-label.is-selected { text-decoration: underline; text-underline-offset: 3px; }
 

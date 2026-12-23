@@ -103,6 +103,11 @@ export function roughDistance(
   return dLat * dLat + dLng * dLng;
 }
 
+/** "1200 BCE to 900 BCE", or one year if both are the same. */
+export function spanYears(a: number, b: number): string {
+  return a === b ? formatYear(a) : `${formatYear(a)} to ${formatYear(b)}`;
+}
+
 /** The dates of a record as a sentence fragment, saying only what is known. */
 export function spanText(e: {
   kind: string; startYear: number; endYear: number;

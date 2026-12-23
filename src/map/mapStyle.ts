@@ -1,4 +1,4 @@
-import maplibregl, { type ExpressionSpecification, type Map as GLMap, type PointLike, type StyleSpecification } from "maplibre-gl";
+import maplibregl, { type CircleLayerSpecification, type FilterSpecification, type LineLayerSpecification, type ExpressionSpecification, type Map as GLMap, type PointLike, type StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { asset } from "../util";
 
@@ -92,6 +92,41 @@ function byTier(major: number, regional: number, minor: number): ExpressionSpeci
   ] as ExpressionSpecification;
 }
 
+/** From here in, dated sites are drawn over states and peoples too. */
+const SITE_ZOOM = 5;
+
+/** A blurred location is a wide faint patch, not a point: the source hid where it really is. */
+function sitePaint(dark: boolean): CircleLayerSpecification["paint"] {
+  const spot = (wide: number, small: number) => ["case", ["==", ["get", "blurred"], 1], wide, small] as ExpressionSpecification;
+  return {
+    "circle-color": dark ? "#d9b778" : "#8a5a1c",
+    "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, spot(2.6, 1.1), 3, spot(6, 1.9), 9, spot(34, 5)],
+    "circle-blur": spot(1, 0.15),
+    "circle-opacity": spot(0.45, 0.8),
+  };
+}
+
+const BROAD: FilterSpecification = ["==", ["get", "K"], "broad"];
+const NAMED: FilterSpecification = ["!=", ["get", "K"], "broad"];
+
+function softEdge(land: string): LineLayerSpecification["paint"] {
+  return {
+    "line-color": land,
+    "line-width": ["interpolate", ["exponential", 2], ["zoom"], 1, 1.6, 3, 5, 9, 300],
+    // half the width: solid on the outline itself, gone by the edge of the band
+    "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 1, 0.8, 3, 2.5, 9, 150],
+    // homelands that overlap would otherwise be cut up by each other's edges
+    "line-opacity": ["case", ["has", "U"], 0.4, 0.9],
+  };
+}
+
+/** Which style layers each switch in the legend turns on and off. */
+export const LAYER_IDS = {
+  political: ["polity-mask", "polity-fill", "border-soft", "border-traced", "border-sharp"],
+  peoples: ["people-broad", "people-broad-edge", "people-mask", "people-fill", "people-edge", "people-hover", "people-selected"],
+  sites: ["site-far", "site-close"],
+} as const;
+
 export function baseStyle(theme: "dark" | "light"): StyleSpecification {
   const t = MAP_THEMES[theme];
   const dark = theme === "dark";
@@ -100,10 +135,52 @@ export function baseStyle(theme: "dark" | "light"): StyleSpecification {
     sources: {
       borders: { type: "geojson", data: EMPTY },
       lines: { type: "geojson", data: EMPTY },
+      peoples: { type: "geojson", data: EMPTY, tolerance: 0.1 },
+      sites: { type: "geojson", data: EMPTY },
       coast: { type: "vector", url: `pmtiles://${new URL(asset("data/coast.pmtiles"), window.location.href).href}` },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": t.land } },
+      // Three steps up from bare land: wide labels, then dated sites, then named
+      // peoples. Each hides the one before it, so the most exact thing known about
+      // a place is what shows. Edges fade out over tens of kilometres, because the
+      // source only knows roughly where a homeland ran, and many of them overlapped.
+      {
+        id: "people-broad",
+        type: "fill",
+        source: "peoples",
+        filter: BROAD,
+        paint: { "fill-color": dark ? "#8b919b" : "#8d8778", "fill-opacity": dark ? 0.13 : 0.16, "fill-antialias": false },
+      },
+      { id: "people-broad-edge", type: "line", layout: ROUND_JOINS, source: "peoples", filter: BROAD, paint: softEdge(t.land) },
+      // From far out the sites show only where nothing better is drawn; close in
+      // ("site-close" below) every one of them does.
+      { id: "site-far", type: "circle", source: "sites", maxzoom: SITE_ZOOM, paint: sitePaint(dark) },
+      { id: "people-mask", type: "fill", source: "peoples", filter: NAMED, paint: { "fill-color": t.land, "fill-antialias": false } },
+      {
+        id: "people-fill",
+        type: "fill",
+        source: "peoples",
+        filter: NAMED,
+        paint: { "fill-color": ["get", "__color"], "fill-opacity": dark ? 0.24 : 0.22, "fill-antialias": false },
+      },
+      { id: "people-edge", type: "line", layout: ROUND_JOINS, source: "peoples", filter: NAMED, paint: softEdge(t.land) },
+      {
+        id: "people-hover",
+        type: "fill",
+        source: "peoples",
+        filter: ["==", ["get", "N"], NO_MATCH],
+        paint: { "fill-color": t.selected, "fill-opacity": 0.09, "fill-antialias": false },
+      },
+      {
+        id: "people-selected",
+        type: "fill",
+        source: "peoples",
+        filter: ["==", ["get", "N"], NO_MATCH],
+        paint: { "fill-color": t.selected, "fill-opacity": 0.2, "fill-antialias": false },
+      },
+      // states come first: plain land under them hides whatever lies below
+      { id: "polity-mask", type: "fill", source: "borders", paint: { "fill-color": t.land, "fill-antialias": false } },
       {
         id: "polity-fill",
         type: "fill",
@@ -199,6 +276,7 @@ export function baseStyle(theme: "dark" | "light"): StyleSpecification {
         "source-layer": "shore",
         paint: { "line-color": t.landLine, "line-width": 0.7 },
       },
+      { id: "site-close", type: "circle", source: "sites", minzoom: SITE_ZOOM, paint: sitePaint(dark) },
     ],
   };
 }

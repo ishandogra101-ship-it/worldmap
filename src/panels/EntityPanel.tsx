@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
-import { formatYear, asset, roughDistance, spanText } from "../util";
-import type { Entity, PolitySelection, PolitySummary } from "../types";
+import { formatYear, asset, roughDistance, spanText, spanYears } from "../util";
+import type { Entity, PeopleInfo, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
 import { regionOf, type Region } from "../data/regions";
 import { beforeAndAfter, entitiesWithin, type HeldBy } from "../map/pointLookup";
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { arcFor, type Arc } from "../data/arcs";
-import { isCultureArea } from "../map/kinds";
+import { isCultureArea, peopleKind } from "../map/kinds";
 import { disputedAt } from "../data/disputed";
 
 /**
@@ -151,8 +151,148 @@ export default function EntityPanel() {
       </button>
       {selection.kind === "polity"
         ? <PolityView p={selection} entities={entities} polities={polities} year={year} />
+        : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
+        : selection.kind === "site" ? <SiteView s={selection.site} />
+        : selection.kind === "blank" ? <BlankView b={selection} />
         : <EntityView e={selection.entity} entities={entities} polities={polities} />}
     </aside>
+  );
+}
+
+const BASEMAPS = "https://github.com/aourednik/historical-basemaps";
+
+function PeopleView({ p, others }: { p: PeopleInfo; others: PeopleInfo[] }) {
+  const maps = p.maps?.split(",").map((y) => formatYear(Number(y))) ?? [];
+  return (
+    <div className="sheet__body">
+      <div className="sheet__head">
+        <span className="sheet__swatch" style={{ background: p.kind === "broad" ? "#8b919b" : p.color, opacity: 0.7 }} />
+        <div>
+          <div className="eyebrow">{peopleKind(p)}</div>
+          <h2 className="sheet__title">{p.name}</h2>
+          {p.english && !p.name.toLowerCase().includes(p.english.toLowerCase()) && <div className="sheet__sub">{p.english}</div>}
+        </div>
+      </div>
+      <div className="sheet__dates">
+        <span className="eyebrow">Shown</span>
+        <span className="tnum">{spanYears(p.from, p.to)}</span>
+      </div>
+      <p className="sheet__fine">
+        {p.undated
+          ? "The source lists this homeland without a date. We show it from 1492, and not before. They may have formed later, or lived elsewhere at that time."
+          : p.maps
+          ? `The source draws this on its ${maps.length === 1 ? "map" : "maps"} for ${maps.join(", ")}. It does not say when they arrived or left.`
+          : "The source gives these years."}{" "}
+        The outline is approximate, so its edge is faded.
+      </p>
+      {p.kind === "broad" && (
+        <p className="sheet__prose">This is a wide label, not the name of one nation. Many different peoples lived here.</p>
+      )}
+      {!p.qid && p.kind !== "broad" && (
+        <p className="sheet__fine">We could not check this name against a second source.</p>
+      )}
+      <Wiki title={p.wp} />
+      {others.length > 0 && (
+        <Section title="Also drawn here">
+          {others.map((o) => (
+            <button key={o.name + o.from} className="sheet__row" onClick={() => select({ kind: "people", people: o, others: [p, ...others.filter((x) => x !== o)] })}>
+              <span className="sheet__rowValue">{o.name}</span>
+              <span className="sheet__rowLabel">{o.english ?? ""}</span>
+            </button>
+          ))}
+        </Section>
+      )}
+      <div className="sheet__foot">
+        {p.ohm
+          ? <Out href={`https://www.openhistoricalmap.org/relation/${p.ohm}`}>OpenHistoricalMap</Out>
+          : <Out href={`${BASEMAPS}/blob/2bc211ee968eef5706857a171e68c199ae47c80f/geojson/world_${fileYear(p.maps)}.geojson`}>Source: historical-basemaps</Out>}
+        {p.qid && <Out href={`https://www.wikidata.org/wiki/${p.qid}`}>Wikidata</Out>}
+      </div>
+    </div>
+  );
+}
+
+function fileYear(maps = ""): string {
+  const y = Number(maps.split(",")[0]);
+  return y < 0 ? `bc${-y}` : String(y);
+}
+
+function Out({ href, children }: { href: string; children: React.ReactNode }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="sheet__link">{children} <Icon name="arrow" size={13} /></a>;
+}
+
+function SiteView({ s }: { s: SiteInfo }) {
+  return (
+    <div className="sheet__body">
+      <div className="eyebrow">Dated by radiocarbon</div>
+      <h2 className="sheet__title">{s.blurred || !s.name ? (s.sites > 1 ? `${s.sites} sites` : "A dated site") : s.name}</h2>
+      <div className="sheet__sub">{s.country}</div>
+      <div className="sheet__dates">
+        <span className="eyebrow">In use some time in</span>
+        <span className="tnum">{spanYears(s.from, s.to)}</span>
+      </div>
+      <p className="sheet__prose">
+        {s.samples === 1 ? "One sample from here was dated." : `${s.samples} samples from here were dated.`}{" "}
+        {s.samples === 1
+          ? "There is a 95% chance that its true year is in this range."
+          : "Each has a 95% chance that its true year is in its own range. This is all their ranges joined together."}
+      </p>
+      {s.blurred && (
+        <p className="sheet__prose">
+          The place is approximate. The source hides the exact spot on purpose and gives the middle of the county or province instead.
+        </p>
+      )}
+      <div className="sheet__foot">
+        <Out href="https://github.com/people3k/p3k14c">Source: p3k14c</Out>
+        {s.lab && <span className="sheet__fine">Sample {s.lab}{s.samples > 1 ? " and others" : ""}</span>}
+      </div>
+    </div>
+  );
+}
+
+function BlankView({ b }: { b: Extract<Selection, { kind: "blank" }> }) {
+  return (
+    <div className="sheet__body">
+      <div className="eyebrow">Blank in {formatYear(b.year)}</div>
+      <h2 className="sheet__title">
+        {b.why === "not-yet" ? "No one known to live here yet" : "No source for this place"}
+      </h2>
+      {b.why === "not-yet" && (
+        <p className="sheet__prose">
+          The first sign of people on this island in any of our sources is from {formatYear(b.first!)}: {b.what}. Someone may
+          have come earlier without our sources knowing.
+        </p>
+      )}
+      {b.why === "antarctica" && (
+        <p className="sheet__prose">None of our sources records a people or a state living in Antarctica.</p>
+      )}
+      {b.why === "no-source" && (
+        <p className="sheet__prose">
+          None of our sources says who lived here in this year. That does not mean it was empty.
+          {b.near && ` The nearest site dated to this time is ${b.near.name}, about ${b.near.km} km away.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CityFacts({ e }: { e: Entity }) {
+  const both = new Set(e.pops!.map((p) => p[2])).size > 1;
+  return (
+    <>
+      {e.other && <p className="sheet__fine">Other names in the source, without dates: {e.other}.</p>}
+      <p className="sheet__fine">
+        A city is shown for the years it is on the list. Leaving the list does not mean it was abandoned.
+        {e.placeUnsure ? " The source is not sure of the exact place." : ""}
+      </p>
+      <Section title="People living there, by the source's estimate">
+        {e.pops!.map(([y, n, w]) => <Row key={y + w} label={formatYear(y) + (both ? (w === "C" ? ", Chandler" : ", Modelski") : "")} value={n.toLocaleString("en")} />)}
+      </Section>
+      <p className="sheet__fine">
+        <a href="https://doi.org/10.1038/sdata.2016.34" target="_blank" rel="noopener noreferrer">Reba, Reitsma and Seto</a>, from the
+        lists by {[...new Set(e.pops!.map((p) => p[2]))].map((w) => (w === "C" ? "Chandler" : "Modelski")).join(" and ")}
+      </p>
+    </>
   );
 }
 
@@ -354,7 +494,7 @@ function EntityView({ e, entities, polities }: {
   const verb =
     e.kind === "ruler" ? "In power"
     : e.kind === "figure" ? (e.ongoing ? "Living" : "Lived")
-    : e.kind === "city" ? (e.continuing ? "City" : "Main period")
+    : e.kind === "city" ? ("Listed")
     : "When";
 
   /**
@@ -474,6 +614,7 @@ function EntityView({ e, entities, polities }: {
       )}
 
       {e.description && <p className="sheet__prose">{e.description}</p>}
+      {e.kind === "city" && e.pops && <CityFacts e={e} />}
       <Wiki title={e.wp} />
 
       <div className="sheet__actions">

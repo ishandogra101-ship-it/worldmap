@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { baseStyle, NO_MATCH, stateUnder } from "./mapStyle";
+import { baseStyle, LAYER_IDS, NO_MATCH, stateUnder } from "./mapStyle";
+import { GroundPainter, peoplesUnder, siteUnder, whyBlank } from "./ground";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
 import { OverlayEngine } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { store, select } from "../app/store";
+import { peopleKind } from "./kinds";
+import { spanYears } from "../util";
 import type { Entity, PolitySummary } from "../types";
 
 /** Imperative handle so search, the palette and panels can drive the camera. */
@@ -67,6 +70,7 @@ export default function HistoricalMap() {
           snapshotYear: shownSnapshot.current ?? store.get().year,
         });
       },
+      onSelectPeople: (p) => select({ kind: "people", people: p, others: [] }),
       onHover: (info) => store.set({ hover: info }),
     });
     overlayRef.current = overlay;
@@ -74,10 +78,25 @@ export default function HistoricalMap() {
 
     map.on("zoom", () => store.set({ zoom: map.getZoom() }));
 
+    let clicks = 0;
     map.on("click", (ev) => {
+      const click = ++clicks;
+      const site = siteUnder(map, ev.point);
+      if (site) { select({ kind: "site", site }); return; }
       const f = stateUnder(map, ev.point);
-      // clicking the sea or blank land clears the selection
-      if (!f) { select(null); return; }
+      if (!f) {
+        const [first, ...others] = peoplesUnder(map, ev.point);
+        if (first) { select({ kind: "people", people: first, others }); return; }
+        const { layers, year } = store.get();
+        select(null);
+        // the sea clears the selection; blank land says why it is blank
+        const sea = map.queryRenderedFeatures(ev.point, { layers: ["sea"] }).length > 0;
+        if (sea || !layers.political || !layers.peoples) return;
+        void whyBlank(ev.lngLat.lng, ev.lngLat.lat, year).then((why) => {
+          if (click === clicks && store.get().selection === null && store.get().year === year) select(why);
+        });
+        return;
+      }
       const p = f.properties as Record<string, string | number>;
       const group = String(p.__group || "");
       if (!group) return;
@@ -103,13 +122,34 @@ export default function HistoricalMap() {
       map.getCanvas().style.cursor = "";
       if (map.getLayer("polity-hover")) {
         map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
+        map.setFilter("people-hover", ["==", ["get", "N"], NO_MATCH]);
       }
       if (store.get().compareYear === null) store.set({ hover: null });
     };
     map.on("mousemove", (ev) => {
       if (!map.getLayer("polity-fill")) return;
-      const f = stateUnder(map, ev.point);
-      if (!f) { if (hoverGroup) unhover(); return; }
+      const site = siteUnder(map, ev.point);
+      const f = site ? null : stateUnder(map, ev.point);
+      if (!f) {
+        const people = site ? undefined : peoplesUnder(map, ev.point)[0];
+        const key = site ? `site:${site.lng},${site.lat}` : people ? `people:${people.name}` : "";
+        if (!key) { if (hoverGroup) unhover(); return; }
+        if (key !== hoverGroup) {
+          hoverGroup = key;
+          map.getCanvas().style.cursor = "pointer";
+          map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
+          map.setFilter("people-hover", ["==", ["get", "N"], people?.name ?? NO_MATCH]);
+        }
+        if (store.get().compareYear === null) {
+          store.set({ hover: {
+            name: site ? (site.blurred || !site.name ? "Dated sites" : site.name) : people!.name,
+            subtitle: site ? `Radiocarbon, ${spanYears(site.from, site.to)}` : peopleKind(people!),
+            color: people?.color,
+            x: ev.originalEvent.clientX, y: ev.originalEvent.clientY,
+          } });
+        }
+        return;
+      }
       const p = (f?.properties || {}) as Record<string, string>;
       const group = String(p.__group || "");
       map.getCanvas().style.cursor = group ? "pointer" : "";
@@ -117,6 +157,7 @@ export default function HistoricalMap() {
         hoverGroup = group;
         if (map.getLayer("polity-hover")) {
           map.setFilter("polity-hover", ["==", ["get", "__group"], group || NO_MATCH]);
+          map.setFilter("people-hover", ["==", ["get", "N"], NO_MATCH]);
         }
       }
       if (group && store.get().compareYear === null) {
@@ -158,10 +199,17 @@ export default function HistoricalMap() {
      * re-asserting a year whose data had been overwritten.
      */
     const painter = new BorderPainter(map);
+    const ground = new GroundPainter(map);
+    const showLayers = (on: typeof s.layers) => {
+      for (const [k, ids] of Object.entries(LAYER_IDS)) for (const id of ids) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on[k as keyof typeof LAYER_IDS] ? "visible" : "none");
+      }
+    };
     let loadSeq = 0;
     const applyYear = async (year: number) => {
       const seq = ++loadSeq;
       overlay.setYear(year);
+      void ground.show(year);
       const manifest = await loadManifest();
       if (seq !== loadSeq) return;
       const snap = nearestSnapshot(manifest, year);
@@ -184,10 +232,7 @@ export default function HistoricalMap() {
       if (st.layers !== lastLayers) {
         lastLayers = st.layers;
         overlay.setLayers(st.layers);
-        if (map.getLayer("polity-fill")) {
-          const vis = st.layers.political ? "visible" : "none";
-          for (const id of ["polity-fill", "border-soft", "border-traced", "border-sharp"]) map.setLayoutProperty(id, "visibility", vis);
-        }
+        showLayers(st.layers);
       }
       if (st.selection !== lastSelection) {
         lastSelection = st.selection;
@@ -195,11 +240,15 @@ export default function HistoricalMap() {
         if (map.getLayer("polity-selected")) {
           const g = sel && sel.kind === "polity" ? sel.group : NO_MATCH;
           map.setFilter("polity-selected", ["==", ["get", "__group"], g]);
+          map.setFilter("people-selected", ["==", ["get", "N"], sel?.kind === "people" ? sel.people.name : NO_MATCH]);
         }
         overlay.setSelectedKey(
           sel
             ? sel.kind === "polity"
               ? `L:${sel.group}`
+              : sel.kind === "people"
+              ? `P:${sel.people.name}`
+              : sel.kind !== "entity" ? null
               : `${sel.entity.kind[0].toUpperCase()}:${sel.entity.id}`
             : null,
         );
@@ -210,6 +259,7 @@ export default function HistoricalMap() {
         map.setStyle(baseStyle(st.theme));
         map.once("styledata", () => {
           shownSnapshot.current = null;
+          showLayers(store.get().layers);
           void applyYear(store.get().year);
         });
       }

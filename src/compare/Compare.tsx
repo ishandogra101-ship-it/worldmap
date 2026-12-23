@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import { baseStyle, stateUnder } from "../map/mapStyle";
 import { BorderPainter } from "../map/draw";
+import { GroundPainter, peoplesUnder } from "../map/ground";
 import { loadSnapshot } from "../map/borders";
 import { OverlayEngine } from "../map/overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -19,7 +20,10 @@ interface Held { name: string; group: string; color: string }
 function polityAt(m: maplibregl.Map, lngLat: maplibregl.LngLat): Held | null {
   if (!m.getLayer("polity-fill")) return null;
   const f = stateUnder(m, m.project(lngLat));
-  if (!f) return null;
+  if (!f) {
+    const p = peoplesUnder(m, m.project(lngLat))[0];
+    return p ? { name: p.name, group: p.name, color: p.color } : null;
+  }
   const p = (f.properties || {}) as Record<string, string>;
   const group = String(p.__group || "");
   if (!group) return null;
@@ -71,6 +75,7 @@ function Split() {
           snapshotYear: shown.current ?? store.get().compareYear ?? store.get().year,
         });
       },
+      onSelectPeople: (p) => select({ kind: "people", people: p, others: [] }),
       onHover: () => {},
     });
     overlay.setLabelsOnly(true);
@@ -163,8 +168,10 @@ function Split() {
 
     // --- the right-hand year's borders ---
     const painter = new BorderPainter(map);
+    const ground = new GroundPainter(map);
     const applyYear = async (year: number) => {
       overlay.setYear(year);
+      void ground.show(year);
       const manifest = await loadManifest();
       const snap = nearestSnapshot(manifest, year);
       if (snap.year === shown.current) return;

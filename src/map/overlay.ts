@@ -1,8 +1,9 @@
 import type maplibregl from "maplibre-gl";
-import type { Entity, LayerId, PolitySummary } from "../types";
+import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
 import { asset, spanText } from "../util";
-import { isCultureArea } from "./kinds";
+import { isCultureArea, peopleKind } from "./kinds";
+import { peoplesUnder, shortName } from "./ground";
 import { stateUnder } from "./mapStyle";
 
 /**
@@ -30,6 +31,7 @@ interface Candidate {
   polity?: PolitySummary;
   tier?: 0 | 1 | 2;
   subject?: { name: string; group: string; color: string };
+  people?: PeopleInfo;
 }
 
 /** x, y is the point on the ground; ox, oy is where the box around it is centred. */
@@ -38,6 +40,7 @@ interface Placed extends Candidate { x: number; y: number; ox: number; oy: numbe
 export interface OverlayCallbacks {
   onSelectEntity: (e: Entity) => void;
   onSelectPolity: (p: PolitySummary) => void;
+  onSelectPeople: (p: PeopleInfo) => void;
   onHover: (info: { name: string; subtitle?: string; detail?: string; color?: string; x: number; y: number } | null) => void;
 }
 
@@ -117,7 +120,7 @@ function indexByDecade(entities: Entity[]): Map<number, Entity[]> {
     const to = Math.floor((e.endYear + pad) / 10);
     // a record with a nonsense span would otherwise be inserted into thousands
     // of buckets; the importer drops those, and this is the second line
-    if (to - from > 40) continue;
+    if (to - from > 40 && e.kind !== "city") continue;
     for (let d = from; d <= to; d++) {
       const bucket = out.get(d);
       if (bucket) bucket.push(e);
@@ -174,9 +177,11 @@ export class OverlayEngine {
    *  states, hordes. The source data carries these and they are most of what
    *  makes a zoomed-in view worth reading. */
   private visibleSub: Array<{ name: string; group: string; color: string; lng: number; lat: number; cells: number }> = [];
+  /** homelands on screen where no state is drawn over them */
+  private visiblePeople: Array<{ p: PeopleInfo; lng: number; lat: number; cells: number }> = [];
   private year = 0;
   private layers: Record<LayerId, boolean> = {
-    political: true, rulers: true, figures: true, events: true, cities: true, labels: true,
+    political: true, peoples: true, sites: true, rulers: true, figures: true, events: true, cities: true, labels: true,
   };
   private selectedKey: string | null = null;
   private frame = 0;
@@ -268,7 +273,7 @@ export class OverlayEngine {
   private sampleVisibleRealms(): void {
     const map = this.map;
     if (!map || !map.getLayer || !map.getLayer("polity-fill")) {
-      this.visibleSov = []; this.visibleSub = []; return;
+      this.visibleSov = []; this.visibleSub = []; this.visiblePeople = []; return;
     }
     const canvas = map.getCanvas();
     const vw = canvas.clientWidth;
@@ -285,13 +290,22 @@ export class OverlayEngine {
     const sov = new Map<string, Cell>();
     const sub = new Map<string, { sx: number; sy: number; n: number; name: string; group: string }>();
 
+    const folk = new Map<string, { p: PeopleInfo; sx: number; sy: number; n: number }>();
+
     for (let x = STEP / 2; x < vw; x += STEP) {
       for (let y = STEP / 2; y < vh; y += STEP) {
         let f;
         try {
           f = stateUnder(map, [x, y]);
         } catch { continue; }
-        if (!f) continue;
+        if (!f) {
+          for (const p of peoplesUnder(map, [x, y])) {
+            const t = folk.get(p.name) ?? { p, sx: 0, sy: 0, n: 0 };
+            t.sx += x; t.sy += y; t.n++;
+            folk.set(p.name, t);
+          }
+          continue;
+        }
         const props = f.properties as Record<string, unknown>;
         const group = String(props.__group || "");
         if (!group) continue;
@@ -359,6 +373,17 @@ export class OverlayEngine {
     outSub.sort((a, b) => b.cells - a.cells);
     this.visibleSub = outSub;
 
+    const clear = (x: number, y: number) => {
+      try { return !stateUnder(map, [x, y]); } catch { return false; }
+    };
+    this.visiblePeople = [...folk.values()].map(({ p, sx, sy, n }) => {
+      // the middle of the homeland if it is on screen and no state covers it, else the middle of what shows
+      const mid = map.project([p.lng, p.lat]);
+      const good = mid.x > 0 && mid.x < vw && mid.y > 0 && mid.y < vh && clear(mid.x, mid.y);
+      const at = good ? { lng: p.lng, lat: p.lat } : map.unproject([sx / n, sy / n]);
+      return { p, lng: at.lng, lat: at.lat, cells: n };
+    });
+
     this.dirty = true;
   }
 
@@ -408,6 +433,23 @@ export class OverlayEngine {
           weight: 300 + Math.min(80, v.cells * 5),
           w: v.name.length * 5.2 + 10, h: 15,
           subject: v,
+        });
+      }
+    }
+
+    // named peoples come after every state, and wide labels after every named people
+    if (this.layers.labels && this.layers.peoples) {
+      const near = this.map.getZoom() >= 3.2;
+      for (const v of this.visiblePeople) {
+        const broad = v.p.kind === "broad";
+        if (!near && v.cells < (broad ? 3 : 2)) continue;
+        c.push({
+          key: `P:${v.p.name}`,
+          kind: "label",
+          lng: v.lng, lat: v.lat,
+          weight: (broad ? 200 : 260) + Math.min(39, v.cells * 3),
+          w: shortName(v.p).length * 5.2 + 10, h: 15,
+          people: v.p,
         });
       }
     }
@@ -509,18 +551,17 @@ export class OverlayEngine {
 
     // 2. priority order, then greedy collision.
     //
-    // Once the view is regional, a settlement outranks the realm label: the
-    // realm is already obvious from the fill, and the city is the new fact.
-    // Without this, "Aztec Empire" sits exactly on Tenochtitlan and hides it.
-    const cityBoost = zoom >= 3.5 ? 420 : 0;
+    // Cities come after people at every zoom: the source has 1,700 of them, and
+    // they would otherwise hide whoever sat in one, Augustus under "Rome". Close
+    // in they still come before the names of small realms, which the fill shows.
+    const cityRank = zoom >= 3.5 ? 540 : 100;
     // At world and continental scale the political geography outranks any one
     // person: a portrait of Lincoln was winning the space over "United States
     // of America", leaving the country it sits in unnamed. Close in, that
     // inverts — the realm is obvious from the fill and the person is the fact.
     const labelBoost = zoom < 3 ? 520 : 0;
     const rank = (c: Placed) =>
-      c.weight
-      + (c.kind === "city" ? cityBoost : 0)
+      (c.kind === "city" ? cityRank + c.entity!.prominence : c.weight)
       + (c.kind === "label" ? labelBoost : 0);
     visible.sort((a, b) => rank(b) - rank(a));
     const placed: Placed[] = [];
@@ -576,11 +617,26 @@ export class OverlayEngine {
 
   private build(item: Candidate): HTMLElement {
     if (item.kind === "label") {
+      if (item.people) return this.buildPeopleLabel(item.people);
       return item.subject
         ? this.buildSubjectLabel(item.subject)
         : this.buildLabel(item.polity!, item.tier ?? 2);
     }
     return this.buildMarker(item.entity!, item.kind);
+  }
+
+  private buildPeopleLabel(p: PeopleInfo): HTMLElement {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `ov-label ov-label--t2 ov-label--people${p.kind === "broad" ? " ov-label--broad" : ""}`;
+    el.textContent = shortName(p);
+    el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectPeople(p); });
+    el.addEventListener("pointerenter", (ev) => {
+      this.hoveredKey = `P:${p.name}`;
+      this.cb.onHover({ name: p.name, subtitle: peopleKind(p), color: p.color, x: (ev as PointerEvent).clientX, y: (ev as PointerEvent).clientY });
+    });
+    el.addEventListener("pointerleave", () => this.clearHover());
+    return el;
   }
 
   private buildSubjectLabel(v: { name: string; group: string; color: string }): HTMLElement {

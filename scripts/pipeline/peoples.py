@@ -27,6 +27,7 @@ PEOPLE_ROOT = {"Q41710", "Q133311", "Q103817", "Q2472587", "Q4204501"}     # eth
 CULTURE_ROOT = {"Q465299", "Q28171280", "Q1792379"}                        # archaeological culture, ancient civilisation, civilisation type
 STATE_ROOT = {"Q7275", "Q6256", "Q3024240", "Q1048835", "Q56061", "Q82794", "Q486972", "Q23442", "Q5107"}   # state, country, historical country, political or administrative unit, region, settlement, island, continent
 COLONY = {"Q133156", "Q161243", "Q10864048", "Q515", "Q5119"}               # colony, dependency, first-level unit, city, capital
+REALM = {"Q3024240", "Q417175", "Q48349", "Q1250464", "Q7269", "Q164950", "Q133442"}      # historical country, kingdom, empire, realm, monarchy, dynasty, city-state
 RECENT = 1900
 BODY_ROOT = {"Q43229"}                                                      # organisation
 
@@ -107,7 +108,12 @@ def modern_name(name):
     return bool(ORGANISED.search(name)) or any(plain(t) in G["provinces"] for t in tag)
 
 
-def judge(name, year, area):
+def taken_by_states(g, year):
+    now = [o["geom"] for o in G["states"] if o["f"] <= year <= o["t"] and o["geom"].intersects(g)]
+    return shapely.intersection(shapely.union_all(now), g).area / g.area if now else 0
+
+
+def judge(name, year, area, g=None):
     """-> (kind, Wikidata id, reason). kind None means the outline is refused for the reason given."""
     if not name:
         return None, None, "the source gives no name"
@@ -137,12 +143,18 @@ def judge(name, year, area):
     if k == "body":
         return None, q, "Wikidata knows the name only as something else"
     if k == "state" or (not k and STATELY.search(name)):
-        if plain(name) in G["drawn"] or q in G["drawn ids"]:
-            return None, q, "a state the border layer already decides on"
+        if any(f <= year <= t for f, t in G["drawn"][plain(name)] + G["drawn ids"][q]):
+            return None, q, "a state the border layer draws that year"
         if a is None or b is None:
-            return None, q, "a state or region that no second source dates"
+            return None, q, "a state or region with no start and end date to check against"
         if set().union(*(above(x) for x in ids_of(G["items"][q], "P31"))) & COLONY:
             return None, q, "a colony, province or town: the border layer shows who held it"
+        if ids_of(G["items"][q], "P31") and not set().union(*(above(x) for x in ids_of(G["items"][q], "P31"))) & REALM:
+            return None, q, "a state or region with no start and end date to check against"
+        if area > BROAD:
+            return None, q, "a state too large to take from one rough outline"
+        if g is not None and taken_by_states(g, year) > SAME:
+            return None, q, "a state on land the border layer gives to others"
         return "land", q, None
     if not k and plain(name) in G["countries"]:
         return None, q, "a country's name with no second source"
@@ -156,10 +168,14 @@ def load():
     rows = csv.DictReader(open(SRC / "sites/p3k14c.csv", encoding="utf-8", errors="replace"))
     # the radiocarbon table spells out every US state and Canadian province it covers
     G["provinces"] = {plain(r["Province"]) for r in rows if r["Country"] in ("USA", "Canada") and r["Province"]} | {"bc"}
-    ext = json.loads((ROOT / "public/data/extent.json").read_text())
-    G["drawn"] = {plain(n) for part in ext.values() for n in part}
+    # which years the border layer already draws a state in, by name and by Wikidata id
+    G["drawn"], G["drawn ids"] = collections.defaultdict(list), collections.defaultdict(list)
     chosen = pickle.load(open(WORK / "chosen.pkl", "rb"))
-    G["drawn ids"] = {o.get("qid") for k in ("cshapes", "ohm", "clio") for o in chosen[k]} - {None}
+    G["states"] = [o for k in ("cshapes", "ohm", "clio") for o in chosen[k]]
+    for o in (o for k in ("cshapes", "ohm", "clio") for o in chosen[k]):
+        G["drawn"][plain(o["name"] or "")].append((o["f"], o["t"]))
+        if o.get("qid"):
+            G["drawn ids"][o["qid"]].append((o["f"], o["t"]))
     maps = []
     for n in BASEMAP_YEARS:
         rows = []
@@ -169,8 +185,8 @@ def load():
             g = shapely.make_valid(shapely.geometry.shape(f["geometry"]))
             g = shapely.union_all([p for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon"])
             if not g.is_empty:
-                n = re.sub(r"\s+", " ", f["properties"].get("NAME") or "").strip()
-                rows.append([n if plain(n) else "", g])
+                name = re.sub(r"\s+", " ", f["properties"].get("NAME") or "").strip()
+                rows.append([name if plain(name) else "", g])
         maps.append((basemap_year(n), rows))
     # the last maps are of today's countries, so their names say which labels are countries
     G["countries"] = {plain(n) for y, rows in maps if y >= 1900 for n, _ in rows if n}
@@ -202,8 +218,19 @@ def grow(rows):
         ring = shapely.difference(big, g)
         if near:
             ring = shapely.difference(ring, shapely.union_all(geoms[near]))
-        out.append(shapely.simplify(shapely.union_all([g, ring]), 0.015))
+        out.append(unspike(shapely.simplify(shapely.union_all([g, ring]), 0.015)))
     return out
+
+
+def unspike(g):
+    """Without the needle-thin points the step above can leave, which draw as stray lines."""
+    out = []
+    for p in shapely.get_parts(g):
+        q = shapely.buffer(shapely.buffer(p, -0.03, join_style="mitre"), 0.03, join_style="mitre")
+        out.append(p if q.is_empty or q.area < 0.9 * p.area else shapely.intersection(q, shapely.buffer(p, 0.001)))
+    whole = shapely.make_valid(shapely.set_precision(shapely.union_all(out), 0.001))
+    solid = shapely.union_all([p for p in shapely.get_parts(shapely.get_parts(whole)) if p.geom_type == "Polygon"])
+    return g if solid.is_empty else solid
 
 
 def main():
@@ -211,7 +238,7 @@ def main():
     note, kept = collections.defaultdict(list), []
     judged = []
     for y, rows in maps:
-        js = [judge(n, y, km2(g)) for n, g in rows]
+        js = [judge(n, y, km2(g), g) for n, g in rows]
         judged.append(js)
         for (n, g), (k, q, why) in zip(rows, js):
             note[why or k].append((show(y), n, round(km2(g)), q))
@@ -331,7 +358,7 @@ def props(k):
         if wp:
             p["WP"] = wp
         label = it.get("label")
-        if label and plain(label) not in plain(k["name"]) and k["kind"] in ("people", "culture"):
+        if label and plain(label) != plain(k["name"]) and k["kind"] in ("people", "culture"):
             p["EN"] = label
     return p
 

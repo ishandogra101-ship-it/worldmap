@@ -47,3 +47,17 @@ export function isCultureArea(name: string | undefined | null): boolean {
   if (NOT_DESPITE_THE_WORD.test(name)) return false;
   return DESCRIBES_A_PEOPLE.test(name);
 }
+
+/** What a homeland on the peoples layer is, in the fewest words that are true. */
+const PEOPLE_KIND = {
+  people: "A people, not a state",
+  culture: "A culture known from archaeology",
+  land: "A state or land, roughly drawn",
+  broad: "A way of life or a wide group, not a nation",
+} as const;
+
+/** A name nothing could be checked against is only a name: it might be a people, a clan or a lost state. */
+export function peopleKind(p: { kind: keyof typeof PEOPLE_KIND; qid?: string; undated?: boolean }): string {
+  if (!p.qid && !p.undated && p.kind === "people") return "A name on one source's map, not checked";
+  return PEOPLE_KIND[p.kind];
+}

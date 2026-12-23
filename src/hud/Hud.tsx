@@ -27,10 +27,12 @@ function surprise(entities: Entity[]): Entity | null {
 
 const LAYERS: { id: LayerId; label: string; note: string }[] = [
   { id: "political", label: "Political", note: "Realms and their borders" },
-  { id: "labels", label: "Realm names", note: "Labels, revealed by scale" },
+  { id: "peoples", label: "Peoples", note: "Homelands where no state is recorded" },
+  { id: "sites", label: "Dated sites", note: "Places dated by radiocarbon" },
+  { id: "labels", label: "Names", note: "Labels, revealed by scale" },
   { id: "rulers", label: "Rulers", note: "Who held power" },
   { id: "figures", label: "Figures", note: "Thinkers, makers, explorers" },
-  { id: "cities", label: "Cities", note: "Seats of power and trade" },
+  { id: "cities", label: "Cities", note: "Listed populations, 3700 BCE to 2000 CE" },
   { id: "events", label: "Events", note: "Battles, treaties, discoveries" },
 ];
 

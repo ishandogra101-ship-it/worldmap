@@ -8,6 +8,10 @@
 - Independent states and capitals since 1816: Gleditsch and Ward, via the [peacesciencer](https://github.com/svmiller/peacesciencer) package.
 - The border files in `public/data/borders/` mix these sources, so they are shared under CC BY-NC-SA 4.0 as CShapes requires: free to reuse with credit, not commercially, and under the same licence.
 - Coastlines: [Natural Earth](https://www.naturalearthdata.com/) 1:10m (public domain).
+- Peoples and cultures: [historical-basemaps](https://github.com/aourednik/historical-basemaps) by André Ourednik, [GPL-3.0](https://github.com/aourednik/historical-basemaps/blob/master/LICENSE). Filtered, dated and cut to the coast by `scripts/pipeline/peoples.py`. The files in `public/data/peoples/` are kept apart from the borders and shared under GPL-3.0. A few outlines in them come from OpenHistoricalMap.
+- Dated sites: [p3k14c](https://github.com/people3k/p3k14c), CC0. Bird et al., Scientific Data 9, 27 (2022), https://doi.org/10.1038/s41597-022-01118-7. Calibrated with IntCal20 (Reimer et al., 2020, https://doi.org/10.1017/RDC.2020.41) and SHCal20 (Hogg et al., 2020, https://doi.org/10.1017/RDC.2020.59).
+- Cities: Reba, Reitsma and Seto, Scientific Data 3, 160034 (2016), https://doi.org/10.1038/sdata.2016.34, CC BY 4.0, from the lists by Chandler and by Modelski.
+- What each people's name refers to: [Wikipedia](https://en.wikipedia.org) redirects and categories (CC BY-SA 4.0) and Wikidata (CC0).
 - State start and end dates are compared with [Wikidata](https://www.wikidata.org) (CC0).
 - People and events: [Wikidata](https://www.wikidata.org) (CC0).
 - Introductions shown in panels: [Wikipedia](https://en.wikipedia.org), CC BY-SA 4.0, loaded live.

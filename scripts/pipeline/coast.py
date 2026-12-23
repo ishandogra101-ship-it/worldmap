@@ -68,7 +68,8 @@ def main():
     for z in range(TOP + 1):
         px = 1 / 2 ** z / 512
         g = raw if z == TOP else shapely.make_valid(shapely.simplify(raw, px / 2))
-        g = np.array([p for p in shapely.get_parts(g) if p.geom_type == "Polygon" and p.area > (px * px if z < TOP else 0)], dtype=object)
+        # twice, because mending a shape can put its pieces inside a bundle: Antarctica was lost that way
+        g = np.array([p for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon" and p.area > (px * px if z < TOP else 0)], dtype=object)
         G["land"][z], G["tree"][z] = g, shapely.STRtree(g)
     out = ROOT / "public/data/coast.pmtiles"
     todo = [(z, x, y) for z in range(TOP + 1) for x in range(2 ** z) for y in range(2 ** z)]
