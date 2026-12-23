@@ -1,0 +1,43 @@
+name: Look up peoples
+
+# Asks Wikipedia and Wikidata what each name on the peoples maps is, and commits
+# the answers to the branch it was started on. It never deploys.
+on:
+  workflow_dispatch:
+  push:
+    branches: [pipeline]
+    paths: [scripts/pipeline/peoples_names.py, .github/workflows/peoples.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: peoples
+  cancel-in-progress: true
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy
+      - name: Download the maps
+        run: python -u scripts/pipeline/fetch.py peoples
+      - name: Look up every name
+        run: python -u scripts/pipeline/peoples_names.py
+      - name: Keep what was found, even after a stop
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A facts/peoples
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "Look up the names on the peoples maps"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

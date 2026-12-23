@@ -14,7 +14,7 @@ def get(ids):
     q = urllib.parse.urlencode(dict(action="wbgetentities", format="json", maxlag=5, ids="|".join(ids),
                                     props="claims|labels|sitelinks", languages="en|mul", sitefilter="enwiki"))
     began, i = time.time(), 0
-    while time.time() - began < 1800:
+    while time.time() - began < 3600:
         wait = min(2 ** i, 60)
         try:
             r = urllib.request.urlopen(urllib.request.Request("https://www.wikidata.org/w/api.php?" + q, headers={"User-Agent": UA}), timeout=60)

@@ -1,0 +1,298 @@
+"""Homelands of named peoples, from historical-basemaps, one file per map year.
+
+The source gives a name and an outline for a year. It does not say how long the
+people lived there, and it mixes peoples with states, modern reservations and
+broad labels such as "savanna hunter-gatherers". Every name is checked by rule
+against Wikidata, and every outline is only shown for as long as the source
+itself supports it.
+"""
+import collections, csv, gzip, json, pickle, re, shutil, subprocess
+import numpy as np
+import shapely
+import shapely.geometry
+from common import BASEMAP_YEARS, LAST, ROOT, SRC, WORK, basemap_year, from_hist, km2, show
+from peoples_names import CLASSES, ENDINGS, FOUND, ITEMS, ids_of, plain, variants
+
+OUT = ROOT / "public/data/peoples"
+LONGEST = 110         # years. After 500 BC no two of the maps that show peoples in detail are further apart than this
+SAME = 0.5            # share of ground two outlines must have in common to be the same homeland
+BROAD = 3_500_000     # km2. No single nation's homeland on these maps is larger
+REACH = 0.3           # degrees. The source's own coast is off by about this much, so shapes are grown to the real one
+ORGANISED = re.compile(r"\b(Reservation|Reserve|Treaty|Tribal|Tribes? of|Confederated|Council|Community|Society|Association|Rancheria|Settlement|First Nations?|Nation|Band)\b", re.I)
+WAY = re.compile(r"\b(hunters?|gatherers?|hunter-gatherers?|foraging|foragers?|fishers?|fichers?|fishing|farmers?|herders?|pastoralists?|nomads?|nomadic|cultures|tribes|peoples|speakers?|city-states|chiefdoms|states|kingdoms|principalities|khanates|emirates|sultanates)\b", re.I)
+STATELY = re.compile(r"\b(empire|kingdom|sultanate|khanate|emirate|caliphate|duchy|principality|republic|dynasty|confederacy|confederation|colony|viceroyalty|princely|commonwealth|horde|imperial|khaganate|raj|city-states|states|kingdoms|principalities|khanates|emirates|sultanates|chiefdoms)\b|\((UK|FR|GB|Spain|Portugal|Dutch|Egypt)\)", re.I)
+PEOPLE_ROOT = {"Q41710", "Q133311", "Q103817", "Q2472587", "Q4204501"}     # ethnic group, tribe, indigenous peoples, people, historical ethnic group
+CULTURE_ROOT = {"Q465299", "Q28171280", "Q1792379"}                        # archaeological culture, ancient civilisation, civilisation type
+STATE_ROOT = {"Q7275", "Q6256", "Q3024240", "Q1048835", "Q56061", "Q82794", "Q486972", "Q23442", "Q5107"}   # state, country, historical country, political or administrative unit, region, settlement, island, continent
+BODY_ROOT = {"Q43229"}                                                      # organisation
+
+G = {}
+
+
+def above(q, seen=None):
+    seen = seen if seen is not None else set()
+    if q not in seen:
+        seen.add(q)
+        for k in ids_of(G["classes"].get(q, {}), "P279"):
+            above(k, seen)
+    return seen
+
+
+def sort_of(q):
+    """people, culture, state, body or None, from what Wikidata says the item is."""
+    if q not in G["sorts"]:
+        it = G["items"].get(q, {})
+        direct = ids_of(it, "P31")
+        up = set().union(*(above(k) for k in direct)) if direct else set()
+        G["sorts"][q] = ("culture" if up & CULTURE_ROOT else "people" if up & PEOPLE_ROOT else "state" if up & STATE_ROOT else "body" if up & BODY_ROOT else None)
+    return G["sorts"][q]
+
+
+def year_range(v):
+    """The earliest and latest year a Wikidata date can mean. '16th century' is 1501 to 1600."""
+    y = from_hist(int(v["time"][:v["time"].index("-", 1)]))
+    p = v.get("precision", 0)
+    if p >= 9:
+        return y, y
+    if p == 8:
+        return y // 10 * 10, y // 10 * 10 + 9
+    if p == 7:
+        c = (y - 1) // 100
+        return c * 100 + 1, c * 100 + 100
+    if p == 6:
+        c = (y - 1) // 1000
+        return c * 1000 + 1, c * 1000 + 1000
+    return None
+
+
+def lived(q):
+    """Earliest possible beginning and latest possible end, None where Wikidata has no date."""
+    c = G["items"].get(q, {}).get("claims", {})
+
+    def ends(props, pick, side):
+        rs = [r for p in props for s in c.get(p, []) if s["rank"] != "deprecated" and isinstance(s["v"], dict) and "time" in s["v"] and (r := year_range(s["v"]))]
+        return pick(r[side] for r in rs) if rs else None
+    return ends(("P571", "P580"), min, 0), ends(("P576", "P582"), max, 1)
+
+
+def match(name):
+    """The Wikipedia article a name leads to, taking a people before a culture before a state."""
+    if name not in G["match"]:
+        best = None
+        for v in variants(name):
+            v = re.sub(r"[#<>\[\]{}|_]", " ", v).strip()
+            for end in ENDINGS:
+                q = G["found"].get(v + end)
+                k = q and sort_of(q)
+                if k:
+                    rank = {"people": 0, "culture": 1, "state": 2, "body": 3}[k]
+                    if STATELY.search(name):
+                        rank = {"state": 0, "culture": 1, "people": 2, "body": 3}[k]
+                    if best is None or rank < best[0]:
+                        best = (rank, q, k)
+        G["match"][name] = best and best[1:]
+    return G["match"][name]
+
+
+def modern_name(name):
+    """A reservation, a council, or a name with a present-day state or province after it."""
+    tag = re.findall(r"\(([^)]*)\)", name)
+    return bool(ORGANISED.search(name)) or any(plain(t) in G["provinces"] for t in tag)
+
+
+def judge(name, year, area):
+    """-> (kind, Wikidata id, reason). kind None means the outline is refused for the reason given."""
+    if not name:
+        return None, None, "the source gives no name"
+    if modern_name(name):
+        return None, None, "a present-day reservation or organisation"
+    if WAY.search(name) and not re.search(r"empire|republic", name, re.I):
+        return "broad", None, None
+    m = match(name)
+    q, k = m or (None, None)
+    if q:
+        a, b = lived(q)
+        if a is not None and a > year:
+            return None, q, "Wikidata says it began later"
+        if b is not None and b < year:
+            return None, q, "Wikidata says it had ended"
+    if k == "body":
+        return None, q, "a present-day reservation or organisation"
+    if k == "state" or (not k and STATELY.search(name)):
+        if plain(name) in G["drawn"]:
+            return None, q, "a state the border layer already decides on"
+        a, b = lived(q) if q else (None, None)
+        if a is None and b is None:
+            return None, q, "a state or region that no second source dates"
+        return "land", q, None
+    if not k and plain(name) in G["countries"]:
+        return None, q, "a country's name with no second source"
+    if area > BROAD:
+        return "broad", q, None
+    return ("culture" if k == "culture" or re.search(r"\b(culture|complex|focus)\b", name, re.I) else "people"), q, None
+
+
+def load():
+    G.update(found=json.loads(FOUND.read_text()), items=json.loads(ITEMS.read_text()), classes=json.loads(CLASSES.read_text()), sorts={}, match={})
+    rows = csv.DictReader(open(SRC / "sites/p3k14c.csv", encoding="utf-8", errors="replace"))
+    # the radiocarbon table spells out every US state and Canadian province it covers
+    G["provinces"] = {plain(r["Province"]) for r in rows if r["Country"] in ("USA", "Canada") and r["Province"]} | {"bc"}
+    ext = json.loads((ROOT / "public/data/extent.json").read_text())
+    G["drawn"] = {plain(n) for part in ext.values() for n in part}
+    maps = []
+    for n in BASEMAP_YEARS:
+        rows = []
+        for f in json.loads((SRC / f"peoples/{n}.geojson").read_text())["features"]:
+            if not f["geometry"]:
+                continue
+            g = shapely.make_valid(shapely.geometry.shape(f["geometry"]))
+            g = shapely.union_all([p for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon"])
+            if not g.is_empty:
+                rows.append([re.sub(r"\s+", " ", f["properties"].get("NAME") or "").strip(), g])
+        maps.append((basemap_year(n), rows))
+    # the last maps are of today's countries, so their names say which labels are countries
+    G["countries"] = {plain(n) for y, rows in maps if y >= 1900 for n, _ in rows if n}
+    return maps
+
+
+def grow(rows):
+    """Out to the real coast: each shape takes the ground within reach that no other shape on its own map claims."""
+    geoms = np.array([shapely.simplify(g, 0.01) for _, g in rows], dtype=object)
+    geoms = shapely.make_valid(geoms)
+    tree, out = shapely.STRtree(geoms), []
+    for i, g in enumerate(geoms):
+        big = shapely.buffer(g, REACH, quad_segs=2)
+        near = [j for j in tree.query(big, predicate="intersects") if j != i]
+        ring = shapely.difference(big, g)
+        if near:
+            ring = shapely.difference(ring, shapely.union_all(geoms[near]))
+        out.append(shapely.simplify(shapely.union_all([g, ring]), 0.015))
+    return out
+
+
+def main():
+    maps = load()
+    note, kept = collections.defaultdict(list), []
+    judged = []
+    for y, rows in maps:
+        js = [judge(n, y, km2(g)) for n, g in rows]
+        judged.append(js)
+        for (n, g), (k, q, why) in zip(rows, js):
+            note[why or k].append((show(y), n, round(km2(g)), q))
+
+    for i, (y, rows) in enumerate(maps):
+        later = maps[i + 1:]
+        good = [j for j, v in enumerate(judged[i]) if v[0]]
+        if not good:
+            continue
+        full = grow(rows)
+        for j in good:
+            name, g = rows[j]
+            kind, q, _ = judged[i][j]
+            size, end = g.area, None
+            for z, (y2, rows2) in enumerate(later, i + 1):
+                hit = G.setdefault("trees", {}).setdefault(z, shapely.STRtree([r[1] for r in rows2])).query(g, predicate="intersects")
+                same = [h for h in hit if rows2[h][0] == name and shapely.intersection(rows2[h][1], g).area > SAME * min(size, rows2[h][1].area)]
+                if same:                       # the next map draws it too, so the source vouches for both ends
+                    end = y2 - 1
+                    break
+                if y2 > y + LONGEST:
+                    end = y + LONGEST
+                    break
+                share = collections.Counter()
+                for h in hit:
+                    k2 = "blank" if not rows2[h][0] else "broad" if judged[z][h][0] == "broad" else "named"
+                    share[k2] += shapely.intersection(rows2[h][1], g).area / size
+                # a later map that only says "hunter-gatherers" here knows less, not something else
+                if kind == "broad" or share["broad"] < SAME:
+                    end = y2 - 1
+                    break
+            end = min(end if end is not None else y + LONGEST, LAST)
+            if q:                              # never past the end Wikidata gives
+                b = lived(q)[1]
+                if b is not None:
+                    end = min(end, b)
+            if end >= y:
+                kept.append(dict(f=y, t=end, name=name, kind=kind, q=q, g=full[j], maps=[show(y)], src="h"))
+        print(show(y), "kept", len(good), "of", len(rows), flush=True)
+
+    # peoples OpenHistoricalMap draws with its own dates; the border step set them aside because they are not states
+    aside = {(r[0], r[1], r[2]) for r in json.loads((WORK / "decisions.json").read_text())["refused"] if r[-1].startswith("Wikidata calls it a people")}
+    for o in pickle.load(open(WORK / "sources.pkl", "rb"))["ohm"]:
+        if (o["name"], o["f"], o["t"]) in aside and o["t"] >= from_hist(-3000):
+            it = G["items"].get(o["qid"]) or json.loads((WORK / "wikidata.json").read_text()).get(o["qid"], {})
+            kinds = {s["v"]["id"] for s in it.get("claims", {}).get("P31", []) if isinstance(s["v"], dict) and "id" in s["v"]}
+            kind = "culture" if kinds & CULTURE_ROOT else "people" if kinds & {"Q41710", "Q12885585"} else "land"
+            kept.append(dict(f=max(o["f"], from_hist(-3000)), t=o["t"], name=o["name"], kind=kind, q=o["qid"], wp=it.get("wp"), g=shapely.simplify(o["g"], 0.01), maps=[], src="o", ohm=o["id"][1:].split(".")[0]))
+            note["dated by OpenHistoricalMap"].append((show(o["f"]), o["name"], round(km2(o["g"])), o["qid"]))
+
+    # one record where consecutive maps repeat the same outline
+    merged, last = [], {}
+    for k in sorted(kept, key=lambda k: k["f"]):
+        p = last.get((k["name"], k["src"]))
+        if p and k["src"] == "h" and p["t"] == k["f"] - 1 and p["kind"] == k["kind"] and shapely.intersection(p["g"], k["g"]).area > 0.97 * shapely.union(p["g"], k["g"]).area:
+            p["t"], p["maps"] = k["t"], p["maps"] + k["maps"]
+            continue
+        merged.append(k)
+        last[(k["name"], k["src"])] = k
+    for i, k in enumerate(merged):
+        c = shapely.maximum_inscribed_circle(max(shapely.get_parts(k["g"]), key=lambda p: p.area), tolerance=0.1)
+        k["at"] = [round(v, 3) for v in shapely.get_coordinates(c)[0]]
+        k["km2"] = round(km2(k["g"]))
+    pickle.dump(merged, open(WORK / "peoples.pkl", "wb"))
+    (WORK / "peoples_note.json").write_text(json.dumps(note, ensure_ascii=False))
+    publish(merged)
+    for k, v in sorted(note.items(), key=lambda kv: -len(kv[1])):
+        print(f"{len(v):6d} {k}")
+
+
+def publish(merged):
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir(parents=True)
+    tmp = WORK / "peoples_era"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    cuts = [basemap_year(n) for n in BASEMAP_YEARS] + [LAST + 1]
+    index = []
+    jobs = []
+    for a, z in zip(cuts, cuts[1:]):
+        live = [k for k in merged if k["f"] < z and k["t"] >= a]
+        if not live:
+            continue
+        name = f"peoples_{len(index):02d}"
+        with open(tmp / f"{name}.json", "w") as f:
+            f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
+                f'{{"type":"Feature","properties":{json.dumps(props(k), ensure_ascii=False)},"geometry":{shapely.to_geojson(k["g"])}}}' for k in sorted(live, key=lambda k: -k["km2"])) + "]}")
+        jobs.append(subprocess.Popen(["node", str(ROOT / "node_modules/.bin/mapshaper"), "-i", str(tmp / f"{name}.json"), "-rename-layers", "p", "-o", str(OUT / f"{name}.json"), "format=topojson", "quantization=36000"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE))
+        index.append({"from": show(a), "to": show(z - 1), "file": f"peoples/{name}.json"})
+        if len(jobs) % 4 == 0:
+            [j.wait() for j in jobs]
+    for j in jobs:
+        if j.wait():
+            raise SystemExit(j.stderr.read().decode()[-800:])
+    (OUT / "index.json").write_text(json.dumps(index))
+    for r in index:
+        b = (ROOT / "public/data" / r["file"]).read_bytes()
+        print(r["from"], r["to"], len(gzip.compress(b, 6)) // 1000, "KB sent")
+
+
+def props(k):
+    it = G["items"].get(k["q"] or "", {})
+    p = dict(N=k["name"], K=k["kind"], FROM=show(k["f"]), TO=show(k["t"]), A=k["km2"], X=k["at"][0], Y=k["at"][1])
+    if k["maps"]:
+        p["M"] = ",".join(map(str, k["maps"]))
+    if k.get("ohm"):
+        p["O"] = int(k["ohm"])
+    if k["q"]:
+        p["Q"] = k["q"]
+        wp = it.get("wp") or k.get("wp")
+        if wp:
+            p["WP"] = wp
+        label = it.get("label")
+        if label and plain(label) not in plain(k["name"]) and k["kind"] in ("people", "culture"):
+            p["EN"] = label
+    return p
+
+
+if __name__ == "__main__":
+    main()

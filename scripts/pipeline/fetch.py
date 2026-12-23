@@ -1,6 +1,6 @@
 """Download every source for the borders. Nothing already on disk is fetched twice."""
 import json, lzma, subprocess, sys, time, urllib.parse, urllib.request, zipfile
-from common import SRC, UA, WORK, iso
+from common import BASEMAP_YEARS, SRC, UA, WORK, iso
 
 CLIO = "04b4e06bb4cce4f4834a057efbd23d4453619256"
 RAW = "https://raw.githubusercontent.com/"
@@ -9,6 +9,18 @@ FILES = {
     "cshapes/gw.topojson.xz": f"{RAW}cran/cshapes/master/inst/extdata/cshapes_2_gw.topojson.xz",
     "ne/land.geojson": f"{RAW}nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_land.geojson",
     "ne/minor_islands.geojson": f"{RAW}nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_minor_islands.geojson",
+}
+BASEMAPS = "2bc211ee968eef5706857a171e68c199ae47c80f"
+P3K = "f61462b20959e33b13e181c48d4ae86601ff7ce1"
+FILES |= {f"peoples/{n}.geojson": f"{RAW}aourednik/historical-basemaps/{BASEMAPS}/geojson/world_{n}.geojson" for n in BASEMAP_YEARS}
+FILES |= {
+    "sites/p3k14c.csv": f"{RAW}people3k/p3k14c/{P3K}/inst/p3k14c_scrubbed_fuzzed.csv",
+    "sites/intcal20.14c": "https://intcal.org/curves/intcal20.14c",
+    "sites/shcal20.14c": "https://intcal.org/curves/shcal20.14c",
+    # the authors' own open copies, CC BY 4.0
+    "cities/chandler.csv": "https://ndownloader.figshare.com/files/5407640",
+    "cities/ancient.csv": "https://ndownloader.figshare.com/files/5356132",
+    "cities/modern.csv": "https://ndownloader.figshare.com/files/5407637",
 }
 OHM = "https://overpass-api.openhistoricalmap.org/api/interpreter"
 OHM_UNTIL = 1914   # later shapes are not needed: CShapes covers the years after 1886
@@ -34,12 +46,17 @@ def overpass(q):
 
 
 def main():
+    only = sys.argv[1:]          # "peoples" fetches just that folder
     for name, url in FILES.items():
+        if only and name.split("/")[0] not in only:
+            continue
         p = SRC / name
         if not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(fetch(url))
             print("fetched", name, flush=True)
+    if only:
+        return
     if not (SRC / "clio/cliopatria.geojson").exists():
         zipfile.ZipFile(SRC / "clio/c.zip").extract("cliopatria.geojson", SRC / "clio")
     if not (SRC / "cshapes/gw.topojson").exists():
