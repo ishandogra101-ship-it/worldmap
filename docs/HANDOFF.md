@@ -52,6 +52,16 @@ sources. Never add a list of hand corrections.
 - OpenHistoricalMap often draws what an empire claimed. After 1500 such a shape
   is trimmed to what Cliopatria records as held, or left out.
 - CShapes ends in 2019, so 2020 to 2024 repeat its last map.
+- On branch `pipeline`, `npm run build` stops at `facts:check` with 27 failures.
+  In 11 the map is right and the check expects another name, or a point just
+  outside the city. One is a real disagreement between sources (Delhi, 1800).
+  The other 15 are source errors no rule here catches: Paris 1942, West Berlin,
+  Canada 1868, Babylon 330 BC (blank), Jerusalem 1245, Beijing 1279 and 1280,
+  Kaifeng 1128, Hangzhou 1130, Prague 1550, Constantinople 1920, Samarkand 1490,
+  Ghana 1930 (today's name) and Sierra Leone 1880.
+- Some colonies after 1886 carry CShapes's modern name (Ghana, Mali, Benin).
+- `facts/border-fixes.json` is no longer applied. `old_fixes.py` only uses it as
+  a test; `docs/borders-report.md` lists every entry the rules do not cover.
 - Western Australia is blank in the mid 1800s, though Britain claimed it.
 - Borders show control, not claims. `src/data/disputed.ts` adds the sentence
   shown for places in dispute today.
