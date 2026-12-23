@@ -1,0 +1,115 @@
+name: Find people and events
+
+# Reads everything the atlas may show from Wikidata. It is cut into parts. Each
+# part saves what it has, so a run that is stopped goes on where it left off.
+# A new month starts afresh, to pick up what Wikidata has learnt since.
+# It never deploys and never touches main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [pipeline]
+    paths: [scripts/wikidata/find.mjs, scripts/wikidata/read.mjs, scripts/wikidata/slim.mjs, scripts/wikidata/lib.mjs, .github/workflows/wikidata.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wikidata
+  cancel-in-progress: false
+
+env:
+  MINUTES: 320
+
+jobs:
+  month:
+    runs-on: ubuntu-latest
+    outputs:
+      month: ${{ steps.m.outputs.month }}
+    steps:
+      - id: m
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+  find:
+    needs: month
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [births, deaths, rulers, events]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/wikidata/found
+          key: found-${{ matrix.part }}-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: found-${{ matrix.part }}-${{ needs.month.outputs.month }}-
+      - run: node scripts/wikidata/find.mjs ${{ matrix.part }}
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/wikidata/found
+          key: found-${{ matrix.part }}-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "found-${{ matrix.part }}", path: ".cache/wikidata/found", include-hidden-files: true, overwrite: true }
+
+  read:
+    needs: [month, find]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/wikidata/read
+          key: read-${{ matrix.shard }}-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: read-${{ matrix.shard }}-${{ needs.month.outputs.month }}-
+      - uses: actions/download-artifact@v4
+        with: { pattern: found-*, path: .cache/wikidata/found, merge-multiple: true }
+      - run: node scripts/wikidata/read.mjs ${{ matrix.shard }}/6
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/wikidata/read
+          key: read-${{ matrix.shard }}-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "read-${{ matrix.shard }}", path: ".cache/wikidata/read", include-hidden-files: true, overwrite: true }
+
+  linked:
+    needs: [month, read]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/wikidata/read
+          key: linked-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: linked-${{ needs.month.outputs.month }}-
+      - uses: actions/download-artifact@v4
+        with: { pattern: found-*, path: .cache/wikidata/found, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { pattern: read-*, path: .cache/wikidata/read, merge-multiple: true }
+      - run: node scripts/wikidata/read.mjs linked
+      - if: always()
+        run: mkdir -p .cache/linked && cp .cache/wikidata/read/linked.jsonl .cache/wikidata/read/family.jsonl .cache/linked/ || true
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/wikidata/read
+          key: linked-${{ needs.month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: linked, path: .cache/linked, include-hidden-files: true, overwrite: true }
