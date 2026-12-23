@@ -3,6 +3,7 @@ import type { Entity, LayerId, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
 import { asset, spanText } from "../util";
 import { isCultureArea } from "./kinds";
+import { stateUnder } from "./mapStyle";
 
 /**
  * Everything drawn *above* the map canvas: realm labels, ruler and figure
@@ -286,11 +287,10 @@ export class OverlayEngine {
 
     for (let x = STEP / 2; x < vw; x += STEP) {
       for (let y = STEP / 2; y < vh; y += STEP) {
-        let feats;
+        let f;
         try {
-          feats = map.queryRenderedFeatures([x, y], { layers: ["polity-fill"] });
+          f = stateUnder(map, [x, y]);
         } catch { continue; }
-        const f = feats && feats[0];
         if (!f) continue;
         const props = f.properties as Record<string, unknown>;
         const group = String(props.__group || "");

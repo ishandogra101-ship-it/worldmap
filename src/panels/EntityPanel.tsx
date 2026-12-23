@@ -228,7 +228,7 @@ function PolityView({ p, entities, polities, year }: {
   );
 
   /** What the source says about this shape: how long it lasted, and its article. */
-  const [fact, setFact] = useState<{ from: number; to: number; wp?: string } | null>(null);
+  const [fact, setFact] = useState<{ from: number; to: number; wp?: string; src: string; ohm?: number } | null>(null);
   useEffect(() => {
     let alive = true;
     setFact(null);
@@ -236,7 +236,7 @@ function PolityView({ p, entities, polities, year }: {
       const { fc } = await loadSnapshot(nearestSnapshot(await loadManifest(), p.snapshotYear).file);
       const f = fc.features.find((x) => x.properties?.NAME === p.name)
         ?? fc.features.find((x) => x.properties?.SUBJECTO === p.group);
-      if (alive && f) setFact({ from: f.properties!.FROM, to: f.properties!.TO, wp: f.properties!.WP });
+      if (alive && f) setFact({ from: f.properties!.FROM, to: f.properties!.TO, wp: f.properties!.WP, src: String(f.properties!.S ?? ""), ohm: f.properties!.O });
     })().catch(() => {});
     return () => { alive = false; };
   }, [p.name, p.group, p.snapshotYear]);
@@ -340,11 +340,7 @@ function PolityView({ p, entities, polities, year }: {
         people={elsewhere}
       />
 
-      <p className="sheet__fine">
-        Borders:{" "}
-        <a href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>,
-        Seshat Global History Databank (CC BY 4.0), simplified.
-      </p>
+      {fact && <BorderSource src={fact.src} ohm={fact.ohm} />}
     </div>
   );
 }
@@ -731,6 +727,21 @@ function BaRow({
       )}
       <span className="ba__year tnum">{formatYear(held.year)}</span>
     </button>
+  );
+}
+
+/** Which record this state's borders came from, with a link to it. */
+function BorderSource({ src, ohm }: { src: string; ohm?: number }) {
+  const from = [
+    src.includes("s") && <a key="s" href="https://icr.ethz.ch/data/cshapes/" target="_blank" rel="noopener noreferrer">CShapes 2.0</a>,
+    src.includes("o") && <a key="o" href={ohm ? `https://www.openhistoricalmap.org/relation/${ohm}` : "https://www.openhistoricalmap.org"} target="_blank" rel="noopener noreferrer">OpenHistoricalMap</a>,
+    src.includes("c") && <a key="c" href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>,
+  ].filter(Boolean) as React.ReactElement[];
+  return (
+    <p className="sheet__fine">
+      Borders: {from.map((l, i) => <span key={i}>{i > 0 && " and "}{l}</span>)}. A sharp line is a documented
+      border. A faded edge is approximate.
+    </p>
   );
 }
 

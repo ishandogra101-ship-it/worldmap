@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { baseStyle, NO_MATCH } from "./mapStyle";
+import { baseStyle, NO_MATCH, stateUnder } from "./mapStyle";
+import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
 import { OverlayEngine } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -73,9 +74,10 @@ export default function HistoricalMap() {
 
     map.on("zoom", () => store.set({ zoom: map.getZoom() }));
 
-    map.on("click", "polity-fill", (ev) => {
-      const f = ev.features && ev.features[0];
-      if (!f) return;
+    map.on("click", (ev) => {
+      const f = stateUnder(map, ev.point);
+      // clicking the sea or blank land clears the selection
+      if (!f) { select(null); return; }
       const p = f.properties as Record<string, string | number>;
       const group = String(p.__group || "");
       if (!group) return;
@@ -95,15 +97,19 @@ export default function HistoricalMap() {
         snapshotYear: shownSnapshot.current ?? store.get().year,
       });
     });
-    map.on("click", (ev) => {
-      // clicking bare ocean clears the selection
-      const hits = map.queryRenderedFeatures(ev.point, { layers: ["polity-fill"] });
-      if (hits.length === 0) select(null);
-    });
-
     let hoverGroup = "";
-    map.on("mousemove", "polity-fill", (ev) => {
-      const f = ev.features && ev.features[0];
+    const unhover = () => {
+      hoverGroup = "";
+      map.getCanvas().style.cursor = "";
+      if (map.getLayer("polity-hover")) {
+        map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
+      }
+      if (store.get().compareYear === null) store.set({ hover: null });
+    };
+    map.on("mousemove", (ev) => {
+      if (!map.getLayer("polity-fill")) return;
+      const f = stateUnder(map, ev.point);
+      if (!f) { if (hoverGroup) unhover(); return; }
       const p = (f?.properties || {}) as Record<string, string>;
       const group = String(p.__group || "");
       map.getCanvas().style.cursor = group ? "pointer" : "";
@@ -125,14 +131,7 @@ export default function HistoricalMap() {
         });
       }
     });
-    map.on("mouseleave", "polity-fill", () => {
-      hoverGroup = "";
-      map.getCanvas().style.cursor = "";
-      if (map.getLayer("polity-hover")) {
-        map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
-      }
-      if (store.get().compareYear === null) store.set({ hover: null });
-    });
+    map.on("mouseout", unhover);
 
     // --- react to store changes imperatively (no React re-render on scrub) ---
     let lastYear = -Infinity;
@@ -158,6 +157,7 @@ export default function HistoricalMap() {
      * previously it was set on intent, which let the early-return path keep
      * re-asserting a year whose data had been overwritten.
      */
+    const painter = new BorderPainter(map);
     let loadSeq = 0;
     const applyYear = async (year: number) => {
       const seq = ++loadSeq;
@@ -169,11 +169,11 @@ export default function HistoricalMap() {
         store.set({ snapshotYear: snap.year, loadingMap: false });
         return;
       }
-      const { fc, polities } = await loadSnapshot(snap.file);
+      const drawn = await loadSnapshot(snap.file);
+      const { polities } = drawn;
       if (seq !== loadSeq) return;
       shownSnapshot.current = snap.year;
-      const src = map.getSource("borders") as maplibregl.GeoJSONSource | undefined;
-      if (src) src.setData(fc as GeoJSON.FeatureCollection);
+      painter.show(snap.file, drawn);
       overlay.setPolities(polities);
       store.set({ snapshotYear: snap.year, polities, loadingMap: false });
     };
@@ -186,8 +186,7 @@ export default function HistoricalMap() {
         overlay.setLayers(st.layers);
         if (map.getLayer("polity-fill")) {
           const vis = st.layers.political ? "visible" : "none";
-          map.setLayoutProperty("polity-fill", "visibility", vis);
-          map.setLayoutProperty("polity-line", "visibility", vis);
+          for (const id of ["polity-fill", "border-soft", "border-traced", "border-sharp"]) map.setLayoutProperty(id, "visibility", vis);
         }
       }
       if (st.selection !== lastSelection) {

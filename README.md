@@ -7,10 +7,12 @@ shows who controlled what in that year, with the people and events recorded for 
 
 ## Where the facts come from
 
-- **Borders:** [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria), a
-  dated set of political borders from the Seshat Global History Databank. Where it is wrong we
-  correct it, and list every correction with its reason in
-  [`facts/border-fixes.json`](facts/border-fixes.json).
+- **Borders from 1886:** [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) (CC BY-NC-SA 4.0).
+- **Borders before 1886:** [OpenHistoricalMap](https://www.openhistoricalmap.org) where its outline is
+  complete and valid, otherwise [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria).
+  Rules that compare the sources decide which, in
+  [`scripts/pipeline/rules.py`](scripts/pipeline/rules.py). There are no hand corrections.
+- **Coasts:** [Natural Earth](https://www.naturalearthdata.com/) 1:10m.
 - **Capitals and independence dates since 1816:** checked against the Gleditsch and Ward list of
   independent states.
 - **People and events:** [Wikidata](https://www.wikidata.org). A record with no usable date or
@@ -33,7 +35,7 @@ npm run build      # checks the facts, then builds to dist/
 ## Update the data
 
 ```bash
-npm run facts:borders    # rebuild the borders
+npm run borders          # rebuild every border from the sources
 npm run facts:import     # read Wikidata
 npm run facts:publish    # decide what may be shown
 npm run facts:check      # fail on anything false

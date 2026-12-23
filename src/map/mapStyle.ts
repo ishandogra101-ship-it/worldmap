@@ -1,5 +1,9 @@
-import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import maplibregl, { type ExpressionSpecification, type Map as GLMap, type PointLike, type StyleSpecification } from "maplibre-gl";
+import { Protocol } from "pmtiles";
 import { asset } from "../util";
+
+// The coastline is one file; this lets the map ask for just the pieces it shows.
+maplibregl.addProtocol("pmtiles", new Protocol().tile);
 
 /** Filter sentinel meaning "match nothing" for the hover/selection layers. */
 export const NO_MATCH = "__none__";
@@ -9,8 +13,18 @@ export interface MapTheme {
   land: string;
   landLine: string;
   boundary: string;
-  boundaryStrong: string;
   selected: string;
+}
+
+/**
+ * The state under a point, or nothing if the point is at sea.
+ *
+ * States are drawn a little way out under the water, and the real 1:10m sea is
+ * painted over them. So the water has to be asked first.
+ */
+export function stateUnder(map: GLMap, point: PointLike) {
+  const hit = map.queryRenderedFeatures(point, { layers: ["sea", "polity-fill"] })[0];
+  return hit && hit.layer.id === "polity-fill" ? hit : null;
 }
 
 export const MAP_THEMES: Record<"dark" | "light", MapTheme> = {
@@ -18,16 +32,14 @@ export const MAP_THEMES: Record<"dark" | "light", MapTheme> = {
     ocean: "#0b1219",
     land: "#232932",
     landLine: "#3a424e",
-    boundary: "rgba(255,255,255,0.30)",
-    boundaryStrong: "rgba(255,255,255,0.55)",
+    boundary: "rgba(255,255,255,0.42)",
     selected: "#f2f5f9",
   },
   light: {
     ocean: "#d7e2e8",
     land: "#f7f5f1",
     landLine: "#cfc8bb",
-    boundary: "rgba(24,26,32,0.34)",
-    boundaryStrong: "rgba(24,26,32,0.62)",
+    boundary: "rgba(24,26,32,0.48)",
     selected: "#14171c",
   },
 };
@@ -60,6 +72,8 @@ export const MAP_THEMES: Record<"dark" | "light", MapTheme> = {
  *
  * Round is the cartographic default for a reason. It costs nothing.
  */
+const EMPTY = { type: "FeatureCollection" as const, features: [] };
+
 const ROUND_JOINS = { "line-join": "round", "line-cap": "round" } as const;
 
 const AREA_FADE: ExpressionSpecification = [
@@ -84,19 +98,12 @@ export function baseStyle(theme: "dark" | "light"): StyleSpecification {
   return {
     version: 8,
     sources: {
-      land: { type: "geojson", data: asset("data/land.geojson") },
-      borders: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      borders: { type: "geojson", data: EMPTY },
+      lines: { type: "geojson", data: EMPTY },
+      coast: { type: "vector", url: `pmtiles://${new URL(asset("data/coast.pmtiles"), window.location.href).href}` },
     },
     layers: [
-      { id: "ocean", type: "background", paint: { "background-color": t.ocean } },
-      { id: "land", type: "fill", source: "land", paint: { "fill-color": t.land } },
-      {
-        id: "land-line",
-        type: "line",
-        layout: ROUND_JOINS,
-        source: "land",
-        paint: { "line-color": t.landLine, "line-width": 0.7 },
-      },
+      { id: "land", type: "background", paint: { "background-color": t.land } },
       {
         id: "polity-fill",
         type: "fill",
@@ -124,48 +131,73 @@ export function baseStyle(theme: "dark" | "light"): StyleSpecification {
             1.4, ["*", byTier(dark ? 0.60 : 0.52, dark ? 0.34 : 0.31, dark ? 0.19 : 0.18), AREA_FADE],
             3.2, byTier(dark ? 0.60 : 0.52, dark ? 0.36 : 0.33, dark ? 0.26 : 0.24),
           ],
-          "fill-antialias": true,
+          // no hairline round each state: the borders are drawn on their own
+          "fill-antialias": false,
         },
       },
       {
-        id: "polity-line",
+        // An approximate border: the two colours fade into a band of plain land
+        // about 25 km wide on the ground, which is roughly how well the source
+        // knows it. So it widens as you zoom in instead of turning crisp.
+        id: "border-soft",
         type: "line",
         layout: ROUND_JOINS,
-        source: "borders",
+        source: "lines",
+        filter: ["==", ["get", "D"], 0],
+        paint: {
+          "line-color": t.land,
+          "line-width": ["interpolate", ["exponential", 2], ["zoom"], 1, 1.6, 2.5, 3.2, 9, 230],
+          "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 1, 1.0, 2.5, 2.4, 9, 200],
+          "line-opacity": 0.9,
+        },
+      },
+      {
+        // Traced to within a kilometre or two, but nobody says from what.
+        id: "border-traced",
+        type: "line",
+        layout: ROUND_JOINS,
+        source: "lines",
+        filter: ["==", ["get", "D"], 2],
+        paint: {
+          "line-color": t.land,
+          "line-width": ["interpolate", ["exponential", 2], ["zoom"], 1, 1.0, 4, 2.0, 9, 46],
+          "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 1, 0.5, 4, 1.2, 9, 40],
+          "line-opacity": 0.9,
+        },
+      },
+      {
+        id: "border-sharp",
+        type: "line",
+        layout: ROUND_JOINS,
+        source: "lines",
+        filter: ["==", ["get", "D"], 1],
         paint: {
           "line-color": t.boundary,
-          "line-width": [
-            "case",
-            ["==", ["get", "__tier"], 0], 1.0,
-            ["==", ["get", "__tier"], 1], 0.7,
-            0.5,
-          ],
-          // Minor boundaries thin out with the fills they enclose. A region the
-          // source names as a people rather than a state keeps its extent but
-          // loses the hard edge: the dataset drew where a population lived, not
-          // a frontier anyone patrolled, and a crisp line says otherwise.
-          "line-opacity": [
-            "interpolate", ["linear"], ["zoom"],
-            1.4, ["*", 0.85, AREA_FADE, ["case", ["==", ["get", "__people"], 1], 0.28, 1]],
-            3.2, ["*", 0.85, ["case", ["==", ["get", "__people"], 1], 0.28, 1]],
-          ],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 4, 1.1, 8, 1.8],
         },
       },
       {
         id: "polity-hover",
-        type: "line",
-        layout: ROUND_JOINS,
+        type: "fill",
         source: "borders",
         filter: ["==", ["get", "__group"], NO_MATCH],
-        paint: { "line-color": t.boundaryStrong, "line-width": 1.6 },
+        paint: { "fill-color": t.selected, "fill-opacity": 0.1, "fill-antialias": false },
       },
       {
         id: "polity-selected",
-        type: "line",
-        layout: ROUND_JOINS,
+        type: "fill",
         source: "borders",
         filter: ["==", ["get", "__group"], NO_MATCH],
-        paint: { "line-color": t.selected, "line-width": 2.2 },
+        paint: { "fill-color": t.selected, "fill-opacity": 0.24, "fill-antialias": false },
+      },
+      { id: "sea", type: "fill", source: "coast", "source-layer": "sea", paint: { "fill-color": t.ocean, "fill-antialias": false } },
+      {
+        id: "shore",
+        type: "line",
+        layout: ROUND_JOINS,
+        source: "coast",
+        "source-layer": "shore",
+        paint: { "line-color": t.landLine, "line-width": 0.7 },
       },
     ],
   };

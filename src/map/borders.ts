@@ -1,13 +1,18 @@
 import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson";
 import { asset } from "../util";
-import { isCultureArea } from "./kinds";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { groupKey, colorForGroup, tierForArea, type BorderProps } from "./palette";
 import type { PolitySummary, PolityTier } from "../types";
 
-export interface Snapshot {
+/** What goes on the map: the states, and the inland borders between them. */
+export interface Drawn {
   fc: FeatureCollection;
+  /** D: 1 documented, 2 finely traced but unsourced, 0 approximate */
+  lines: FeatureCollection;
+}
+
+export interface Snapshot extends Drawn {
   polities: PolitySummary[];
   /** group -> summary, for fast lookup on hover/click */
   byGroup: Map<string, PolitySummary>;
@@ -24,49 +29,91 @@ export function loadSnapshot(fileRel: string): Promise<Snapshot> {
   return p;
 }
 
+/** Zoom at which the light outlines start to look simplified and the detailed ones are fetched. */
+export const DETAIL_ZOOM = 4.2;
+
+type EraTopology = Topology<{ b: GeometryCollection; l?: GeometryCollection }>;
+
 /** One download per era, shared by every year inside it. */
+const files = new Map<string, Promise<EraTopology>>();
+function loadTopology(file: string): Promise<EraTopology> {
+  let p = files.get(file);
+  if (!p) {
+    p = fetch(asset(`data/${file}`)).then((r) => {
+      if (!r.ok) throw new Error(`Failed to load ${file}: ${r.status}`);
+      return r.json() as Promise<EraTopology>;
+    });
+    p.catch(() => files.delete(file));
+    files.set(file, p);
+  }
+  return p;
+}
+
 const eras = new Map<string, Promise<FeatureCollection>>();
 export function loadEra(file: string): Promise<FeatureCollection> {
   let p = eras.get(file);
   if (!p) {
-    p = fetch(asset(`data/${file}`)).then(async (r) => {
-      if (!r.ok) throw new Error(`Failed to load ${file}: ${r.status}`);
-      const t = (await r.json()) as Topology<{ b: GeometryCollection }>;
-      return feature(t, t.objects.b) as FeatureCollection;
-    });
+    p = loadTopology(file).then((t) => feature(t, t.objects.b) as FeatureCollection);
     p.catch(() => eras.delete(file));
     eras.set(file, p);
   }
   return p;
 }
 
+/** Only this year's shapes are turned into coordinates; an era holds thousands. */
+function inYear(t: EraTopology, layer: "b" | "l", year: number): FeatureCollection {
+  const all = t.objects[layer];
+  if (!all) return { type: "FeatureCollection", features: [] };
+  const geometries = all.geometries.filter((g) => {
+    const p = g.properties as { FROM: number; TO: number };
+    return p.FROM <= year && year <= p.TO;
+  });
+  return feature(t, { type: "GeometryCollection", geometries } as GeometryCollection) as FeatureCollection;
+}
+
 async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
   const [file, y] = fileRel.split("#");
-  const year = Number(y);
-  const era = await loadEra(file);
-  const fc: FeatureCollection = {
-    type: "FeatureCollection",
-    features: era.features
-      .filter((f) => f.properties!.FROM <= year && year <= f.properties!.TO)
-      .map((f) => ({ ...f, properties: { ...f.properties } })),
-  };
+  const t = await loadTopology(file);
+  const fc = inYear(t, "b", Number(y));
   const polities = summarise(fc);
   const byGroup = new Map(polities.map((p) => [p.group, p]));
-  // second pass: stamp tier and realm size onto each feature now that both are
-  // known. __area is the whole realm's planar extent, which the style uses to
-  // fade shapes too small to read at world zoom.
+  stamp(fc, byGroup);
+  return { fc, lines: inYear(t, "l", Number(y)), polities, byGroup };
+}
+
+/** The same year at full detail. Several times larger, so only asked for when zoomed in. */
+const detailed = new Map<string, Promise<Drawn>>();
+export function loadDetail(fileRel: string): Promise<Drawn> {
+  let p = detailed.get(fileRel);
+  if (!p) {
+    p = (async () => {
+      const [file, y] = fileRel.split("#");
+      const [light, t] = await Promise.all([loadSnapshot(fileRel), loadTopology(file.replace(".json", "_detail.json"))]);
+      const fc = inYear(t, "b", Number(y));
+      summarise(fc);
+      stamp(fc, light.byGroup);
+      return { fc, lines: inYear(t, "l", Number(y)) };
+    })();
+    p.catch(() => detailed.delete(fileRel));
+    detailed.set(fileRel, p);
+    // a phone scrubbing through centuries must not keep every one of them
+    if (detailed.size > 6) detailed.delete(detailed.keys().next().value as string);
+  }
+  return p;
+}
+
+/**
+ * Stamp tier and realm size onto each feature. __area is the whole realm's
+ * extent, which the style uses to fade shapes too small to read at world zoom.
+ */
+function stamp(fc: FeatureCollection, byGroup: Map<string, PolitySummary>): void {
   for (const f of fc.features) {
     const props = f.properties as Record<string, unknown>;
     const g = props.__group as string;
     const p = g ? byGroup.get(g) : undefined;
     props.__tier = p?.tier ?? 2;
     props.__area = p?.area ?? 0;
-    // A state has a border. A cultural or subsistence region does not, and
-    // drawing one around "Savanna hunter-gatherers" claims a frontier nobody
-    // held. See kinds.ts for how the two are told apart and how far that goes.
-    props.__people = isCultureArea(props.NAME as string ?? props.name as string) ? 1 : 0;
   }
-  return { fc, polities, byGroup };
 }
 
 // --- geometry helpers (planar; relative scale only) ---

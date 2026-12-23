@@ -1,0 +1,144 @@
+"""Join the squares back into states and write what the app loads.
+
+Two versions of every era. The light one is for the whole world on one screen.
+The detailed one is fetched only when somebody zooms in.
+"""
+import collections, json, os, pickle, shutil, subprocess
+from multiprocessing import Pool
+from pathlib import Path
+import numpy as np
+import shapely
+import compose
+from common import LAST, ROOT, WORK, from_hist, show
+from compose import FIRST, G, name_of
+from sources import GRID
+
+OUT = ROOT / "public/data/borders"
+CUTS = [-3000, -500, 1, 400, 800, 1100, 1300, 1500, 1650, 1780, 1850, 1886, 1920, 1950, LAST + 1]
+LIGHT = 4000    # metres; under a pixel until the map is well zoomed in
+
+
+def runs(items):
+    """[(a, b, thing)] -> consecutive stretches of years with the same set of things."""
+    edges = sorted({a for a, _, _ in items} | {b + 1 for _, b, _ in items})
+    starts, ends = collections.defaultdict(list), collections.defaultdict(list)
+    for i, (a, b, _) in enumerate(items):
+        starts[a].append(i)
+        ends[b + 1].append(i)
+    live, out = set(), []
+    for a, z in zip(edges, edges[1:]):
+        live -= set(ends[a])
+        live |= set(starts[a])
+        if live:
+            out.append((a, z - 1, tuple(sorted(live))))
+    return out
+
+
+def join(job):
+    key, items = job
+    geoms = [shapely.from_wkb(x[2][0]) for x in items]
+    done, out = {}, []
+    for a, b, ids in runs(items):
+        if ids not in done:
+            g = shapely.union_all(np.array([geoms[i] for i in ids], dtype=object), grid_size=GRID) if len(ids) > 1 else geoms[ids[0]]
+            ps = [p for p in shapely.get_parts(g) if p.geom_type == "Polygon"]
+            done[ids] = shapely.to_geojson(shapely.multipolygons([ps])[0] if len(ps) > 1 else ps[0]) if ps else None
+        srcs = sorted({s for i in ids for s in items[i][2][2].split("+")})
+        out.append((a, b, done[ids], sum(items[i][2][1] for i in ids), srcs))
+    return key, [o for o in out if o[2]]
+
+
+def main():
+    chosen = pickle.load(open(WORK / "chosen.pkl", "rb"))
+    G["wd"] = json.loads((WORK / "wikidata.json").read_text())
+    faces, lines = collections.defaultdict(list), collections.defaultdict(list)
+    for f in sorted(Path(os.environ.get("TILES", WORK / "tiles")).glob("*.pkl")):
+        for kind, area, a, b, key in pickle.loads(f.read_bytes()):
+            if kind == "face":
+                n, src, wkb = key
+                faces[n].append((a, b, (wkb, area, src)))
+            else:
+                lines[key].append((a, b))
+    print(len(faces), "states,", len(lines), "stretches of border", flush=True)
+
+    # which records of the sources each state came from, so the app can link to them
+    records = collections.defaultdict(list)
+    for s in chosen["ohm"] + chosen["cshapes"]:
+        records[name_of(s)].append((s["f"], s["t"], s["src"], s["id"][1:].split(".")[0]))
+
+    with Pool(4) as pool:
+        joined = pool.map(join, sorted(faces.items(), key=lambda kv: -len(kv[1])), chunksize=1)
+
+    feats, held = [], dict(parts=collections.defaultdict(list), wholes=collections.defaultdict(list))
+    for (name, realm, wp), rows in joined:
+        for a, b, gj, area, srcs in rows:
+            p = dict(NAME=name, SUBJECTO=realm, FROM=show(a), TO=show(b), S="".join({"cshapes": "s", "ohm": "o", "clio": "c"}[s] for s in srcs))
+            if wp:
+                p["WP"] = wp
+            r = sorted({i for f, t, src, i in records[(name, realm, wp)] if src == "ohm" and f <= b and t >= a}, key=int)
+            if "ohm" in srcs and r:
+                p["O"] = int(r[0])
+            feats.append((a, b, p, gj))
+            held["parts"][name].append((a, b, area))
+            held["wholes"][realm].append((a, b, area))
+
+    extent = {}
+    for kind, names in held.items():
+        extent[kind] = {}
+        for n, xs in names.items():
+            if kind == "wholes" and len(held["parts"].get(n, [])) == len(xs):
+                continue
+            out = []
+            for a, b, ids in runs(xs):
+                k = round(sum(xs[i][2] for i in ids))
+                if out and out[-1][3] == a - 1 and abs(out[-1][2] - k) < k * 0.002:
+                    out[-1][1], out[-1][3] = show(b), b
+                elif k:
+                    out.append([show(a), show(b), k, b])
+            extent[kind][n] = [o[:3] for o in out]
+    (ROOT / "public/data/extent.json").write_text(json.dumps(extent, ensure_ascii=False, separators=(",", ":")))
+
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir(parents=True)
+    tmp = WORK / "era"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    cuts = [from_hist(c) for c in CUTS]
+    jobs = []
+    for i, (a, z) in enumerate(zip(cuts, cuts[1:])):
+        z -= 1
+        n = f"era_{i:02d}"
+        with open(tmp / f"{n}_b.json", "w") as f:
+            f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
+                f'{{"type":"Feature","properties":{json.dumps(p, ensure_ascii=False)},"geometry":{gj}}}' for x, y, p, gj in feats if x <= z and y >= a) + "]}")
+        by = collections.defaultdict(list)
+        for (cls, wkb), spans in lines.items():
+            for x, y in spans:
+                if x <= z and y >= a:
+                    by[(cls, max(x, a), min(y, z))].append(wkb)
+        with open(tmp / f"{n}_l.json", "w") as f:
+            f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
+                f'{{"type":"Feature","properties":{json.dumps(dict(D=c, FROM=show(x), TO=show(y)))},"geometry":{shapely.to_geojson(shapely.multilinestrings([shapely.from_wkb(ws)])[0])}}}' for (c, x, y), ws in by.items()) + "]}")
+        jobs += [(n, True), (n, False)]
+    with Pool(3) as pool:
+        for n, light, size in pool.imap_unordered(topo, jobs):
+            print(f"  {n}{'' if light else ' detail'}: {size / 1e6:.2f} MB", flush=True)
+
+    years = {FIRST} | {y for a, b, _, _ in feats for y in (a, b + 1) if FIRST <= y <= LAST} | {y for ss in lines.values() for a, b in ss for y in (a, b + 1) if FIRST <= y <= LAST}
+    era = lambda y: f"era_{max(i for i, c in enumerate(cuts) if c <= y):02d}.json"
+    (OUT / "manifest.json").write_text(json.dumps([dict(year=show(y), file=f"borders/{era(y)}#{show(y)}") for y in sorted(years)]))
+    print(len(feats), "shapes;", len(years), "years in which the map changes")
+
+
+def topo(job):
+    n, light = job
+    out = OUT / f"{n}{'' if light else '_detail'}.json"
+    subprocess.run(["node", "--max-old-space-size=4000", str(ROOT / "node_modules/.bin/mapshaper"), "-i", str(WORK / f"era/{n}_b.json"), str(WORK / f"era/{n}_l.json"), "combine-files",
+                    *(["-simplify", "dp", f"interval={LIGHT}", "keep-shapes", "no-repair", "target=*"] if light else []),
+                    "-rename-layers", "b,l", "target=*",
+                    "-o", str(out), "format=topojson", "target=*", f"quantization={36000 if light else 360000}"], check=True, capture_output=True)
+    return n, light, out.stat().st_size
+
+
+if __name__ == "__main__":
+    main()

@@ -20,8 +20,9 @@ were drawn by hand from recall. That test is gone. Do not bring it back.
 
 | What | Source | File |
 |---|---|---|
-| Borders | Cliopatria (Seshat), pinned commit | `scripts/facts/build-borders.mjs` |
-| Corrections to borders | one entry each, with a reason | `facts/border-fixes.json` |
+| Borders from 1886 | CShapes 2.0 | `scripts/pipeline/` |
+| Borders before 1886 | OpenHistoricalMap where complete and valid, else Cliopatria (pinned commit) | `scripts/pipeline/rules.py` decides |
+| Coasts | Natural Earth 1:10m, painted over the states | `scripts/pipeline/coast.py` |
 | Capitals and independence dates since 1816 | Gleditsch and Ward | `facts/gleditsch-ward.json` |
 | People and events | Wikidata, by statement rank and date precision | `scripts/facts/import.mjs` |
 | What is allowed on screen | the only thing that writes people.json and events.json | `scripts/facts/publish.mjs` |
@@ -34,23 +35,23 @@ by an AI from recall. Nothing on the map reads its borders. Do not copy from it.
 
 ```
 npm run facts:check      fails on a false claim, never on a gap. Runs in every build.
-npm run facts:borders    rebuilds the borders (downloads about 40 MB)
+npm run borders          rebuilds every border from the sources (over an hour)
 npm run facts:import     reads Wikidata (GitHub Actions can reach it; some sandboxes cannot)
 npm run facts:publish    decides which imported records may be shown
 ```
 
 To fix a wrong border: add the place and year to `facts/known-borders.json`, see
-the check fail, add a correction with its reason to `facts/border-fixes.json`,
-rebuild, see it pass.
+the check fail, then change a rule in `scripts/pipeline/rules.py` that compares
+sources. Never add a list of hand corrections.
 
 ## Known weak spots
 
-- Before 1816 the border source samples every few years. Famous dates have been
-  corrected. Others can be a few years out.
-- Raids and sieges are sometimes drawn as if the attacker held the land. Vienna
-  in 1529 and 1683 is corrected; smaller cases remain.
-- Prussia from 1815 to 1867 is inside "German Confederation".
-- Missing states: Ahom, Benin, Kanem-Bornu before 1385, the Swahili cities.
+- Before 1886 Cliopatria samples every few years. Start and end dates are moved
+  to Wikidata's when the two are ten years apart or less; larger gaps are only
+  reported.
+- OpenHistoricalMap often draws what an empire claimed. After 1500 such a shape
+  is trimmed to what Cliopatria records as held, or left out.
+- CShapes ends in 2019, so 2020 to 2024 repeat its last map.
 - Western Australia is blank in the mid 1800s, though Britain claimed it.
 - Borders show control, not claims. `src/data/disputed.ts` adds the sentence
   shown for places in dispute today.

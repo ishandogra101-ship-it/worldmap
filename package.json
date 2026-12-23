@@ -9,7 +9,7 @@
     "build": "npm run facts:check && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "facts:borders": "node --max-old-space-size=6500 scripts/facts/build-borders.mjs",
+    "borders": "sh scripts/pipeline/run.sh",
     "facts:import": "node scripts/facts/import.mjs",
     "facts:publish": "node scripts/facts/publish.mjs",
     "facts:check": "node scripts/facts/check.mjs"
@@ -17,6 +17,7 @@
   "dependencies": {
     "maplibre-gl": "^4.7.1",
     "playwright-core": "^1.63.0",
+    "pmtiles": "^4.5.0",
     "polygon-clipping": "^0.15.7",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

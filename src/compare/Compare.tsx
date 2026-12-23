@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
-import { baseStyle } from "../map/mapStyle";
+import { baseStyle, stateUnder } from "../map/mapStyle";
+import { BorderPainter } from "../map/draw";
 import { loadSnapshot } from "../map/borders";
 import { OverlayEngine } from "../map/overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -17,7 +18,7 @@ interface Held { name: string; group: string; color: string }
 
 function polityAt(m: maplibregl.Map, lngLat: maplibregl.LngLat): Held | null {
   if (!m.getLayer("polity-fill")) return null;
-  const f = m.queryRenderedFeatures(m.project(lngLat), { layers: ["polity-fill"] })[0];
+  const f = stateUnder(m, m.project(lngLat));
   if (!f) return null;
   const p = (f.properties || {}) as Record<string, string>;
   const group = String(p.__group || "");
@@ -161,16 +162,16 @@ function Split() {
     seam?.addEventListener("keydown", key);
 
     // --- the right-hand year's borders ---
+    const painter = new BorderPainter(map);
     const applyYear = async (year: number) => {
       overlay.setYear(year);
       const manifest = await loadManifest();
       const snap = nearestSnapshot(manifest, year);
       if (snap.year === shown.current) return;
       shown.current = snap.year;
-      const { fc, polities } = await loadSnapshot(snap.file);
-      const src = map.getSource("borders") as maplibregl.GeoJSONSource | undefined;
-      if (src) src.setData(fc as GeoJSON.FeatureCollection);
-      overlay.setPolities(polities);
+      const drawn = await loadSnapshot(snap.file);
+      painter.show(snap.file, drawn);
+      overlay.setPolities(drawn.polities);
     };
 
     let lastCompare = store.get().compareYear;

@@ -24,17 +24,21 @@ export default function About() {
 
         <Section title="Borders">
           <p>
-            From <A href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</A>, a
-            dated set of political borders made by the Seshat Global History Databank and published in{" "}
-            <A href="https://doi.org/10.1038/s41597-025-04516-9">Scientific Data</A> (CC BY 4.0). We correct
-            it where a second source or a well-known date shows it is wrong. Every correction is listed, with
-            the reason, in{" "}
-            <A href="https://github.com/ishandogra101-ship-it/worldmap/blob/main/facts/border-fixes.json">one public file</A>.
+            From 1886 to 2019, borders come from <A href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</A>{" "}
+            (ETH Zurich, CC BY-NC-SA 4.0). After 2019 we keep its last map. Before 1886 they come from{" "}
+            <A href="https://www.openhistoricalmap.org">OpenHistoricalMap</A> (public domain) where it has a
+            complete outline, and otherwise from{" "}
+            <A href="https://doi.org/10.1038/s41597-025-04516-9">Cliopatria</A>, made by the Seshat Global
+            History Databank (CC BY 4.0). Each state&rsquo;s panel says which one was used.
           </p>
           <p>
-            Capitals and independence dates since 1816 are checked against the Gleditsch and Ward list of
-            independent states. Before that, the source looks at the world every few years, so a border may
-            move a few years early or late.
+            A sharp line is a border the source documents. A faded edge is approximate: the source knows
+            roughly where it ran, often to within 25 km or so. All borders before 1500 are shown faded.
+          </p>
+          <p>
+            Before 1886, Cliopatria looks at the world every few years, so a border may move a few years
+            early or late. Start and end dates are compared with Wikidata, and moved when the two are ten
+            years apart or less.
           </p>
           <p>
             Borders show who controlled a place, not who had a right to it. Where that is disputed today,
@@ -67,7 +71,7 @@ export default function About() {
 
         <Section title="Also used">
           <p>
-            Coastlines from <A href="https://www.naturalearthdata.com/">Natural Earth</A> (public domain).
+            Coastlines from <A href="https://www.naturalearthdata.com/">Natural Earth</A>, 1:10m (public domain).
             Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>.
           </p>
         </Section>
