@@ -21,6 +21,12 @@ async function patient(ask) {
       const r = await ask();
       if (r.done !== undefined) return r.done;
       why = r.why; after = r.after ?? 0;
+      if (r.lag) {   // it is behind with its own work: look again shortly, as its guide asks
+        if (Date.now() - began > PATIENCE || outOfTime()) throw new Error(`gave up waiting: ${why}`);
+        await sleep(Math.max(after, 10) * 1000);
+        i--;
+        continue;
+      }
     } catch (e) {
       if (e instanceof TooBig) throw e;
       why = e.message;
@@ -59,8 +65,14 @@ export async function sparql(query) {
   return text.trim().split("\n").slice(1).map((l) => l.split("\t").map((c) => c.replace(/^<http:\/\/www\.wikidata\.org\/entity\/(.+)>$/, "$1").replace(/^"(.*)"(@\w+|\^\^.*)?$/, "$1")));
 }
 
-/** Whole records by id, up to 50 at a time. */
+/**
+ * Whole records by id, up to 50 at a time. Wikimedia allows 200 requests a minute
+ * and 3 at once: three parts run together, each asking no more than once a second.
+ */
+let last = 0;
 export async function records(ids, props = "claims|labels|descriptions|sitelinks") {
+  await sleep(Math.max(0, last + 1000 - Date.now()));
+  last = Date.now();
   const j = await patient(async () => {
     const r = await fetch("https://www.wikidata.org/w/api.php", {
       method: "POST", signal: AbortSignal.timeout(120_000),
@@ -70,7 +82,7 @@ export async function records(ids, props = "claims|labels|descriptions|sitelinks
     const after = Number(r.headers.get("retry-after")) || 0;
     if (!r.ok) return { why: `HTTP ${r.status}`, after };
     const body = await r.json();
-    return body.error ? { why: body.error.info, after } : { done: body };
+    return body.error ? { why: body.error.info, after, lag: body.error.code === "maxlag" } : { done: body };
   });
   return Object.values(j.entities);
 }

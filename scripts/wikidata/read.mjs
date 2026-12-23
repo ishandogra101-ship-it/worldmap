@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { createReadStream } from "node:fs";
 import path from "node:path";
-import { journal, outOfTime, records, sleep, sparql, WORK } from "./lib.mjs";
+import { journal, outOfTime, records, sparql, WORK } from "./lib.mjs";
 import { slim } from "./slim.mjs";
 
 const arg = process.argv[2];
@@ -29,7 +29,6 @@ async function readAll(log, ids, keep = (r) => r) {
     for (const e of got) for (const q of [e.redirects?.from, e.missing !== undefined ? e.id : undefined]) if (isId(q) && !seen.has(q)) rows.push({ q, to: e.claims ? e.id : null });
     log.add(rows); log.rows.push(...rows.map((r) => ({ q: r.q })));
     if (i % 5000 === 0) console.log(`  ${i}/${want.length}`);
-    await sleep(150);
   }
 }
 const found = (name) => { const f = path.join(WORK, `found/${name}.jsonl`); return existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => isId(r.q)) : []; };
