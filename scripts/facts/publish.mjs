@@ -60,6 +60,7 @@ if (!got) for (const f of ["ming", "timurid", "mali-mongol-rome"]) {
 }
 const gotEvents = maybe("facts/imported/events.json");
 for (const e of gotEvents ?? []) {
+  if (e.from > LAST) { no("starts after the map ends"); continue; }
   events.push({ ...base(e), kind: "event", startYear: e.from, endYear: e.openEnd ? LAST : e.to, ...(e.openEnd ? { ongoing: true } : {}), ...(e.approx ? { approx: true } : {}), lng: e.at[0], lat: e.at[1], category: kindOf(e.name) });
 }
 // Until the new import has run: single-day battles and treaties only. Their
