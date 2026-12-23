@@ -543,7 +543,7 @@
 14.4,
 50.1
 ],
-"holder": "Czechoslovakia"
+"holder": "Czechoslovakia|^Czechoslovak Socialist Republic"
 },
 {
 "year": 1975,
@@ -703,7 +703,7 @@
 69.2,
 34.5
 ],
-"holder": "^Afghanistan"
+"holder": "^Afghanistan|^Democratic Republic of Afghanistan"
 },
 {
 "year": 2003,
@@ -711,7 +711,7 @@
 69.2,
 34.5
 ],
-"holder": "^Afghanistan"
+"holder": "^Afghanistan|^Transitional Islamic State of Afghanistan"
 },
 {
 "year": 1999,
@@ -719,7 +719,7 @@
 69.2,
 34.5
 ],
-"holder": "Taliban"
+"holder": "Taliban|^Islamic Emirate of Afghanistan"
 },
 {
 "year": 1970,
@@ -1185,7 +1185,7 @@
 7690000
 ],
 [
-"Federative Republic of Brazil",
+"Federated Republic of Brazil",
 1980,
 8500000
 ]
