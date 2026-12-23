@@ -9,3 +9,4 @@ scripts/.cache
 # scratch screenshot harnesses (kept out of the repo)
 _*.mjs
 .cache/
+__pycache__/
