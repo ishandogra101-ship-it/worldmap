@@ -6,9 +6,10 @@ None of them knows a place by name.
 import collections, json, re
 import numpy as np
 import shapely
-from common import LAST, ROOT, km2
+from common import LAST, ROOT, from_hist, km2
 from sources import GRID, polygons
 
+CS = 1886      # first year CShapes covers
 BRIEF = 10     # years; ground held for less than this between two others is one look of Cliopatria's
 EDGE = 0.25    # degrees; nearer than this to an outline is its rough edge, not a disagreement
 SMALL = 0.02   # square degrees
@@ -51,32 +52,9 @@ def before_it_existed(clio, years_of, coarse, note):
     return [s for s in clio + add if s["f"] <= s["t"]]
 
 
-def founded_inside(clio, years_of, look, note):
-    """A state first drawn long after its founding, on ground one other state is shown holding all that time."""
-    tree, first, add = index(clio), {}, []
-    for s in clio:
-        key = (s["name"], s["qid"])
-        first[key] = min(first.get(key, 9999), s["f"])
-    for n, s in enumerate(clio):
-        a, _ = years_of(s["qid"])
-        if a is None or s["f"] != first[(s["name"], s["qid"])] or not BRIEF < s["f"] - a <= look:
-            continue
-        names = None
-        for y in sorted({a, s["f"] - 1, *range(a, s["f"], 5)}):
-            by = collections.defaultdict(float)
-            for k in on(clio, tree, s["c"], y):
-                by[k["name"]] += shapely.intersection(k["c"], s["c"]).area
-            now = {m for m, v in by.items() if v > 0.5 * s["c"].area}
-            names = now if names is None else names & now
-        if names:
-            add.append(dict(s, id=f"{s['id']}i{n}", f=a, t=s["f"] - 1, early=True, whole=s["whole"] or sorted(names)[0]))
-            note["founded inside another state, shown from its recorded year"].append((s["name"], s["f"], a, sorted(names)[0]))
-    return clio + add
-
-
 def held_for_a_moment(clio, ohm, coarse, note):
     """Ground a state holds for one look only, outside the outline the second source gives
-    that state in the same years, stays with whoever held it before.
+    that state in the same years, stays with its holder if the same holder is there before and after.
     """
     tree, add, n = index(clio), [], 0
     lines = collections.defaultdict(list)
@@ -96,9 +74,10 @@ def held_for_a_moment(clio, ohm, coarse, note):
         if own:
             out = shapely.difference(out, shapely.buffer(shapely.union_all(own), EDGE / 2))
         for k in on(clio, tree, out, s["f"] - 1) if out.area >= SMALL else ():
-            if k["name"] == s["name"]:
+            back = [x["c"] for x in on(clio, tree, out, s["t"] + 1) if x["name"] == k["name"]]
+            if k["name"] == s["name"] or not back:
                 continue
-            g = part(shapely.buffer(out, EDGE), shapely.intersection(k["geom"], s["geom"], grid_size=GRID))
+            g = part(shapely.intersection(shapely.buffer(out, EDGE), shapely.buffer(shapely.union_all(back), EDGE / 2)), shapely.intersection(k["geom"], s["geom"], grid_size=GRID))
             if g is not None:
                 n += 1
                 add.append(dict(k, id=f"{k['id']}m{n}", f=s["f"], t=s["t"], geom=g, c=coarse(g), early=True))
@@ -124,7 +103,7 @@ def colonies(clio, ohm, refused, coarse, note):
                 continue
             n += 1
             got += 1
-            add.append(dict(k, id=f"{k['id']}c{n}", name=o["label"], qid=o["qid"], wp=o["wp"], whole=k["whole"] or k["name"], f=max(k["f"], o["f"]), t=min(k["t"], o["t"]), geom=g, c=coarse(g), early=True))
+            add.append(dict(k, id=f"{k['id']}c{n}", name=o["label"], qid=o["qid"], wp=o["wp"], whole=k["name"] if k.get("fix") else k["whole"] or k["name"], f=max(k["f"], o["f"]), t=min(k["t"], o["t"]), geom=g, c=coarse(g), early=True))
         if got:
             note["colony named where its empire held the ground"].append((o["label"], o["f"], o["t"], lord))
     return clio + add
@@ -151,7 +130,7 @@ def same_colony(cs, years_of, note):
                 break
 
 
-def occupied(cs, clio, coarse, note):
+def occupied(cs, clio, years_of, coarse, note):
     """CShapes draws a country at war whole. Where Cliopatria shows an occupier, and the
     occupation is one the check already lists, the occupier is drawn: borders show control.
     """
@@ -166,6 +145,9 @@ def occupied(cs, clio, coarse, note):
             for s in cs:
                 if s["status"] != "independent" or s["f"] > w["to"] or s["t"] < w["from"] or not shapely.contains(s["geom"], shapely.Point(at)) or s["name"].startswith(w["holder"]):
                     continue
+                since = years_of(s["qid"])[0]
+                if since is not None and since >= w["from"]:
+                    continue     # already drawn under the name the occupiers gave it
                 for i in tree.query(coarse(s["geom"]), predicate="intersects"):
                     k = clio[i]
                     a, b = max(k["f"], s["f"], w["from"]), min(k["t"], s["t"], w["to"])
@@ -177,3 +159,78 @@ def occupied(cs, clio, coarse, note):
                         add.append(dict(s, id=f"{s['id']}w{n}", base=f"w{n}", key=(k["name"], k["qid"], k["whole"], k["wp"]), name=k["name"], qid=k["qid"], wp=k["wp"], whole=k["whole"], f=a, t=b, geom=g))
                         note["occupied, and drawn as held by the occupier"].append((s["name"], a, b, k["name"], round(float(km2(g)))))
     return cs + add
+
+
+def kept_fixes(before, cs, wd, coarse, note):
+    """The few old corrections that no source can replace: facts/border-fixes.json, entries marked keep.
+
+    They use Cliopatria's own shapes, as it drew them before any rule (`before`).
+    Up to 1885 they join Cliopatria's shapes; from 1886 they lie over CShapes.
+    """
+    fixes = json.loads((ROOT / "facts/border-fixes.json").read_text())
+    named = collections.defaultdict(list)
+    for k in before:
+        named[k["name"]].append(k)
+    ids = {w["wp"]: q for q, w in wd.items() if w.get("wp")}
+    tree, early, late, n = shapely.STRtree([k["c"] for k in before]), [], [], 0
+
+    def shape(name, y):
+        ks = [k for k in named[name] if k["f"] <= y <= k["t"]]
+        return ks[0]
+
+    def add(x, rank, k, g, a, b):
+        nonlocal n
+        g = polygons(shapely.make_valid(g))
+        if g is None or a > b:
+            return
+        n += 1
+        name, wp = x.get("as") or x["name"], x.get("wp") or k["wp"]
+        whole = x["whole"].strip("()") if "whole" in x else k["whole"] if "as" not in x or k["whole"] == "British Empire" and rank == 1 else None
+        new = dict(k, id=f"fix{n}", name=name, wp=wp, qid=ids.get(wp, k["qid"] if "as" not in x else None), whole=whole or None, geom=g, c=coarse(g), early=True, fix=rank)
+        if a < CS:
+            early.append(dict(new, f=a, t=min(b, CS - 1)))
+        for s in cs:
+            f, t = max(a, CS, s["f"]), min(b, s["t"])
+            if f <= t and s["status"] == "independent" and shapely.contains(s["geom"], shapely.point_on_surface(g)):
+                n += 1
+                late.append(dict(s, id=f"fix{n}", base=f"fix{n}", key=(name, new["qid"], new["whole"], wp), name=name, qid=new["qid"], wp=wp, whole=new["whole"], f=f, t=t, geom=g))
+        note["old correction still used, because no source settles it"].append((name, a, b, x["why"], round(float(km2(g)))))
+
+    for x in fixes["borrow"]:
+        if not x.get("keep"):
+            continue
+        a, b, k = from_hist(x["from"]), from_hist(x["to"]), shape(x["name"], from_hist(x["shape"]))
+        g = shapely.intersection(k["geom"], shapely.box(*x["box"])) if x.get("box") else k["geom"]
+        if not x.get("under"):
+            add(x, 0, k, g, a, b)
+            continue
+        there = [before[i] for i in tree.query(g, predicate="intersects")]     # only where Cliopatria is blank
+        cuts = sorted({a, b + 1} | {y for t in there for y in (t["f"], t["t"] + 1) if a < y <= b})
+        for f, t in zip(cuts, cuts[1:]):
+            full = [t_["geom"] for t_ in there if t_["f"] <= f <= t_["t"]]
+            left = shapely.difference(g, shapely.union_all(full)) if full else g
+            add(x, 0, k, shapely.buffer(shapely.buffer(left, -EDGE / 5), EDGE / 5), f, t - 1)
+    for x in fixes["carve"]:
+        if not x.get("keep"):
+            continue
+        a, b = from_hist(x["from"]), from_hist(x["to"])
+        mask = shapely.Polygon(x["outline"]) if x.get("outline") else shape(x["inside"]["name"], from_hist(x["inside"]["shape"]))["geom"]
+        if x.get("box"):
+            mask = shapely.intersection(mask, shapely.box(*x["box"]))
+        for k in named[x["name"]]:
+            if k["f"] <= b and k["t"] >= a:
+                add(x, 1, k, shapely.intersection(k["geom"], mask), max(a, k["f"]), min(b, k["t"]))
+    for x in fixes["rename"]:
+        if not x.get("keep"):
+            continue
+        a, b = from_hist(x.get("from", -9999)), from_hist(x.get("to", LAST))
+        for k in named[x["name"]]:
+            if k["f"] <= b and k["t"] >= a:
+                g = k["geom"]
+                if x.get("at"):
+                    near = [p for p in shapely.get_parts(g) if shapely.dwithin(p, shapely.Point(x["at"]), x.get("within", 0.05))]
+                    if not near:
+                        continue
+                    g = shapely.union_all(near)
+                add(x, 2, k, g, max(a, k["f"]), min(b, k["t"]))
+    return early, late

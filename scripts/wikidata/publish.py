@@ -33,10 +33,13 @@ KINDS = [  # the first that fits names the kind; the order goes from exact to ge
 
 refused = Counter()
 examples = defaultdict(list)
+WANTED = {}          # what was said about each name on the test list
 
 
 def no(why, r):
     refused[why] += 1
+    if r.get("w") in WANTED:
+        WANTED[r["w"]].append(why)
     ex = examples[why]
     if len(ex) < 12 or r.get("f", 0) > ex[-1][0]:
         ex.append((r.get("f", 0), r.get("n") or r["q"], r["q"]))
@@ -193,6 +196,8 @@ def where(r, w):
 
 def main():
     w, atlas = World(), Atlas()
+    must = json.loads((ROOT / "facts/must-have.json").read_text())
+    WANTED.update({t: [] for t in must["people"] + must["events"]})
     portraits = json.loads((ROOT / "facts/portraits.json").read_text())
     hidden = {r["q"] for r in rows(READ / "family.jsonl")}
     offices, heads = set(), defaultdict(list)
@@ -220,6 +225,8 @@ def main():
                     refused["fewer than 5 Wikipedias, and never ruled"] += 1
                 continue
             seen.add(r["q"])
+            if r.get("w") in WANTED:
+                WANTED[r["w"]].append("found")
             c = r["c"]
             if not r.get("n"):
                 no("no English name", r)
@@ -281,10 +288,23 @@ def main():
                 events.append(e)
     write(people, events)
     clashes.sort(reverse=True)
-    report = dict(people=len(people), rulers=sum(p["kind"] == "ruler" for p in people), events=len(events), pinned=sum("wide" not in e for e in events),
+    have = {e.get("wp") for e in people + events}
+    wanted = {t: "; ".join(dict.fromkeys(x for x in v if x != "found")) or ("found, but nothing said why it is not shown" if v else "the search did not find it") for t, v in WANTED.items() if t not in have}
+    ids = Counter(p["kind"] for p in {p["id"].split("#")[0]: p for p in people}.values())
+    scope = dict(found=len(seen) + refused["fewer than 5 Wikipedias, and never ruled"], people_shown=sum(ids.values()), ruler_people=ids["ruler"], wanted=wanted, ohm_shapes=ohm_count())
+    report = dict(**scope, people=len(people), rulers=sum(p["kind"] == "ruler" for p in people), events=len(events), pinned=sum("wide" not in e for e in events),
                   kinds=Counter(e["category"] for e in events), refused=dict(refused.most_common()), examples={k: [x[1:] for x in v] for k, v in examples.items()}, clashes=clashes[:400], clash_count=len(clashes))
     (ROOT / "facts/people-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k not in ("examples", "clashes")}, ensure_ascii=False, indent=1))
+
+
+def ohm_count():
+    p = ROOT / ".cache/work/sources.pkl"
+    if not p.exists():
+        return 0
+    import pickle
+    s = pickle.loads(p.read_bytes())
+    return len(s["ohm"]) + len(s["refused"])
 
 
 def rules_iso(t):

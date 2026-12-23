@@ -415,10 +415,12 @@ def main():
     for k in src["clio"]:
         k["c"] = coarse(k["geom"])
     swap_back(src["clio"], note)
+    before = [dict(k) for k in src["clio"]]
     clio = date_clio(src["clio"], src["ohm"], note)
     clio = rules2.before_it_existed(clio, years_of, coarse, note)
-    clio = rules2.founded_inside(clio, years_of, LOOK, note)
     clio = rules2.held_for_a_moment(clio, src["ohm"], coarse, note)
+    fixed, over = rules2.kept_fixes(before, src["cshapes"], G["wd"], coarse, note)
+    clio += fixed
     for k in clio:   # does Wikidata have it, and do the dates it gives, if any, allow these years?
         a, b = years_of(k["qid"])
         k["real"] = k["qid"] is not None and (a is None or a <= k["f"]) and (b is None or b >= k["f"])
@@ -435,9 +437,11 @@ def main():
         k.setdefault("real", False)
     last_years(src["cshapes"], clio, note)
     G["names"] = load_names()
-    cs = name_cshapes(src["cshapes"], [k for k in clio if not re.search(r"c\d+$", k["id"])], note)
+    cs = name_cshapes(src["cshapes"], [k for k in clio if not re.search(r"^fix|c\d+$", k["id"])], note)
     rules2.same_colony(cs, years_of, note)
-    cs = rules2.occupied(cs, clio, coarse, note)
+    cs = rules2.occupied(cs, [k for k in clio if not k.get("fix")], years_of, coarse, note)
+    last_years(over, clio, {})
+    cs += over
     for k in clio:
         k["km2"] = float(km2(k["c"]))
         del k["c"]

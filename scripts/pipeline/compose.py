@@ -157,6 +157,11 @@ def arrange(active, cut, land, modern, k, memo):
 
     for s in sorted(cs, key=size):
         put(s, "all")
+    fixed = [s for s in clio if "fix" in s]     # old corrections nothing else settles
+    ids |= {s["id"] for s in fixed}
+    part = [s for s in part if "fix" not in s]
+    for s in sorted(fixed, key=lambda s: (s["fix"], size(s))):
+        put(s, "all")
     for s in sorted(ohm + part, key=size):
         base = None
         if s["src"] == "ohm":

@@ -1,0 +1,55 @@
+/**
+ * check.mjs tests the two files a visitor loads first. This tests every other
+ * person and event too, by the same rules, and that search leads to each one.
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "public/data");
+const read = (p) => JSON.parse(readFileSync(path.join(DATA, p), "utf8"));
+if (!existsSync(path.join(DATA, "time/index.json"))) { console.log("the full list of people and events has not been made yet"); process.exit(1); }
+const LAST = 2024, bad = [];
+const fail = (msg) => bad.push(msg);
+const all = new Map(), at = new Map();
+const index = read("time/index.json");
+for (const f of readdirSync(path.join(DATA, "time"))) {
+  const m = /^(\d+)(?:-(\d+))?\.json$/.exec(f);
+  if (!m) continue;
+  const p = index[+m[1]], box = m[2] ? p.cells[+m[2] - 1] : null, here = new Set();
+  for (const e of read(`time/${f}`)) {
+    if (here.has(e.id)) fail(`${e.name} (${e.id}) appears twice in one file`); here.add(e.id);
+    if (e.startYear > p.to || e.endYear < p.from) fail(`${e.name} (${e.id}) is filed under the wrong years`);
+    if (box && !(e.lng >= box[0] && e.lng <= box[2] && e.lat >= box[1] && e.lat <= box[3])) fail(`${e.name} (${e.id}) is filed under the wrong area`);
+    const old = all.get(e.id);
+    if (old && JSON.stringify(old) !== JSON.stringify(e)) fail(`${e.name} (${e.id}) differs between files`);
+    all.set(e.id, e);
+    at.set(`${e.id}|${m[1]}|${m[2] ?? 0}`, 1);
+  }
+}
+for (const f of ["people.json", "events.json"]) for (const e of read(f)) if (!all.has(e.id)) fail(`${e.name} (${e.id}) is in ${f} but in no period`);
+const lives = {};
+let figures = 0;
+for (const e of all.values()) {
+  const who = `${e.name} (${e.id})`, span = e.endYear - e.startYear;
+  if (!Number.isInteger(e.startYear) || !Number.isInteger(e.endYear)) { fail(`${who} has no year`); continue; }
+  if (e.startYear === 0 || e.endYear === 0) fail(`${who} uses year 0`);
+  if (e.startYear > LAST || e.endYear > LAST) fail(`${who} runs past ${LAST}`);
+  if (span < 0) fail(`${who} ends before it starts`);
+  if (e.kind === "figure" && !e.vague && (span > 115 || (span < 8 && !e.ongoing))) fail(`${who} lives ${span} years`);
+  if (e.kind === "ruler" && span > 75) fail(`${who} rules ${span} years`);
+  if (e.wide ? e.lng !== undefined || e.kind !== "event" : !Number.isFinite(e.lng) || Math.abs(e.lng) > 180 || !Number.isFinite(e.lat) || Math.abs(e.lat) > 90) fail(`${who} has no proper place`);
+  if (!/^Q\d+/.test(e.id)) fail(`${who} has no source`);
+  if (e.kind === "figure" && !e.ongoing && !e.vague && !e.approx) { figures++; lives[span] = (lives[span] ?? 0) + 1; }
+}
+if (figures > 500) for (let k = 40; k < 95; k++) if ((lives[k] ?? 0) > 1.2 * (((lives[k - 1] ?? 0) + (lives[k + 1] ?? 0)) / 2) + 40) fail(`${lives[k]} people lived exactly ${k} years, more than the ages beside it`);
+const found = new Set();
+for (const f of readdirSync(path.join(DATA, "names"))) for (const r of read(`names/${f}`)) {
+  found.add(r[5]);
+  if (!at.has(`${r[5]}|${r[6]}|${r[7]}`)) fail(`search sends ${r[0]} (${r[5]}) to the wrong file`);
+}
+let lost = 0;
+for (const id of all.keys()) if (!found.has(id)) lost++;
+console.log(`${all.size} people and events checked, ${lost} have a name search cannot use`);
+if (bad.length) { console.log(`\n${bad.length} problem(s):`); for (const b of bad.slice(0, 60)) console.log("  " + b); process.exit(1); }
+console.log("nothing wrong with them");
