@@ -67,7 +67,7 @@ function elsewhereAt(
 ): Array<{ region: Region; e: Entity }> {
   const best = new Map<Region, Entity>();
   for (const e of entities) {
-    if (e.kind === "city") continue;
+    if (e.kind === "city" || e.wide) continue;
     if (e.startYear > year || year > e.endYear) continue;
     const r = regionOf(e.lng, e.lat);
     if (r === home || r === "Elsewhere") continue;
@@ -554,7 +554,7 @@ function EntityView({ e, entities, polities }: {
     const home = regionOf(e.lng, e.lat);
     return entities
       .filter((o) => o.kind === "event" && o.startYear >= e.startYear && o.startYear <= e.endYear)
-      .sort((a, b) => roughDistance(a, e) - roughDistance(b, e))
+      .sort((a, b) => (a.wide || e.wide ? 1e9 : roughDistance(a, e)) - (b.wide || e.wide ? 1e9 : roughDistance(b, e)) || b.prominence - a.prominence)
       .slice(0, 6)
       .map((o) => {
         // The region boundaries are meridians and parallels, so two points a
@@ -563,7 +563,7 @@ function EntityView({ e, entities, polities }: {
         // region is only worth printing once the distance is on the scale of a
         // region itself, which 10 degrees is and the Bosphorus is not.
         const r = regionOf(o.lng, o.lat);
-        const far = roughDistance(o, e) > 100;
+        const far = !o.wide && !e.wide && roughDistance(o, e) > 100;
         return { e: o, region: r !== home && far ? r : undefined };
       });
   }, [entities, e]);
@@ -607,6 +607,7 @@ function EntityView({ e, entities, polities }: {
         <span className="tnum">{span}</span>
       </div>
 
+      {e.wide && <p className="sheet__fine">Spread over too large an area to mark at one spot.</p>}
       {e.place && (
         <p className="sheet__fine">
           {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "seat" ? `Shown at ${e.place}.` : `At ${e.place}.`}

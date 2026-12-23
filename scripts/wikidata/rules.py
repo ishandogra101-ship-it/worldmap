@@ -59,6 +59,9 @@ def date(claims, pid):
         got = [g for g in map(span_of, group) if g]
         if not got:
             continue
+        # a date vaguer than a century does not count where narrower ones are recorded
+        narrow = [g for g in got if gap(*g) <= WIDE]
+        got = narrow or got
         lo, hi = min(g[0] for g in got), max(g[1] for g in got)
         if gap(lo, hi) <= WIDE:
             return ("ok", lo, hi)

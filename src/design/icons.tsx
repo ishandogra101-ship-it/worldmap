@@ -105,12 +105,12 @@ export function iconSvg(name: IconName, size = 16, strokeWidth = 1.6): string {
 /** Event category -> icon. Keeps the event layer one visual family. */
 export function eventIcon(category?: string): IconName {
   switch ((category || "").toLowerCase()) {
-    case "war": case "battle": case "siege": case "revolution": return "battle";
+    case "war": case "battle": case "siege": case "revolution": case "atrocity": return "battle";
     case "treaty": case "peace": return "treaty";
     case "invention": case "science": return "invention";
     case "discovery": case "exploration": return "discovery";
     case "religion": return "religion";
-    case "founding": case "city": return "city";
+    case "founding": case "city": case "ancient city": case "culture": return "city";
     default: return "event";
   }
 }

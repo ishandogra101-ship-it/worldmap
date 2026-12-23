@@ -115,12 +115,13 @@ const EVENT_WINDOW = 2; // years either side; the label always carries the real 
 function indexByDecade(entities: Entity[]): Map<number, Entity[]> {
   const out = new Map<number, Entity[]>();
   for (const e of entities) {
+    if (e.wide) continue;
     const pad = e.kind === "event" && e.startYear === e.endYear ? EVENT_WINDOW : 0;
     const from = Math.floor((e.startYear - pad) / 10);
     const to = Math.floor((e.endYear + pad) / 10);
     // a record with a nonsense span would otherwise be inserted into thousands
     // of buckets; the importer drops those, and this is the second line
-    if (to - from > 40 && e.kind !== "city") continue;
+    if (to - from > 40 && e.kind !== "city" && e.kind !== "event") continue;
     for (let d = from; d <= to; d++) {
       const bucket = out.get(d);
       if (bucket) bucket.push(e);

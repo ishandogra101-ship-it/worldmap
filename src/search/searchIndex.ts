@@ -1,4 +1,5 @@
 import type { Entity, PolitySummary } from "../types";
+import type { NameRow } from "../data/entities";
 import { MIN_YEAR, MAX_YEAR, formatYear } from "../util";
 
 export type ResultKind = "year" | "ruler" | "figure" | "event" | "city" | "polity" | "action";
@@ -11,6 +12,8 @@ export interface SearchResult {
   detail?: string;
   score: number;
   entity?: Entity;
+  /** known by name only; the full record is fetched when it is chosen */
+  row?: NameRow;
   polity?: PolitySummary;
   year?: number;
   action?: string;
@@ -46,10 +49,11 @@ export interface BuildArgs {
   query: string;
   entities: Entity[];
   polities: PolitySummary[];
+  rows?: NameRow[];
   limit?: number;
 }
 
-export function search({ query, entities, polities, limit = 24 }: BuildArgs): SearchResult[] {
+export function search({ query, entities, polities, rows = [], limit = 24 }: BuildArgs): SearchResult[] {
   const q = query.trim();
   const out: SearchResult[] = [];
 
@@ -100,6 +104,17 @@ export function search({ query, entities, polities, limit = 24 }: BuildArgs): Se
       detail: span,
       score: s,
       entity: e,
+    });
+  }
+
+  const have = new Set(out.map((r) => r.id));
+  for (const row of rows) {
+    const [name, k, from, to, prominence, id] = row;
+    if (have.has(`e:${id}`)) continue;
+    out.push({
+      id: `e:${id}`, kind: k === "r" ? "ruler" : k === "f" ? "figure" : "event", title: name,
+      detail: from === to ? formatYear(from) : `${formatYear(from)} – ${formatYear(to)}`,
+      score: (scoreMatch(name, q) || 30) + prominence * 0.25, row,
     });
   }
 

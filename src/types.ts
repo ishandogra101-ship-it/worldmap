@@ -29,6 +29,8 @@ export interface Entity {
    * the zoom at which a marker appears — it is NOT a claim about importance.
    */
   prominence: number;
+  /** too widespread for one spot, like a world war: listed and searchable, never pinned */
+  wide?: boolean;
   portrait?: string;
   portraitCredit?: string;
   description?: string;

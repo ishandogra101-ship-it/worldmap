@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { loadCover, peopleIn, type Cover } from "../data/entities";
 import { useAtlas, select, setYear } from "../app/store";
 import { Icon, eventIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
@@ -46,15 +47,9 @@ export default function Moment() {
    * barely reaches reads thin at a glance, instead of looking identical to a
    * well-documented one until you go looking.
    */
-  const held = useMemo(() => {
-    let people = 0;
-    for (const e of entities) {
-      if (e.kind === "ruler" || e.kind === "figure") {
-        if (e.startYear <= year && year <= e.endYear) people++;
-      }
-    }
-    return { realms: polities.length, people };
-  }, [entities, polities, year]);
+  const [cover, setCover] = useState<Cover | null>(null);
+  useEffect(() => { void loadCover().then(setCover); }, []);
+  const held = { realms: polities.length, people: cover ? peopleIn(cover, year) : 0 };
 
   return (
     <div className={`moment ${open ? "is-open" : ""}`}>

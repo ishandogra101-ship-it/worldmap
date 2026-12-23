@@ -328,6 +328,15 @@ def write(people, events):
         split(pins[TOP:], -180, -90, 180.001, 90.001)
         index.append(dict(**{"from": a, "to": z - 1}, cells=cells))
     dump(OUT / "time/index.json", index)
+    # how much there is, by place and by year
+    grid = Counter((math.floor(e["lng"] / 5) * 5 + 2.5, math.floor(e["lat"] / 5) * 5 + 2.5) for e in people + events if "wide" not in e)
+    ordinal = lambda y: (y - 1 if y > 0 else y) + 3000
+    steps = np.zeros(ordinal(LAST) + 2, dtype=int)
+    for p in people:
+        steps[max(ordinal(p["startYear"]), 0)] += 1
+        steps[max(ordinal(p["endYear"]), -1) + 1] -= 1
+    dump(OUT / "time/cover.json", dict(total=len(people) + len(events), since1800=sum(e["startYear"] >= 1800 for e in people + events), first=-3000,
+                                       grid=[[x, y, n] for (x, y), n in sorted(grid.items())], people=np.cumsum(steps)[:-1].tolist()))
     # search: a file for every two letters a word can start with
     shards = defaultdict(dict)
     for e in people + events:

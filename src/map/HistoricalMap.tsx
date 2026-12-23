@@ -1,3 +1,4 @@
+import { loadFor } from "../data/entities";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -25,7 +26,7 @@ export const mapController = {
     else m.flyTo({ ...target, speed: 1.1, curve: 1.42, essential: true });
   },
   /** Frame a realm using its label anchor; area gives a sensible zoom. */
-  frameEntity(e: Entity) { this.flyTo(e.lng, e.lat, 4.6); },
+  frameEntity(e: Entity) { if (!e.wide) this.flyTo(e.lng, e.lat, 4.6); },
   framePolity(p: PolitySummary) {
     const z = p.area > 400 ? 2.6 : p.area > 80 ? 3.6 : p.area > 12 ? 4.6 : 5.6;
     this.flyTo(p.lng, p.lat, z);
@@ -278,6 +279,31 @@ export default function HistoricalMap() {
       mapController.map = null;
       mapController.overlay = null;
     };
+  }, []);
+
+  // people and events for the years and the area on screen
+  useEffect(() => {
+    let timer = 0, asked = 0;
+    const ask = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(async () => {
+        const map = mapRef.current;
+        if (!map) return;
+        const b = map.getBounds(), st = store.get(), mine = ++asked;
+        const years = st.compareYear === null ? [st.year] : [st.year, st.compareYear];
+        const list = await loadFor(years, { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth(), zoom: map.getZoom() });
+        if (list && mine === asked) store.set({ entities: list });
+        else if (list) ask(); // the view moved while this was on its way
+      }, 180);
+    };
+    const map = mapRef.current;
+    map?.on("moveend", ask);
+    let year = store.get().year, other = store.get().compareYear, booted = store.get().booted;
+    const stop = store.subscribe(() => {
+      const st = store.get();
+      if (st.year !== year || st.compareYear !== other || st.booted !== booted) { year = st.year; other = st.compareYear; booted = st.booted; ask(); }
+    });
+    return () => { stop(); map?.off("moveend", ask); window.clearTimeout(timer); };
   }, []);
 
   // entities arrive asynchronously after first paint

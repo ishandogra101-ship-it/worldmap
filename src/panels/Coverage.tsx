@@ -1,57 +1,35 @@
-import { useMemo } from "react";
-import { useAtlas } from "../app/store";
+import { useEffect, useMemo, useState } from "react";
+import { loadCover, peopleIn, type Cover } from "../data/entities";
 import { regionOf } from "../data/regions";
-import type { Entity } from "../types";
 
 /**
  * What the imported record actually covers.
  *
- * Measured from the dataset the app has loaded rather than written down, so it
+ * Counted from the published records each time they are published, so it
  * cannot drift from the data it describes. A reader who checks the map against
  * these numbers should find them agreeing.
  */
-function measure(entities: Entity[]) {
-  const imported = entities.filter((e) => /^(?:.*-)?Q\d+/.test(e.id));
+function measure(c: Cover) {
   const byRegion = new Map<string, number>();
-  let since1800 = 0;
-  for (const e of imported) {
-    const r = regionOf(e.lng, e.lat);
-    byRegion.set(r, (byRegion.get(r) ?? 0) + 1);
-    if (e.startYear >= 1800) since1800++;
+  for (const [lng, lat, n] of c.grid) {
+    const r = regionOf(lng, lat);
+    byRegion.set(r, (byRegion.get(r) ?? 0) + n);
   }
+  const placed = [...byRegion.values()].reduce((a, b) => a + b, 0) || 1;
   const rows = [...byRegion.entries()]
-    .map(([region, n]) => ({ region, n, share: n / imported.length }))
+    .map(([region, n]) => ({ region, n, share: n / placed }))
     .sort((a, b) => b.n - a.n);
-
-  /**
-   * The same question asked of time instead of place.
-   *
-   * The region bars were the only bias the panel showed, and the other one is
-   * steeper: scrub to 1450 and the map is nearly bare, scrub to 1950 and it is
-   * crowded, with nothing on screen to say whether that is history or the
-   * archive. These are people the atlas records as alive in each sample year,
-   * counted from the loaded data. The bars are linear against the largest, so
-   * 1450 renders as a sliver next to 1950 — which is the finding, not a
-   * drafting problem.
-   */
-  const SAMPLES = [-2000, -500, 1, 500, 1000, 1300, 1500, 1700, 1800, 1900, 1950, 2000];
-  const era = SAMPLES.map((year) => {
-    let n = 0;
-    for (const e of imported) {
-      if (e.kind !== "ruler" && e.kind !== "figure") continue;
-      if (e.startYear <= year && year <= e.endYear) n++;
-    }
-    return { year, n };
-  });
-  const eraMax = Math.max(1, ...era.map((e) => e.n));
-
-  return { total: imported.length, rows, since1800, era, eraMax };
+  // the other bias is time: 1450 is a sliver beside 1950, and that is the archive, not history
+  const era = [-2000, -500, 1, 500, 1000, 1300, 1500, 1700, 1800, 1900, 1950, 2000].map((year) => ({ year, n: peopleIn(c, year) }));
+  return { total: c.total, rows, since1800: c.since1800, era, eraMax: Math.max(1, ...era.map((e) => e.n)) };
 }
 
 export default function Coverage() {
-  const entities = useAtlas((s) => s.entities);
-  const { total, rows, since1800, era, eraMax } = useMemo(() => measure(entities), [entities]);
-  if (total === 0) return null;
+  const [cover, setCover] = useState<Cover | null>(null);
+  useEffect(() => { void loadCover().then(setCover); }, []);
+  const got = useMemo(() => (cover ? measure(cover) : null), [cover]);
+  if (!got) return null;
+  const { total, rows, since1800, era, eraMax } = got;
   const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
   return (
