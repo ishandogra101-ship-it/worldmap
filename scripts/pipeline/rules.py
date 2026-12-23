@@ -7,6 +7,7 @@ import collections, hashlib, json, pickle, re
 from multiprocessing import Pool
 import numpy as np
 import shapely
+import rules2
 from common import LAST, WORK, from_hist, iso, km2, ohm_tags
 from sources import GRID, polygons
 
@@ -218,6 +219,8 @@ def accept_ohm(ohm, note):
         claims = held < HELD and o["f"] >= MODERN and o["qid"] not in old and (m is not None or size > ALONE or colonial(o))
         if claims:
             if m is None:
+                w = G["wd"].get(o["qid"] or "", {})
+                G["refused"].append(dict(o, label=o["name"], wp=w.get("wp")))
                 note["claim only, not shown"].append((o["name"], o["f"], o["t"], round(size), round(held, 2)))
                 continue
             o["claim"] = True
@@ -413,6 +416,9 @@ def main():
         k["c"] = coarse(k["geom"])
     swap_back(src["clio"], note)
     clio = date_clio(src["clio"], src["ohm"], note)
+    clio = rules2.before_it_existed(clio, years_of, coarse, note)
+    clio = rules2.founded_inside(clio, years_of, LOOK, note)
+    clio = rules2.held_for_a_moment(clio, src["ohm"], coarse, note)
     for k in clio:   # does Wikidata have it, and do the dates it gives, if any, allow these years?
         a, b = years_of(k["qid"])
         k["real"] = k["qid"] is not None and (a is None or a <= k["f"]) and (b is None or b >= k["f"])
@@ -422,10 +428,16 @@ def main():
     G["named"] = collections.defaultdict(list)
     for k in clio:
         G["named"][k["name"]].append(k)
+    G["refused"] = []
     ohm = accept_ohm(src["ohm"], note)
+    clio = rules2.colonies(clio, ohm, G["refused"], coarse, note)
+    for k in clio:
+        k.setdefault("real", False)
     last_years(src["cshapes"], clio, note)
     G["names"] = load_names()
-    cs = name_cshapes(src["cshapes"], clio, note)
+    cs = name_cshapes(src["cshapes"], [k for k in clio if not re.search(r"c\d+$", k["id"])], note)
+    rules2.same_colony(cs, years_of, note)
+    cs = rules2.occupied(cs, clio, coarse, note)
     for k in clio:
         k["km2"] = float(km2(k["c"]))
         del k["c"]
