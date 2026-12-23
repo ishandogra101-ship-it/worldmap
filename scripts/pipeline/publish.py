@@ -142,9 +142,14 @@ def write(tmp, a, z, feats, spans):
     for x, y, cls, wkb in spans:
         if x <= z and y >= a:
             by[(cls, max(x, a), min(y, z))].append(wkb)
+
+    def joined(cls, ws):
+        g = shapely.line_merge(shapely.multilinestrings([shapely.from_wkb(ws)])[0])
+        # a border known to 25 km is drawn as a band that wide; the small zigzags inside the band only make it bristle
+        return shapely.simplify(g, 0.06) if cls == 0 else g
     with open(tmp / f"{a}_l.json", "w") as f:
         f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
-            f'{{"type":"Feature","properties":{json.dumps(dict(D=c, FROM=show(x), TO=show(y)))},"geometry":{shapely.to_geojson(shapely.multilinestrings([shapely.from_wkb(ws)])[0])}}}' for (c, x, y), ws in by.items()) + "]}")
+            f'{{"type":"Feature","properties":{json.dumps(dict(D=c, FROM=show(x), TO=show(y)))},"geometry":{shapely.to_geojson(joined(c, ws))}}}' for (c, x, y), ws in by.items()) + "]}")
 
 
 def topo(job):

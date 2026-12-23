@@ -40,11 +40,22 @@ def tile(zxy):
         return zxy, None
 
     def local(g):
-        return shapely.transform(g, lambda c: np.c_[(c[:, 0] * n - x) * EXTENT, (1 - (c[:, 1] * n - y)) * EXTENT])
-    layers = [dict(name="sea", features=[dict(geometry=local(sea), properties={})])]
+        # put on the tile's whole-number grid here, or the encoder does it and can lose a ring that then crosses itself
+        return shapely.set_precision(shapely.transform(g, lambda c: np.c_[(c[:, 0] * n - x) * EXTENT, (1 - (c[:, 1] * n - y)) * EXTENT]), 1)
+    sea = local(sea)
+    sea = shapely.multipolygons([[p for p in shapely.get_parts(sea) if p.geom_type == "Polygon"]])[0]
+    if sea.is_empty:
+        return zxy, None
+    layers = [dict(name="sea", features=[dict(geometry=sea, properties={})])]
     if shore is not None and not shore.is_empty:
         layers.append(dict(name="shore", features=[dict(geometry=local(shore), properties={})]))
-    return zxy, gzip.compress(mapbox_vector_tile.encode(layers, default_options=dict(extents=EXTENT)), 9, mtime=0)
+    data = mapbox_vector_tile.encode(layers, default_options=dict(extents=EXTENT))
+    back = mapbox_vector_tile.decode(data)["sea"]["features"][0]["geometry"]
+    ps = [back["coordinates"]] if back["type"] == "Polygon" else back["coordinates"]
+    drawn = sum(shapely.Polygon(p[0], p[1:]).area for p in ps)
+    if abs(drawn - sea.area) > 0.001 * EXTENT ** 2:
+        raise ValueError(f"tile {zxy}: {drawn / EXTENT ** 2:.0%} sea written, should be {sea.area / EXTENT ** 2:.0%}")
+    return zxy, gzip.compress(data, 9, mtime=0)
 
 
 def main():

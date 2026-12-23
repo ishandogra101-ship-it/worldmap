@@ -17,6 +17,7 @@ MODERN = 1500         # from here on, maps drew claims to land nobody from the c
 HELD = 0.7            # share of an outline a second source must also record as held by someone
 SAME = 0.5            # overlap (intersection over union) at which two outlines are the same state
 ALONE = 500_000       # km². After 1500, a larger state than this needs a second source
+STILL = 75            # years one outline may stand for a state that the second source shows changing
 STATIC = 300          # years one unchanged outline may stand without a second source
 
 NOT_STATES = {"Q465299", "Q41710", "Q82794", "Q1970725", "Q12885585", "Q1620908", "Q4835091"}
@@ -59,6 +60,38 @@ def years_of(qid):
 
 
 # ------------------------------------------------- Cliopatria against Wikidata
+def swap_back(clio, note):
+    """A name that leaves its country for a few years, sits on another one, and comes
+    back is a slip in the table. The ground takes the name it had before and after.
+    """
+    by = collections.defaultdict(list)
+    for s in clio:
+        by[s["name"]].append(s)
+    todo = []
+    for name, ss in by.items():
+        for y in sorted({s["f"] for s in ss}):
+            now = [s for s in ss if s["f"] == y]
+            end = max(s["t"] for s in now)
+            if end - y > STEP:
+                continue
+            pre, post = [s for s in ss if s["t"] == y - 1], [s for s in ss if s["f"] == end + 1]
+            if not pre or not post:
+                continue
+            for s in now:
+                size = s["c"].area
+                home = [shapely.union_all([x["c"] for x in xs]) for xs in (pre, post)]
+                if any(shapely.intersection(s["c"], h).area > 0.05 * size for h in home):
+                    continue
+                was = [max((k for k in clio if k["f"] <= t <= k["t"] and shapely.intersects(k["c"], s["c"])), key=lambda k: shapely.intersection(k["c"], s["c"]).area, default=None) for t in (y - 1, end + 1)]
+                if None not in was and was[0]["name"] == was[1]["name"] != name and all(shapely.intersection(k["c"], s["c"]).area > 0.5 * size for k in was):
+                    todo.append((s, was[0]))
+    for s, k in todo:
+        note["name put back on its own ground"].append((s["name"], s["f"], s["t"], k["name"]))
+    fresh = [{x: k[x] for x in ("name", "qid", "wp", "whole")} for _, k in todo]   # read them all before changing any
+    for (s, _), new in zip(todo, fresh):
+        s.update(new)
+
+
 def date_clio(clio, ohm, note):
     """Cliopatria looks at the world every so often. Where Wikidata gives one exact
     year for a start or an end, and that year falls between two of its looks, the
@@ -201,6 +234,14 @@ def accept_ohm(ohm, note):
                 note["refused"].append((o["name"], o["f"], o["t"], round(size), why))
                 continue
             note["only OpenHistoricalMap has it"].append((o["name"], o["f"], o["t"], round(size)))
+        if m and score < SAME and not o["claim"] and min(o["t"], FROM_CSHAPES) - o["f"] > STILL:
+            sizes = collections.defaultdict(float)
+            for k in G["named"][m[0]]:
+                if k["f"] <= o["t"] and k["t"] >= o["f"]:
+                    sizes[k["f"]] += k["c"].area
+            if sizes and max(sizes.values()) > 2 * min(sizes.values()):
+                note["refused"].append((o["name"], o["f"], o["t"], round(size), f"one outline for over {STILL} years, while Cliopatria shows the state growing or shrinking"))
+                continue
         if m and score < SAME and not o["claim"]:
             note["outlines differ"].append((o["name"], o["f"], o["t"], round(score, 2)))
         out.append(o)
@@ -243,6 +284,11 @@ def same_place(s, o):
     v = box_iou(s["geom"].bounds, o["box"])
     own = s["name"].lower().split(" (")[0].split("/")[0]
     return v if v > 0.6 or (v > 0.15 and re.search(rf"\b{re.escape(own)}$", o["name"].lower())) else 0
+
+
+def spelled_alike(a, b):
+    a, b = a.lower().split(), b.lower().split()
+    return len(a) == len(b) > 1 and sum(x != y for x, y in zip(a, b)) == 1 and all(x == y or (len(x) > 5 and x[:5] == y[:5]) for x, y in zip(a, b))
 
 
 def ohm_name(s, y):
@@ -295,7 +341,8 @@ def name_cshapes(cs, clio, note):
                     continue
                 pick, top = key, v
             dated = ohm_name(s, a)
-            if dated and not (pick and (pick[1] == dated[1] or None not in years_of(pick[1]))):
+            renamed = dated and dated[1] and len({o["name"] for o in s["dated"] if o["qid"] == dated[1]}) > 1   # one state, several names: only the dated one is right
+            if dated and not (pick and ((pick[1] == dated[1] and not renamed) or (pick[1] != dated[1] and None not in years_of(pick[1])))):
                 # Cliopatria's name is kept if both mean the same state, or if it is the name of a period with a start and an end
                 if pick:
                     note["name taken from OpenHistoricalMap instead"].append((s["name"], a, pick[0], dated[0]))
@@ -318,6 +365,17 @@ def name_cshapes(cs, clio, note):
                 continue
             out.append(dict(s, id=f"{s['id']}.{a}", base=s["id"], key=key, f=a, t=b, name=key[0] if key else s["name"], wp=key[3] if key else None, qid=key[1] if key else None, whole=key[2] if key else None))
         note["CShapes names from Cliopatria" if known else "CShapes keeps its own name"] += 1
+    # one country under two spellings of one name: keep the one used longer
+    use = collections.Counter()
+    for s in out:
+        use[(str(s["code"]), s["name"])] += s["t"] - s["f"] + 1
+    for s in out:
+        for (code, other), n in use.items():
+            if code == str(s["code"]) and n > use[(code, s["name"])] and spelled_alike(s["name"], other):
+                k = next(x for x in out if x["name"] == other and str(x["code"]) == code)
+                note["two spellings of one name"].append((s["name"], s["f"], other))
+                s.update(name=other, wp=s["wp"] or k["wp"])
+                break
     by_code = collections.defaultdict(list)
     for s in out:
         if s["status"] == "independent":
@@ -327,7 +385,11 @@ def name_cshapes(cs, clio, note):
             o = next((x for x in by_code[str(s["owner"])] if x["f"] <= s["f"] <= x["t"]), None)
             if o:
                 s["whole"] = o["whole"] or o["name"]
-    return out
+                if s["status"] == "occupied" and s["key"] is None and any(x["f"] > s["t"] for x in by_code[str(s["code"])]) and not any(x["t"] < s["f"] for x in by_code[str(s["code"])]):
+                    # CShapes files an occupied zone under the state that was founded there later, and under one occupier only
+                    note["occupied zone left to Cliopatria, which draws each occupier"].append((s["name"], s["f"], s["t"], o["name"]))
+                    s["drop"] = True
+    return [s for s in out if not s.get("drop")]
 
 
 def last_years(cs, clio, note):
@@ -349,10 +411,11 @@ def main():
     note["OpenHistoricalMap shapes that could not be used"] = src["refused"]
     for k in src["clio"]:
         k["c"] = coarse(k["geom"])
+    swap_back(src["clio"], note)
     clio = date_clio(src["clio"], src["ohm"], note)
-    for k in clio:   # does Wikidata know it as a state that existed in these years?
+    for k in clio:   # does Wikidata have it, and do the dates it gives, if any, allow these years?
         a, b = years_of(k["qid"])
-        k["real"] = a is not None and a <= k["f"] and (b is None or b >= k["f"])
+        k["real"] = k["qid"] is not None and (a is None or a <= k["f"]) and (b is None or b >= k["f"])
     G["clio"] = clio
     G["tree"] = shapely.STRtree([k["c"] for k in clio])
     G["whole"] = {}

@@ -161,12 +161,14 @@ def arrange(active, cut, land, modern, k, memo):
         base = None
         if s["src"] == "ohm":
             # two outlines claim the same ground: Cliopatria says which of the two states held it
-            rivals = [(o, [k for k in clio if k["name"] == o["match"][0]]) for o in ohm if o is not s and o["match"] and not (s["match"] and s["match"][0] == o["match"][0]) and (not inside(s, o) or (s["match"] and s["iou"] < SAME))]
+            rivals = [(o, [k for k in clio if k["name"] == o["match"][0]]) for o in [*ohm, *claims.values()] if o is not s and o["match"] and not (s["match"] and s["match"][0] == o["match"][0])
+                      and (s["match"] or not inside(s, o))]
             rivals = [(o, ks) for o, ks in rivals if ks and once(memo, ("meet", s["id"], o["id"]), lambda: shapely.intersects(cut[s["id"]], cut[o["id"]]))]
             if rivals:
                 def settle():
-                    lost = u([meet(meet(cut[s["id"]], cut[o["id"]]), u([cut[k["id"]] for k in ks])) for o, ks in rivals])
-                    return minus(cut[s["id"]], solid(lost, SLOP[False], k))
+                    # inside a larger outline only wide stretches count, not Cliopatria's rough edges
+                    lost = [solid(meet(meet(cut[s["id"]], cut[o["id"]]), u([cut[x["id"]] for x in ks])), 0.35 if s["iou"] >= SAME and (o["claim"] or inside(s, o)) else SLOP[False], k) for o, ks in rivals]
+                    return minus(cut[s["id"]], u(lost))
                 base = once(memo, ("settle", s["id"], *(x["id"] for o, ks in rivals for x in [o, *ks])), settle)
         put(s, "rest" if modern else "all", base)
     # a small outline that only one source has, inside a state the sources agree on, is a part of that state
