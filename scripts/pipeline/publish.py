@@ -3,7 +3,7 @@
 Two versions of every era. The light one is for the whole world on one screen.
 The detailed one is fetched only when somebody zooms in.
 """
-import collections, json, os, pickle, shutil, subprocess
+import bisect, collections, gzip, json, os, pickle, shutil, subprocess
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
@@ -15,6 +15,7 @@ from sources import GRID
 
 OUT = ROOT / "public/data/borders"
 CUTS = [-3000, -500, 1, 400, 800, 1100, 1300, 1500, 1650, 1780, 1850, 1886, 1920, 1950, LAST + 1]
+HEAVY = 300_000 # bytes as sent; a longer download than this on a phone means the period is cut in two
 LIGHT = 4000    # metres; under a pixel until the map is well zoomed in
 
 
@@ -64,7 +65,7 @@ def main():
     # which records of the sources each state came from, so the app can link to them
     records = collections.defaultdict(list)
     for s in chosen["ohm"] + chosen["cshapes"]:
-        records[name_of(s)].append((s["f"], s["t"], s["src"], s["id"][1:].split(".")[0]))
+        records[name_of(s)[0]].append((s["f"], s["t"], s["src"], s["id"][1:].split(".")[0]))
 
     with Pool(4) as pool:
         joined = pool.map(join, sorted(faces.items(), key=lambda kv: -len(kv[1])), chunksize=1)
@@ -75,7 +76,7 @@ def main():
             p = dict(NAME=name, SUBJECTO=realm, FROM=show(a), TO=show(b), S="".join({"cshapes": "s", "ohm": "o", "clio": "c"}[s] for s in srcs))
             if wp:
                 p["WP"] = wp
-            r = sorted({i for f, t, src, i in records[(name, realm, wp)] if src == "ohm" and f <= b and t >= a}, key=int)
+            r = sorted({i for f, t, src, i in records[name] if src == "ohm" and f <= b and t >= a}, key=int)
             if "ohm" in srcs and r:
                 p["O"] = int(r[0])
             feats.append((a, b, p, gj))
@@ -103,41 +104,58 @@ def main():
     tmp = WORK / "era"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir()
+    spans = [(x, y, cls, wkb) for (cls, wkb), ss in lines.items() for x, y in ss]
+    changes = sorted([y for a, b, _, _ in feats for y in (a, b + 1)] + [y for x, z, _, _ in spans for y in (x, z + 1)])
     cuts = [from_hist(c) for c in CUTS]
-    jobs = []
-    for i, (a, z) in enumerate(zip(cuts, cuts[1:])):
-        z -= 1
-        n = f"era_{i:02d}"
-        with open(tmp / f"{n}_b.json", "w") as f:
-            f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
-                f'{{"type":"Feature","properties":{json.dumps(p, ensure_ascii=False)},"geometry":{gj}}}' for x, y, p, gj in feats if x <= z and y >= a) + "]}")
-        by = collections.defaultdict(list)
-        for (cls, wkb), spans in lines.items():
-            for x, y in spans:
-                if x <= z and y >= a:
-                    by[(cls, max(x, a), min(y, z))].append(wkb)
-        with open(tmp / f"{n}_l.json", "w") as f:
-            f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
-                f'{{"type":"Feature","properties":{json.dumps(dict(D=c, FROM=show(x), TO=show(y)))},"geometry":{shapely.to_geojson(shapely.multilinestrings([shapely.from_wkb(ws)])[0])}}}' for (c, x, y), ws in by.items()) + "]}")
-        jobs += [(n, True), (n, False)]
+    todo, done = [(a, z - 1) for a, z in zip(cuts, cuts[1:])], []
     with Pool(3) as pool:
-        for n, light, size in pool.imap_unordered(topo, jobs):
-            print(f"  {n}{'' if light else ' detail'}: {size / 1e6:.2f} MB", flush=True)
+        while todo:
+            for a, z in todo:
+                write(tmp, a, z, feats, spans)
+            again = []
+            for (a, z), size in pool.imap_unordered(topo, [(a, z, True) for a, z in todo]):
+                inside = changes[bisect.bisect_right(changes, a):bisect.bisect_right(changes, z)]
+                half = inside[len(inside) // 2] if inside else a
+                if size > HEAVY and z - a > 4 and a < half <= z:
+                    again += [(a, half - 1), (half, z)]
+                else:
+                    done.append((a, z, size))
+            todo = again
+        done.sort()
+        sizes = {(a, z): size for (a, z), size in pool.imap_unordered(topo, [(a, z, False) for a, z, _ in done])}
+    for i, (a, z, size) in enumerate(done):
+        for kind in ("", "_detail"):
+            shutil.move(tmp / f"{a}{kind}.json", OUT / f"era_{i:02d}{kind}.json")
+        print(f"  era_{i:02d} {show(a)} to {show(z)}: {size // 1000} KB, detail {sizes[(a, z)] // 1000} KB", flush=True)
 
-    years = {FIRST} | {y for a, b, _, _ in feats for y in (a, b + 1) if FIRST <= y <= LAST} | {y for ss in lines.values() for a, b in ss for y in (a, b + 1) if FIRST <= y <= LAST}
-    era = lambda y: f"era_{max(i for i, c in enumerate(cuts) if c <= y):02d}.json"
+    years = {FIRST} | {y for y in changes if FIRST <= y <= LAST}
+    era = lambda y: f"era_{max(i for i, d in enumerate(done) if d[0] <= y):02d}.json"
     (OUT / "manifest.json").write_text(json.dumps([dict(year=show(y), file=f"borders/{era(y)}#{show(y)}") for y in sorted(years)]))
     print(len(feats), "shapes;", len(years), "years in which the map changes")
 
 
+def write(tmp, a, z, feats, spans):
+    with open(tmp / f"{a}_b.json", "w") as f:
+        f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
+            f'{{"type":"Feature","properties":{json.dumps(p, ensure_ascii=False)},"geometry":{gj}}}' for x, y, p, gj in feats if x <= z and y >= a) + "]}")
+    by = collections.defaultdict(list)
+    for x, y, cls, wkb in spans:
+        if x <= z and y >= a:
+            by[(cls, max(x, a), min(y, z))].append(wkb)
+    with open(tmp / f"{a}_l.json", "w") as f:
+        f.write('{"type":"FeatureCollection","features":[' + ",\n".join(
+            f'{{"type":"Feature","properties":{json.dumps(dict(D=c, FROM=show(x), TO=show(y)))},"geometry":{shapely.to_geojson(shapely.multilinestrings([shapely.from_wkb(ws)])[0])}}}' for (c, x, y), ws in by.items()) + "]}")
+
+
 def topo(job):
-    n, light = job
-    out = OUT / f"{n}{'' if light else '_detail'}.json"
-    subprocess.run(["node", "--max-old-space-size=4000", str(ROOT / "node_modules/.bin/mapshaper"), "-i", str(WORK / f"era/{n}_b.json"), str(WORK / f"era/{n}_l.json"), "combine-files",
+    a, z, light = job
+    d = WORK / "era"
+    out = d / f"{a}{'' if light else '_detail'}.json"
+    subprocess.run(["node", "--max-old-space-size=4000", str(ROOT / "node_modules/.bin/mapshaper"), "-i", str(d / f"{a}_b.json"), str(d / f"{a}_l.json"), "combine-files",
                     *(["-simplify", "dp", f"interval={LIGHT}", "keep-shapes", "no-repair", "target=*"] if light else []),
                     "-rename-layers", "b,l", "target=*",
-                    "-o", str(out), "format=topojson", "target=*", f"quantization={36000 if light else 360000}"], check=True, capture_output=True)
-    return n, light, out.stat().st_size
+                    "-o", str(out), "format=topojson", "target=*", f"quantization={18000 if light else 360000}"], check=True, capture_output=True)
+    return (a, z), len(gzip.compress(out.read_bytes(), 6))
 
 
 if __name__ == "__main__":

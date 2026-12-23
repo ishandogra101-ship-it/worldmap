@@ -38,6 +38,23 @@ def main():
     wide = sorted((r for r in d["disagree"] if r[2] > -500 and r[3] > -500), key=lambda r: -abs(r[2] - r[3]))[:40]
     out += [f"| {a} | {b} | {when(c)} | {when(e)} |" for a, b, c, e in wide]
 
+    over = d.get("Cliopatria overruled on an end by the other two", [])
+    if over:
+        out += ["", f"{len(over)} states ended when both Wikidata and OpenHistoricalMap say so, although Cliopatria drew them for longer:", ""]
+        out += [f"- {a}: ended {when(e)}, drawn until {when(c)}." for a, c, e in over]
+
+    names = collections.OrderedDict()
+    for k in ("name refused: out of its dates", "name refused: it belongs to another country", "name refused: one label for several countries"):
+        for r in d.get(k, []):
+            names.setdefault((k.split(": ")[1], r[0], r[2]), []).append(r[1])
+    out += ["", "## Names from 1886 on", "",
+            "CShapes uses one name for a country for all time. The name of the day comes from Cliopatria or OpenHistoricalMap, if its dates fit.",
+            f"{len(names)} names were refused. For example:", ""]
+    shown = collections.Counter()
+    for (why, c, n_), ys in names.items():
+        if shown[why] < 8:
+            shown[why] += 1
+            out.append(f"- \"{n_}\" for {c} from {ys[0]}: {why}.")
     out += ["", "## OpenHistoricalMap shapes not used", ""]
     why = collections.Counter(r[-1] for r in d["refused"]) + collections.Counter(r[-1] for r in d["OpenHistoricalMap shapes that could not be used"])
     out += [f"- {c}: {w}." for w, c in why.most_common()]

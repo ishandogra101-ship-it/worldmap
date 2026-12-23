@@ -7,9 +7,11 @@ import collections, hashlib, json, pickle, re
 from multiprocessing import Pool
 import numpy as np
 import shapely
-from common import LAST, WORK, clio_leaves, from_hist, km2
+from common import LAST, WORK, from_hist, iso, km2, ohm_tags
+from sources import GRID, polygons
 
 FROM_CSHAPES = 1886   # first year CShapes covers
+LOOK = 100            # the longest gap between two of its looks at which a recorded year in between is trusted
 STEP = 10             # Cliopatria looks at the world every few years; a start this late is its sampling, not a disagreement
 MODERN = 1500         # from here on, maps drew claims to land nobody from the claiming state had seen
 HELD = 0.7            # share of an outline a second source must also record as held by someone
@@ -17,9 +19,12 @@ SAME = 0.5            # overlap (intersection over union) at which two outlines 
 ALONE = 500_000       # km². After 1500, a larger state than this needs a second source
 STATIC = 300          # years one unchanged outline may stand without a second source
 
+NOT_STATES = {"Q465299", "Q41710", "Q82794", "Q1970725", "Q12885585", "Q1620908", "Q4835091"}
+# archaeological culture, ethnic group, region, natural region, Native American tribe, historical region, territory: when an item is nothing
+# but these, it is not a state. Peoples get their own layer.
 COLONY_TAGS = {"colony_of", "empire", "part_of:empire", "dependency_of"}
 COLONY_TYPES = {"colony", "viceroyalty", "province", "territory", "dominion", "captaincy_general", "crown_colony", "protectorate"}
-COLONY_CLASSES = {"Q133156", "Q1351282", "Q20203507", "Q161243", "Q223832", "Q15207445"}   # colony, crown colony, viceroyalty, dependent territory, dominion, territory
+COLONY_CLASSES = {"Q133156", "Q1351282", "Q20203507", "Q161243", "Q223832", "Q15207445"}   # colony, crown colony, viceroyalty, dependent territory, dominion, fur-trading district
 COLONY_WORDS = re.compile(r"\b(colony|colonies|kolonie|viceroyalty|captainc|province of|governorate|territor|dominion)", re.I)
 
 G = {}
@@ -54,28 +59,70 @@ def years_of(qid):
 
 
 # ------------------------------------------------- Cliopatria against Wikidata
-def date_clio(clio, note):
-    """Move a late start back to the recorded year, and stop a state when it ended."""
+def date_clio(clio, ohm, note):
+    """Cliopatria looks at the world every so often. Where Wikidata gives one exact
+    year for a start or an end, and that year falls between two of its looks, the
+    change happened then and not at the next look.
+    """
     runs = collections.defaultdict(list)
     for s in clio:
         runs[(s["name"], s["qid"])].append(s)
-    extra = []
+    tree = shapely.STRtree([s["c"] for s in clio])
+    opens = collections.defaultdict(list)
+    for s in clio:
+        opens[s["f"]].append(s)
+    ended = {}
+    for o in ohm:
+        if o["qid"]:
+            ended[o["qid"]] = max(ended.get(o["qid"], -9999), o["t"] + 1)
+    extra, n = [], 0
+
+    def holder_since(first, year):
+        """The one record that covers most of this ground in the year before, if it already stood in `year`."""
+        for i in tree.query(first["c"], predicate="intersects"):
+            k = clio[i]
+            if k["f"] <= year and k["t"] >= first["f"] - 1 and shapely.intersection(k["c"], first["c"]).area > 0.5 * first["c"].area:
+                return k
+        return None
+
     for (name, qid), ss in runs.items():
         a, b = years_of(qid)
         ss.sort(key=lambda s: s["f"])
         f, t = ss[0]["f"], max(s["t"] for s in ss)
         if a is not None:
-            if 0 < f - a <= STEP:
-                extra.append(dict(ss[0], id=ss[0]["id"] + "e", f=a, t=f - 1, early=True))
+            if 0 < f - a <= STEP or (STEP < f - a <= LOOK and holder_since(ss[0], a)):
+                for s in [s for s in ss if s["f"] == f]:
+                    n += 1
+                    extra.append(dict(s, id=f"{s['id']}e{n}", f=a, t=f - 1, early=True))
                 note["start moved to the recorded year"] += 1
             elif abs(f - a) > STEP:
                 note["disagree"].append((name, "starts", f, a))
             else:
                 note["start agrees"] += 1
         if b is not None:
-            if 0 < t - b <= STEP and b >= f:
+            last = [s for s in ss if s["t"] == t]
+            if t >= b > f and t - b > STEP and abs(ended.get(qid, -9999) - b) <= 1:
+                # Wikidata and OpenHistoricalMap give the same end: two against one
                 for s in ss:
-                    s["t"] = min(s["t"], b)
+                    s["t"] = min(s["t"], b - 1)
+                note["Cliopatria overruled on an end by the other two"].append((name, t, b))
+                t = b - 1
+            if f < b <= t and (t - b <= STEP or (t - b <= LOOK and b >= max(s["f"] for s in last))):
+                # a map year is 31 December, by when a state that ended that year was gone
+                for g in last:
+                    for k in opens[t + 1]:
+                        if k["name"] == name or not shapely.intersects(k["c"], g["c"]):
+                            continue
+                        born = years_of(k["qid"])[0]
+                        if born is not None and born > b:
+                            continue
+                        took = shapely.intersection(k["geom"], g["geom"], grid_size=GRID)
+                        took = polygons(took)
+                        if took is not None and took.area > 0.01:
+                            n += 1
+                            extra.append(dict(k, id=f"{k['id']}x{n}", f=b, t=t, geom=took, c=coarse(took), early=True))
+                for s in ss:
+                    s["t"] = min(s["t"], b - 1)
                 note["end moved to the recorded year"] += 1
             elif abs(t - b) > STEP and t < LAST:
                 note["disagree"].append((name, "ends", t, b))
@@ -131,6 +178,10 @@ def accept_ohm(ohm, note):
         o.update(held=held, iou=score, km2=size, match=m)
         a, b = years_of(o["qid"])
         o["claim"] = False
+        kinds = {s["v"]["id"] for s in G["wd"].get(o["qid"] or "", {}).get("claims", {}).get("P31", []) if s["v"]}
+        if kinds and kinds <= NOT_STATES:
+            note["refused"].append((o["name"], o["f"], o["t"], round(size), "Wikidata calls it a people, a culture or a region, not a state"))
+            continue
         claims = held < HELD and o["f"] >= MODERN and o["qid"] not in old and (m is not None or size > ALONE or colonial(o))
         if claims:
             if m is None:
@@ -157,16 +208,64 @@ def accept_ohm(ohm, note):
 
 
 # ------------------------------------------------------------------ CShapes
+def load_names():
+    """OpenHistoricalMap's states with the years each name was in use, and the box each one fits in."""
+    out = []
+    for e in ohm_tags():
+        t = e["tags"]
+        a, b = iso(t.get("start_date")), iso(t.get("end_date"))
+        if a is None or "bounds" not in e or (t.get("end_date") and b is None):
+            continue
+        qid = (t.get("wikidata") or "").split(";")[0] or None
+        w = G["wd"].get(qid or "", {})
+        name = t.get("name:en") or w.get("label") or t.get("name")
+        if not name or not re.match(r"[A-Za-zÀ-ž(]", name):
+            continue
+        if re.search(r"\b(war|occupation)\b", name, re.I):
+            continue   # something that happened to a country, not what it was called
+        q = e["bounds"]
+        last = LAST if b is None else b[0] if b[1:] == (12, 31) else b[0] - 1
+        if last >= FROM_CSHAPES and a[0] <= last:
+            out.append(dict(name=re.sub(r"\s*\(\d{4}.*?\)$", "", name), qid=qid, wp=w.get("wp"), f=a[0], t=last, box=(q["minlon"], q["minlat"], q["maxlon"], q["maxlat"])))
+    return out
+
+
+def box_iou(a, b):
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0
+    size = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return w * h / (size(a) + size(b) - w * h)
+
+
+def same_place(s, o):
+    """How well the two boxes fit. A loose fit will do if the names say the same thing."""
+    v = box_iou(s["geom"].bounds, o["box"])
+    own = s["name"].lower().split(" (")[0].split("/")[0]
+    return v if v > 0.6 or (v > 0.15 and re.search(rf"\b{re.escape(own)}$", o["name"].lower())) else 0
+
+
+def ohm_name(s, y):
+    on = [o for o in s["dated"] if o["f"] <= y <= o["t"]]
+    if not on:
+        return None
+    o = max(on, key=lambda o: same_place(s, o))
+    return (o["name"], o["qid"], None, o["wp"])
+
+
 def name_cshapes(cs, clio, note):
     """CShapes gives one name for all time. Take the name Cliopatria uses for the same ground in that year, if its dates allow."""
     k2 = [k for k in clio if k["t"] >= FROM_CSHAPES]
     tree = shapely.STRtree([k["c"] for k in k2])
     out = []
     for s in cs:
+        s["size"], s["dot"] = float(km2(s["geom"])), shapely.point_on_surface(max(shapely.get_parts(s["geom"]), key=lambda p: p.area))
+    for s in cs:
         g = coarse(s["geom"])
         size = km2(g)
         near = [k2[i] for i in tree.query(g) if k2[i]["f"] <= s["t"] and k2[i]["t"] >= s["f"]]
-        cuts = sorted({s["f"]} | {y for k in near for y in (k["f"], k["t"] + 1) if s["f"] < y <= s["t"]})
+        s["dated"] = [o for o in G["names"] if o["f"] <= s["t"] and o["t"] >= s["f"] and same_place(s, o)]
+        cuts = sorted({s["f"]} | {y for k in near + s["dated"] for y in (k["f"], k["t"] + 1) if s["f"] < y <= s["t"]})
         units = {n for x in cs if x["f"] <= s["t"] and x["t"] >= s["f"] for n in (x["name"].lower(), x["name"].lower().split(" (")[0])}
         rows = []
         for a, b in zip(cuts, cuts[1:] + [s["t"] + 1]):
@@ -175,6 +274,7 @@ def name_cshapes(cs, clio, note):
                 if k["f"] <= a <= k["t"]:
                     by[(k["name"], k["qid"], k["whole"], k["wp"])].append(k["c"])
             pick, top = None, SAME
+            others = [x for x in cs if x is not s and x["f"] <= a <= x["t"] and str(x["owner"]) != str(s["code"])]
             for key, gs in by.items():
                 w = shapely.union_all(np.array(gs, dtype=object))
                 i = km2(shapely.intersection(w, g))
@@ -190,7 +290,16 @@ def name_cshapes(cs, clio, note):
                 if (f is not None and a < f - 1) or (t is not None and a > t + 1):
                     note["name refused: out of its dates"].append((s["name"], a, key[0]))
                     continue
+                if own.split(" (")[0] not in lab and sum(x["size"] for x in others if shapely.contains(w, x["dot"])) > 0.03 * size:
+                    note["name refused: one label for several countries"].append((s["name"], a, key[0]))
+                    continue
                 pick, top = key, v
+            dated = ohm_name(s, a)
+            if dated and not (pick and (pick[1] == dated[1] or None not in years_of(pick[1]))):
+                # Cliopatria's name is kept if both mean the same state, or if it is the name of a period with a start and an end
+                if pick:
+                    note["name taken from OpenHistoricalMap instead"].append((s["name"], a, pick[0], dated[0]))
+                pick = dated
             rows.append([a, b - 1, pick])
         # a gap in the names is Cliopatria mislabelling the ground for a while; CShapes says it is the same state throughout
         known = [r[2] for r in rows if r[2]]
@@ -238,9 +347,12 @@ def main():
     for k in ("start moved to the recorded year", "end moved to the recorded year", "start agrees", "end agrees", "no single recorded year", "CShapes names from Cliopatria", "CShapes keeps its own name"):
         note[k] = 0
     note["OpenHistoricalMap shapes that could not be used"] = src["refused"]
-    clio = date_clio(src["clio"], note)
-    for k in clio:
+    for k in src["clio"]:
         k["c"] = coarse(k["geom"])
+    clio = date_clio(src["clio"], src["ohm"], note)
+    for k in clio:   # does Wikidata know it as a state that existed in these years?
+        a, b = years_of(k["qid"])
+        k["real"] = a is not None and a <= k["f"] and (b is None or b >= k["f"])
     G["clio"] = clio
     G["tree"] = shapely.STRtree([k["c"] for k in clio])
     G["whole"] = {}
@@ -249,6 +361,7 @@ def main():
         G["named"][k["name"]].append(k)
     ohm = accept_ohm(src["ohm"], note)
     last_years(src["cshapes"], clio, note)
+    G["names"] = load_names()
     cs = name_cshapes(src["cshapes"], clio, note)
     for k in clio:
         k["km2"] = float(km2(k["c"]))

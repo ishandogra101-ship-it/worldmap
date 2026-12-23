@@ -22,6 +22,7 @@ CS = 1886
 SIDE, EDGE = 5, 0.5
 SLOP = {False: 0.11, True: 0.06}   # half-width, in degrees, of a strip that is drawing error: about 12 km before 1886, 6 km after
 SEA = 0.1                          # how far a coastal state is drawn out under the sea, which is painted on top
+SAME = 0.5                         # overlap at which two outlines count as agreeing (as in rules.py)
 G = {}
 
 
@@ -64,6 +65,15 @@ def inside(k, o):
     if key not in G["inside"]:
         a, b = coarse(k), coarse(o)
         G["inside"][key] = k["km2"] < 0.6 * o["km2"] and km2(shapely.intersection(a, b)) > 0.9 * km2(a)
+    return G["inside"][key]
+
+
+def swallowed(k, o):
+    """Does the bigger outline o cover a good part of the state k?"""
+    key = (k["id"], o["id"], "part")
+    if key not in G["inside"]:
+        a, b = coarse(k), coarse(o)
+        G["inside"][key] = k["km2"] < 0.6 * o["km2"] and km2(shapely.intersection(a, b)) > 0.25 * km2(a)
     return G["inside"][key]
 
 
@@ -139,13 +149,34 @@ def arrange(active, cut, land, modern, k, memo):
     ohm = [s for s in active if s["src"] == "ohm" and not s["claim"]]
     claims = {s["match"][0]: s for s in active if s["src"] == "ohm" and s["claim"]}
     clio = [s for s in active if s["src"] == "clio"]
-    part = [s for s in clio if s["whole"] and s["whole"] != s["name"] and any(o["match"] is None or o["match"][0] != s["name"] and inside(s, o) for o in ohm if inside(s, o))]
+    named = {o["match"][0] for o in ohm if o["match"]}
+    # vassals, and any other state Wikidata vouches for, that a bigger outline would otherwise swallow
+    part = [s for s in clio if s["name"] not in named and (
+        (s.get("real") and any(swallowed(s, o) for o in ohm)) or (s["whole"] and s["whole"] != s["name"] and any(inside(s, o) for o in ohm)))]
     ids = {s["id"] for s in part}
 
     for s in sorted(cs, key=size):
         put(s, "all")
     for s in sorted(ohm + part, key=size):
-        put(s, "rest" if modern else "all")
+        base = None
+        if s["src"] == "ohm":
+            # two outlines claim the same ground: Cliopatria says which of the two states held it
+            rivals = [(o, [k for k in clio if k["name"] == o["match"][0]]) for o in ohm if o is not s and o["match"] and not (s["match"] and s["match"][0] == o["match"][0]) and (not inside(s, o) or (s["match"] and s["iou"] < SAME))]
+            rivals = [(o, ks) for o, ks in rivals if ks and once(memo, ("meet", s["id"], o["id"]), lambda: shapely.intersects(cut[s["id"]], cut[o["id"]]))]
+            if rivals:
+                def settle():
+                    lost = u([meet(meet(cut[s["id"]], cut[o["id"]]), u([cut[k["id"]] for k in ks])) for o, ks in rivals])
+                    return minus(cut[s["id"]], solid(lost, SLOP[False], k))
+                base = once(memo, ("settle", s["id"], *(x["id"] for o, ks in rivals for x in [o, *ks])), settle)
+        put(s, "rest" if modern else "all", base)
+    # a small outline that only one source has, inside a state the sources agree on, is a part of that state
+    under = {}
+    for s in ohm:
+        if s["match"] is None and not s["tags"].get("empire"):
+            big = [k for k in clio if inside(s, k) and (k["name"] not in named or any(o["match"] and o["match"][0] == k["name"] and (inside(s, o) or o["iou"] < SAME) for o in ohm))]
+            if big:
+                b = min(big, key=size)
+                under[s["id"]] = b["whole"] or b["name"]
     late = []
     for s in sorted((s for s in clio if s["id"] not in ids), key=lambda s: (not s.get("early"), size(s))):
         g, o = cut[s["id"]], claims.get(s["name"])
@@ -244,7 +275,8 @@ def arrange(active, cut, land, modern, k, memo):
 
     by = collections.defaultdict(list)
     for s, g in pieces:
-        by[name_of(s)].append((s, g))
+        n = name_of(s)
+        by[(n[0], under.get(s["id"], n[1]), n[2])].append((s, g))
     names = list(by)
     gs = [once(memo, ("land", *(id(g) for _, g in v)), lambda: (polygons(meet(u([g for _, g in v]), land)), v))[0] for v in by.values()]
     keep = [i for i, g in enumerate(gs) if g is not None and not g.is_empty]
