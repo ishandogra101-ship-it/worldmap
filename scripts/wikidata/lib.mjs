@@ -7,7 +7,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const WORK = path.join(ROOT, ".cache/wikidata");
 const UA = "worldmap-history-atlas/1.0 (https://github.com/ishandogra101-ship-it/worldmap)";
 /** How long one request may keep being told "try later" before the part stops. A later run goes on from there. */
-const PATIENCE = 30 * 60 * 1000;
+const PATIENCE = 3 * 60 * 60 * 1000;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Raised when a query is too big for the 60 seconds Wikidata allows, so the caller can cut it in two. */
