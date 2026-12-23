@@ -6,12 +6,12 @@ broad labels such as "savanna hunter-gatherers". Every name is checked by rule
 against Wikidata, and every outline is only shown for as long as the source
 itself supports it.
 """
-import collections, csv, gzip, json, pickle, re, shutil, subprocess
+import collections, csv, gzip, json, multiprocessing, os, pickle, re, shutil, subprocess
 import numpy as np
 import shapely
 import shapely.geometry
 from common import BASEMAP_YEARS, LAST, ROOT, SRC, WORK, basemap_year, from_hist, km2, show
-from peoples_names import CLASSES, ENDINGS, FOUND, ITEMS, ids_of, plain, variants
+from peoples_names import CATS, CLASSES, ENDINGS, FOUND, ITEMS, ids_of, plain, variants
 
 OUT = ROOT / "public/data/peoples"
 LONGEST = 110         # years. After 500 BC no two of the maps that show peoples in detail are further apart than this
@@ -21,9 +21,12 @@ REACH = 0.3           # degrees. The source's own coast is off by about this muc
 ORGANISED = re.compile(r"\b(Reservation|Reserve|Treaty|Tribal|Tribes? of|Confederated|Council|Community|Society|Association|Rancheria|Settlement|First Nations?|Nation|Band)\b", re.I)
 WAY = re.compile(r"\b(hunters?|gatherers?|hunter-gatherers?|foraging|foragers?|fishers?|fichers?|fishing|farmers?|herders?|pastoralists?|nomads?|nomadic|cultures|tribes|peoples|speakers?|city-states|chiefdoms|states|kingdoms|principalities|khanates|emirates|sultanates)\b", re.I)
 STATELY = re.compile(r"\b(empire|kingdom|sultanate|khanate|emirate|caliphate|duchy|principality|republic|dynasty|confederacy|confederation|colony|viceroyalty|princely|commonwealth|horde|imperial|khaganate|raj|city-states|states|kingdoms|principalities|khanates|emirates|sultanates|chiefdoms)\b|\((UK|FR|GB|Spain|Portugal|Dutch|Egypt)\)", re.I)
+MIXED = re.compile(r"african diaspora|\bafro-|\bmaroons?\b|m[ée]tis|multiracial|mixed[- ](race|ancestry)|creole peoples|people of (black )?african descent", re.I)
 PEOPLE_ROOT = {"Q41710", "Q133311", "Q103817", "Q2472587", "Q4204501"}     # ethnic group, tribe, indigenous peoples, people, historical ethnic group
 CULTURE_ROOT = {"Q465299", "Q28171280", "Q1792379"}                        # archaeological culture, ancient civilisation, civilisation type
 STATE_ROOT = {"Q7275", "Q6256", "Q3024240", "Q1048835", "Q56061", "Q82794", "Q486972", "Q23442", "Q5107"}   # state, country, historical country, political or administrative unit, region, settlement, island, continent
+COLONY = {"Q133156", "Q161243", "Q10864048", "Q515", "Q5119"}               # colony, dependency, first-level unit, city, capital
+RECENT = 1900
 BODY_ROOT = {"Q43229"}                                                      # organisation
 
 G = {}
@@ -44,7 +47,7 @@ def sort_of(q):
         it = G["items"].get(q, {})
         direct = ids_of(it, "P31")
         up = set().union(*(above(k) for k in direct)) if direct else set()
-        G["sorts"][q] = ("culture" if up & CULTURE_ROOT else "people" if up & PEOPLE_ROOT else "state" if up & STATE_ROOT else "body" if up & BODY_ROOT else None)
+        G["sorts"][q] = ("culture" if up & CULTURE_ROOT else "people" if up & PEOPLE_ROOT else "state" if up & (STATE_ROOT | {"Q164950"}) else "body" if up & BODY_ROOT else None)
     return G["sorts"][q]
 
 
@@ -79,12 +82,15 @@ def match(name):
     """The Wikipedia article a name leads to, taking a people before a culture before a state."""
     if name not in G["match"]:
         best = None
+        outer = plain(re.sub(r"\(.*?\)", " ", name))
         for v in variants(name):
+            # in "Florida (Spain)" the brackets say who held it, not what it is
+            holder = plain(v) in G["countries"] and plain(v) != plain(name) and plain(v) != outer
             v = re.sub(r"[#<>\[\]{}|_]", " ", v).strip()
             for end in ENDINGS:
                 q = G["found"].get(v + end)
                 k = q and sort_of(q)
-                if k:
+                if k and not (holder and k in ("state", "body")):
                     rank = {"people": 0, "culture": 1, "state": 2, "body": 3}[k]
                     if STATELY.search(name):
                         rank = {"state": 0, "culture": 1, "people": 2, "body": 3}[k]
@@ -108,22 +114,32 @@ def judge(name, year, area):
         return None, None, "a present-day reservation or organisation"
     if WAY.search(name) and not re.search(r"empire|republic", name, re.I):
         return "broad", None, None
-    m = match(name)
-    q, k = m or (None, None)
-    if q:
-        a, b = lived(q)
-        if a is not None and a > year:
-            return None, q, "Wikidata says it began later"
-        if b is not None and b < year:
-            return None, q, "Wikidata says it had ended"
+    q, k = match(name) or (None, None)
+    a, b = lived(q) if q else (None, None)
+    if k in ("state", "body") and name in G["homelands"]:
+        # The undated homelands list names peoples. A town, a county or a band council
+        # called after them is a namesake and proves nothing, unless it is itself recent
+        # ground, such as Nunatsiavut, set up in 2005.
+        if k == "state" and a is not None and a > RECENT:
+            return None, q, "a present-day region"
+        q = k = a = b = None
+    if k == "people" and a is not None and a > RECENT:
+        a = None                   # the year their modern government was recognised, not the year the people began
+    if k == "people" and year <= 1492 and any(MIXED.search(c) for c in G["cats"].get(G["items"][q].get("wp"), [])):
+        return None, q, "a people of African or mixed descent in the Americas, so formed after 1492"
+    if a is not None and a > year:
+        return None, q, "Wikidata says it began later"
+    if b is not None and b < year:
+        return None, q, "Wikidata says it had ended"
     if k == "body":
-        return None, q, "a present-day reservation or organisation"
+        return None, q, "Wikidata knows the name only as something else"
     if k == "state" or (not k and STATELY.search(name)):
-        if plain(name) in G["drawn"]:
+        if plain(name) in G["drawn"] or q in G["drawn ids"]:
             return None, q, "a state the border layer already decides on"
-        a, b = lived(q) if q else (None, None)
-        if a is None and b is None:
+        if a is None or b is None:
             return None, q, "a state or region that no second source dates"
+        if set().union(*(above(x) for x in ids_of(G["items"][q], "P31"))) & COLONY:
+            return None, q, "a colony, province or town: the border layer shows who held it"
         return "land", q, None
     if not k and plain(name) in G["countries"]:
         return None, q, "a country's name with no second source"
@@ -133,12 +149,14 @@ def judge(name, year, area):
 
 
 def load():
-    G.update(found=json.loads(FOUND.read_text()), items=json.loads(ITEMS.read_text()), classes=json.loads(CLASSES.read_text()), sorts={}, match={})
+    G.update(found=json.loads(FOUND.read_text()), items=json.loads(ITEMS.read_text()), classes=json.loads(CLASSES.read_text()), sorts={}, match={}, cats=json.loads(CATS.read_text()) if CATS.exists() else {})
     rows = csv.DictReader(open(SRC / "sites/p3k14c.csv", encoding="utf-8", errors="replace"))
     # the radiocarbon table spells out every US state and Canadian province it covers
     G["provinces"] = {plain(r["Province"]) for r in rows if r["Country"] in ("USA", "Canada") and r["Province"]} | {"bc"}
     ext = json.loads((ROOT / "public/data/extent.json").read_text())
     G["drawn"] = {plain(n) for part in ext.values() for n in part}
+    chosen = pickle.load(open(WORK / "chosen.pkl", "rb"))
+    G["drawn ids"] = {o.get("qid") for k in ("cshapes", "ohm", "clio") for o in chosen[k]} - {None}
     maps = []
     for n in BASEMAP_YEARS:
         rows = []
@@ -152,6 +170,12 @@ def load():
         maps.append((basemap_year(n), rows))
     # the last maps are of today's countries, so their names say which labels are countries
     G["countries"] = {plain(n) for y, rows in maps if y >= 1900 for n, _ in rows if n}
+    # one map, 1492, is made from a list of homelands that carries no dates: the names no other map has
+    seen = collections.defaultdict(set)
+    for y, rows in maps:
+        for n, _ in rows:
+            seen[n].add(y)
+    G["homelands"] = {n for n, ys in seen.items() if ys == {1492}}
     return maps
 
 
@@ -180,12 +204,14 @@ def main():
         for (n, g), (k, q, why) in zip(rows, js):
             note[why or k].append((show(y), n, round(km2(g)), q))
 
+    with multiprocessing.get_context("fork").Pool(os.cpu_count()) as pool:      # the slow part, one map per worker
+        grown = pool.map(grow, [rows for _, rows in maps], chunksize=1)
     for i, (y, rows) in enumerate(maps):
         later = maps[i + 1:]
         good = [j for j, v in enumerate(judged[i]) if v[0]]
         if not good:
             continue
-        full = grow(rows)
+        full = grown[i]
         for j in good:
             name, g = rows[j]
             kind, q, _ = judged[i][j]
@@ -207,7 +233,9 @@ def main():
                 if kind == "broad" or share["broad"] < SAME:
                     end = y2 - 1
                     break
-            end = min(end if end is not None else y + LONGEST, LAST)
+            if end is None:                    # no later map at all: the source has stopped looking
+                end = y + LONGEST if later else y
+            end = min(end, LAST)
             if q:                              # never past the end Wikidata gives
                 b = lived(q)[1]
                 if b is not None:
@@ -223,8 +251,8 @@ def main():
             it = G["items"].get(o["qid"]) or json.loads((WORK / "wikidata.json").read_text()).get(o["qid"], {})
             kinds = {s["v"]["id"] for s in it.get("claims", {}).get("P31", []) if isinstance(s["v"], dict) and "id" in s["v"]}
             kind = "culture" if kinds & CULTURE_ROOT else "people" if kinds & {"Q41710", "Q12885585"} else "land"
-            kept.append(dict(f=max(o["f"], from_hist(-3000)), t=o["t"], name=o["name"], kind=kind, q=o["qid"], wp=it.get("wp"), g=shapely.simplify(o["g"], 0.01), maps=[], src="o", ohm=o["id"][1:].split(".")[0]))
-            note["dated by OpenHistoricalMap"].append((show(o["f"]), o["name"], round(km2(o["g"])), o["qid"]))
+            kept.append(dict(f=max(o["f"], from_hist(-3000)), t=o["t"], name=o["name"], kind=kind, q=o["qid"], wp=it.get("wp"), g=shapely.simplify(o["geom"], 0.01), maps=[], src="o", ohm=o["id"][1:].split(".")[0]))
+            note["dated by OpenHistoricalMap"].append((show(o["f"]), o["name"], round(km2(o["geom"])), o["qid"]))
 
     # one record where consecutive maps repeat the same outline
     merged, last = [], {}
@@ -283,6 +311,8 @@ def props(k):
         p["M"] = ",".join(map(str, k["maps"]))
     if k.get("ohm"):
         p["O"] = int(k["ohm"])
+    if k["name"] in G["homelands"]:
+        p["U"] = 1                 # the source gives no date for this one
     if k["q"]:
         p["Q"] = k["q"]
         wp = it.get("wp") or k.get("wp")

@@ -13,6 +13,7 @@ KEPT = ROOT / "facts/peoples"      # committed, so a rebuild does not have to as
 FOUND = KEPT / "names.json"
 ITEMS = KEPT / "items.json"
 CLASSES = KEPT / "classes.json"
+CATS = KEPT / "categories.json"
 KEEP = ("P31", "P279", "P571", "P576", "P580", "P582", "P1249", "P2348", "P17", "P625")
 
 
@@ -40,25 +41,16 @@ def variants(name):
     return keep
 
 
-def ask(titles):
-    """title -> Wikidata id of the article it leads to. Pages that only list meanings are left out."""
-    q = urllib.parse.urlencode(dict(action="query", format="json", formatversion=2, maxlag=5, redirects=1, prop="pageprops", ppprop="wikibase_item|disambiguation", titles="|".join(titles)))
+def wiki(**params):
+    """One question to Wikipedia, waiting for as long as it asks."""
+    q = urllib.parse.urlencode(dict(action="query", format="json", formatversion=2, maxlag=5, **params))
     began, i = time.time(), 0
     while time.time() - began < 1800:
         wait = min(2 ** i, 60)
         try:
             j = json.loads(urllib.request.urlopen(urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q, headers={"User-Agent": UA}), timeout=60).read())
             if "error" not in j:
-                r = j["query"]
-                step = {x["from"]: x["to"] for x in r.get("normalized", [])}
-                hop = {x["from"]: x["to"] for x in r.get("redirects", [])}
-                ids = {x["title"]: x.get("pageprops", {}) for x in r["pages"]}
-                out = {}
-                for t in titles:
-                    k = step.get(t, t)
-                    p = ids.get(hop.get(k, k), {})
-                    out[t] = None if "disambiguation" in p else p.get("wikibase_item")
-                return out
+                return j
             if j["error"]["code"] != "maxlag":
                 raise SystemExit(j["error"])
         except urllib.error.HTTPError as e:
@@ -71,6 +63,38 @@ def ask(titles):
         print(f"  told to wait {wait + 1} s", flush=True)
         time.sleep(wait + 1)
     raise SystemExit("Wikipedia stayed busy; run this again later")
+
+
+def ask(titles):
+    """title -> Wikidata id of the article it leads to. Pages that only list meanings are left out."""
+    r = wiki(redirects=1, prop="pageprops", ppprop="wikibase_item|disambiguation", titles="|".join(titles))["query"]
+    step = {x["from"]: x["to"] for x in r.get("normalized", [])}
+    hop = {x["from"]: x["to"] for x in r.get("redirects", [])}
+    ids = {x["title"]: x.get("pageprops", {}) for x in r["pages"]}
+    out = {}
+    for t in titles:
+        k = step.get(t, t)
+        p = ids.get(hop.get(k, k), {})
+        out[t] = None if "disambiguation" in p else p.get("wikibase_item")
+    return out
+
+
+def categories(titles):
+    """article -> the categories Wikipedia's editors put it in"""
+    have = json.loads(CATS.read_text()) if CATS.exists() else {}
+    todo = sorted(set(titles) - set(have))
+    for i in range(0, len(todo), 50):
+        more, got = {}, {t: [] for t in todo[i:i + 50]}
+        while more is not None:
+            j = wiki(prop="categories", clshow="!hidden", cllimit="max", titles="|".join(got), **more)
+            for p in j["query"]["pages"]:
+                got.setdefault(p["title"], []).extend(c["title"][9:] for c in p.get("categories", []))
+            more = j.get("continue")
+            time.sleep(1)
+        have |= got
+        CATS.write_text(json.dumps(have, ensure_ascii=False, indent=0))
+    print(len(have), "articles with categories", flush=True)
+
 
 
 def slim(e):
@@ -124,6 +148,8 @@ def main():
         if not more:
             break
         kinds |= more
+    folk = {k for k in kinds if "Q41710" in ids_of(classes.get(k, {}), "P279")} | {"Q41710", "Q133311", "Q2472587", "Q103817"}
+    categories({it["wp"] for it in items.values() if it.get("wp") and folk & set(ids_of(it, "P31"))})
     print("done")
 
 
