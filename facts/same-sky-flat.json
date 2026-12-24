@@ -1,0 +1,29 @@
+{
+"why": "Pairs that keep every rule and still surprise nobody: both from the same part of the world, or one of them little known. Never chosen again.",
+"pairs": [
+["Q182781", "Q6527", "Muhammad Ali of Egypt and Jean-Jacques Rousseau"],
+["Q35498", "Q5593", "Chester A. Arthur and Pablo Picasso"],
+["Q83155", "Q44520", "Jacques-Louis David and Anne Brontë"],
+["Q151075", "Q101638", "Francis I, Holy Roman Emperor and Mary Wollstonecraft"],
+["Q314267", "Q377789", "Jagadish Chandra Bose and Dilip Kumar"],
+["Q44481", "Q127332", "Pierre-Simon Laplace and Charlotte Brontë"],
+["Q39607", "Q1339", "Antoine Lavoisier and Johann Sebastian Bach"],
+["Q448", "Q36322", "Denis Diderot and Jane Austen"],
+["Q6527", "Q82409", "Jean-Jacques Rousseau and Samuel Taylor Coleridge"],
+["Q1401", "Q160349", "Petrarch and Charles VI of France"],
+["Q40852", "Q7302", "Edward Jenner and George Frideric Handel"],
+["Q8772", "Q152245", "Joseph Fourier and Prince Albert of Saxe-Coburg and Gotha"],
+["Q14277", "Q104190", "William Herschel and Robert Walpole"],
+["Q1402", "Q160349", "Giovanni Boccaccio and Charles VI of France"],
+["Q43393", "Q131981", "Robert Boyle and George II of Great Britain"],
+["Q151075", "Q81960", "Francis I, Holy Roman Emperor and Robert Burns"],
+["Q39607", "Q15975", "Antoine Lavoisier and Montesquieu"]
+],
+"chosen_why": "Rounds picked by hand from the pairs the rules score highest.",
+"chosen": {
+"4": ["Q34969", "Q8605", "Benjamin Franklin and Simón Bolívar"],
+"11": ["Q7243", "Q8704", "Leo Tolstoy and Walt Disney"],
+"13": ["Q937", "Q12897", "Albert Einstein and Pelé"],
+"27": ["Q7186", "Q8027", "Marie Curie and Martin Luther King Jr."]
+}
+}

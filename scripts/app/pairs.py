@@ -1,6 +1,7 @@
 """365 puzzles for Same Sky, chosen by rule, and the pairs that open the app.
 
   .cache/venv/bin/python scripts/app/pairs.py mend pictures   replace only the rounds that break a rule
+  .cache/venv/bin/python scripts/app/pairs.py 200 pictures held   keep the first thirty and plan the rest again
   .cache/venv/bin/python scripts/app/pairs.py 230 pictures    choose them, write facts/same-sky.json, and print the first 30
     (samesky.py makes one file a day from that list; check-sky.mjs checks them all again)
 
@@ -161,19 +162,25 @@ def band(a, b):
     return 0 if y < 1700 else 1 if y < 1800 else 2 if y < 1900 else 3
 
 
+def flat():
+    """Pairs that keep the rules and still fall flat, put aside by hand."""
+    return {frozenset(x[:2]) for x in json.loads((ROOT / "facts/same-sky-flat.json").read_text())["pairs"]}
+
+
 def all_fits(P):
-    fits = {}
+    fits, dull = {}, flat()
     for i, a in enumerate(P):
         for j in range(i + 1, len(P)):
             f = fit(a, P[j])
-            if f: fits[i, j] = fits[j, i] = (f[0], f[6], band(a, P[j]))
+            if f and frozenset((a["q"], P[j]["q"])) not in dull: fits[i, j] = fits[j, i] = (f[0] - 4 * (a["region"] == P[j]["region"] and f[0] < 31), f[6], band(a, P[j]))
     print(len(fits) // 2, "pairs keep every rule")
     return fits
 
 
-def choose(P, fits, seconds, seed):
+def choose(P, fits, seconds, seed, held=None):
     """All 365 days at once. Start anywhere, then change one person or swap two days, a great many times, and
-    keep what makes the whole year better. Somebody may come a second time, half a year after the first."""
+    keep what makes the whole year better. Somebody may come a second time, half a year after the first.
+    held: {day: [a, b]} are days that stay as they are."""
     rnd = random.Random(seed)
     # two Indian people in any seven days: the second and fifth day of each week, and the last day of the year
     slot = [d == DAYS - 1 or d % 7 in (1, 4) for d in range(DAYS)]
@@ -189,7 +196,11 @@ def choose(P, fits, seconds, seed):
         """Anybody to start with: best somebody new, else somebody from half a year away, else whoever is left."""
         who = [i for i in everybody if ind[i] == want and i != but and len(on[i]) < 2]
         return rnd.choice([i for i in who if not on[i]] or [i for i in who if late(i, d)] or who)
-    for d in (DAYS - 1, *range(DAYS - 1)):      # the last day first: nobody from half a year before fits it
+    held = held or {}
+    for d, x in held.items():
+        day[d] = list(x)
+        for i in x: on[i].append(d)
+    for d in [d for d in (DAYS - 1, *range(DAYS - 1)) if d not in held]:      # the last day first: nobody from half a year before fits it
         a = somebody(slot[d], d); on[a].append(d)
         b = somebody(False, d, a); on[b].append(d); day[d] = [a, b]
 
@@ -231,6 +242,7 @@ def choose(P, fits, seconds, seed):
             heat = 5 * left ** 3 + .03
         step += 1
         d = rnd.randrange(DAYS)
+        if d in held: continue
         if rnd.random() < .75:
             k = rnd.randrange(2)
             old, stays = day[d][k], day[d][1 - k]
@@ -246,7 +258,7 @@ def choose(P, fits, seconds, seed):
             else: tally(d, -1); day[d][k] = old; on[new].remove(d); on[old].append(d); tally(d, 1)
         else:
             e = rnd.randrange(DAYS)
-            if e == d or slot[e] != slot[d]: continue
+            if e == d or e in held or slot[e] != slot[d]: continue
             before = about([d, e])
 
             def swap():
@@ -264,9 +276,10 @@ def choose(P, fits, seconds, seed):
     print(step, "tries,", kept, "kept, worth", round(total), dict(N), "; people", sum(bool(v) for v in on.values()), flush=True)
     # the better known of the two is the stranger, unless it was the stranger the time before
     out, been = [], set()
-    for a, b in day:
-        if P[a]["fame"] > P[b]["fame"]: a, b = b, a
-        if b in been and a not in been: a, b = b, a
+    for d, (a, b) in enumerate(day):
+        if d not in held:
+            if P[a]["fame"] > P[b]["fame"]: a, b = b, a
+            if b in been and a not in been: a, b = b, a
         been.add(b); out.append((P[a], P[b]))
     return total, out
 
@@ -291,9 +304,10 @@ def year_for(a, b):
 
 
 def mend(P, fits):
-    """Keeps the plan as it is and puts the best free pair where somebody in it may no longer be used."""
+    """Keeps the plan as it is and puts the best free pair where somebody in it may no longer be used, or the pair falls flat."""
     d = json.loads((ROOT / "facts/same-sky.json").read_text()); at = {p["q"]: i for i, p in enumerate(P)}
     old = [(at.get(z["shown"]), at.get(z["stranger"])) for z in d["rounds"]]; on = {i: [] for i in range(len(P))}
+    dull = flat(); old = [(None, None) if frozenset((z["shown"], z["stranger"])) in dull else x for x, z in zip(old, d["rounds"])]
     for n, x in enumerate(old):
         for i in x:
             if None not in x: on[i].append(n)
@@ -302,10 +316,12 @@ def mend(P, fits):
         want = n == DAYS - 1 or n % 7 in (1, 4)
         free = lambda i: len(on[i]) < 2 and all(min(abs(n - x), DAYS - abs(n - x)) >= 182 for x in on[i])
         by = {P[i][k] for m in (n - 1, (n + 1) % DAYS) if None not in old[m] for i in old[m] for k in ("field", "region")}
-        best = max(((i, j) for i, j in fits if free(i) and free(j) and (P[i]["indian"] or P[j]["indian"]) == want and frozenset((i, j)) not in met),
+        best = max(((i, j) for i, j in fits if free(i) and free(j) and (P[i]["indian"] or P[j]["indian"]) == want and P[i]["region"] != P[j]["region"] and fit(P[i], P[j])[2] <= 26 and frozenset((i, j)) not in met),
                    key=lambda x: fits[x][0] - 1.5 * sum(len(on[i]) for i in x) - .5 * sum(P[i][k] in by for i in x for k in ("field", "region")))
-        a, b = sorted(best, key=lambda i: P[i]["fame"]); old[n] = (a, b); met.add(frozenset(best)); on[a].append(n); on[b].append(n)
-        print("round", n + 1, "is now", P[a]["name"], "and", P[b]["name"])
+        a, b = sorted(best, key=lambda i: P[i]["fame"]); been = {x[1] for x in old}
+        if b in been and a not in been: a, b = b, a
+        old[n] = (a, b); met.add(frozenset(best)); on[a].append(n); on[b].append(n)
+        print("round", n + 1, "is now", P[a]["name"], "and", P[b]["name"], round(fits[best][0], 1))
     rounds = [(P[a], P[b]) for a, b in old]
     gone = [z for z in d["openers"] if z["shown"] not in at or z["stranger"] not in at]
     keep = [(P[at[z["shown"]]], P[at[z["stranger"]]]) for z in d["openers"] if z not in gone]
@@ -327,8 +343,13 @@ if __name__ == "__main__" and "look" not in sys.argv:
     seconds = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 240
     if "mend" in sys.argv: rounds, first = mend(P, fits)
     else:
+        held = {}
+        if "held" in sys.argv:      # the first thirty have been seen and approved, apart from the flat ones and those picked by hand
+            at = {p["q"]: i for i, p in enumerate(P)}; plan = json.loads((ROOT / "facts/same-sky.json").read_text())["rounds"][:30]
+            held = {n: (at[z["shown"]], at[z["stranger"]]) for n, z in enumerate(plan)}
+            held |= {int(n) - 1: (at[a], at[b]) for n, (a, b, _) in json.loads((ROOT / "facts/same-sky-flat.json").read_text())["chosen"].items()}
         with multiprocessing.get_context("fork").Pool(3) as pool:
-            tries = pool.starmap(choose, [(P, fits, seconds, seed) for seed in (5, 6, 7)])
+            tries = pool.starmap(choose, [(P, fits, seconds, seed, held) for seed in (5, 6, 7)])
         print("three plans:", [round(t) for t, _ in tries])
         rounds = max(tries, key=lambda t: t[0])[1]
         first = openers(P, rounds, fits)
