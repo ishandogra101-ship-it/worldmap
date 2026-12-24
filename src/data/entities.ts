@@ -1,5 +1,6 @@
 import type { Entity } from "../types";
-import { asset } from "../util";
+import { getJson } from "./fetch";
+import { loadFaces } from "./faces";
 
 /**
  * People and events, fetched as they are needed.
@@ -16,11 +17,15 @@ const AREA_ZOOM = 3.4;
 const MAX_AREAS = 9;
 const KEEP = 40; // files held in memory
 
+/** Set when a file did not come, so the app can say so instead of showing an empty year. */
+let failed = false;
+export function lostSome(): boolean { const f = failed; failed = false; return f; }
+
 async function json<T>(path: string, none: T): Promise<T> {
   try {
-    const res = await fetch(asset(path));
-    return res.ok ? ((await res.json()) as T) : none;
+    return await getJson<T>(path);
   } catch {
+    failed = true;
     return none;
   }
 }
@@ -44,7 +49,10 @@ const files = new Map<string, Promise<Entity[]>>();
 const held = new Map<string, Entity[]>();
 
 export async function loadEntities(): Promise<Entity[]> {
-  const got = await Promise.all(["data/people.json", "data/events.json", "data/cities.json"].map((p) => json<Entity[]>(p, [])));
+  const [, ...got] = await Promise.all([
+    loadFaces().catch(() => {}), // a portrait is then only less well cropped
+    ...["data/people.json", "data/events.json", "data/cities.json"].map((p) => json<Entity[]>(p, [])),
+  ]);
   first = got.flat().map(ready);
   return merged();
 }
@@ -121,7 +129,7 @@ export async function findNames(query: string, limit = 30): Promise<NameRow[]> {
   if (!lead) return [];
   const key = lead.slice(0, 3);
   let p = shards.get(key);
-  if (!p) { p = json<NameRow[]>(`data/names/${key}.json`, []); shards.set(key, p); void p.then((l) => { if (!l.length) shards.delete(key); }); }
+  if (!p) { p = getJson<NameRow[]>(`data/names/${key}.json`).catch(() => []); shards.set(key, p); void p.then((l) => { if (!l.length) shards.delete(key); }); }
   const whole: NameRow[] = [], begun: NameRow[] = [];
   for (const row of await p) {
     const has = plain(row[0]).split(" ");

@@ -1,4 +1,4 @@
-import { loadFor } from "../data/entities";
+import { loadFor, lostSome } from "../data/entities";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -6,7 +6,7 @@ import { baseStyle, LAYER_IDS, NO_MATCH, stateUnder } from "./mapStyle";
 import { GroundPainter, peoplesUnder, siteUnder, whyBlank } from "./ground";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
-import { OverlayEngine } from "./overlay";
+import { OverlayEngine, onMap } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { store, select } from "../app/store";
 import { peopleKind } from "./kinds";
@@ -21,9 +21,12 @@ export const mapController = {
     const m = this.map;
     if (!m) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = { center: [lng, lat] as [number, number], zoom: zoom ?? Math.max(m.getZoom(), 4.2) };
-    if (reduce) m.jumpTo(target);
-    else m.flyTo({ ...target, speed: 1.1, curve: 1.42, essential: true });
+    // a panel often opens with the move, so wait until it is there and aim beside it
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const target = { center: [lng, onMap(lat)] as [number, number], zoom: zoom ?? Math.max(m.getZoom(), 4.2), offset: clearMiddle(), essential: true };
+      if (reduce) m.easeTo({ ...target, duration: 0 });
+      else m.flyTo({ ...target, speed: 1.1, curve: 1.42 });
+    }));
   },
   /** Frame a realm using its label anchor; area gives a sensible zoom. */
   frameEntity(e: Entity) { if (!e.wide) this.flyTo(e.lng, e.lat, 4.6); },
@@ -32,6 +35,23 @@ export const mapController = {
     this.flyTo(p.lng, p.lat, z);
   },
 };
+
+/** How far the middle of the uncovered part of the map is from the middle of the screen. */
+function clearMiddle(): [number, number] {
+  const W = window.innerWidth, H = window.innerHeight;
+  let top = 56, bottom = H, left = 0, right = W;
+  const box = (q: string) => document.querySelector(q)?.getBoundingClientRect();
+  const line = box(".timeline");
+  if (line) bottom = line.top;
+  for (const r of [box(".sheet"), box(".story")]) {
+    if (!r) continue;
+    if (r.width > W * 0.7) bottom = Math.min(bottom, r.top);
+    else if (r.left > W / 2) right = Math.min(right, r.left);
+    else left = Math.max(left, r.right);
+  }
+  if (bottom - top < 80) { top = 0; bottom = Math.max(bottom, 80); }
+  return [(left + right) / 2 - W / 2, (top + bottom) / 2 - H / 2];
+}
 
 export default function HistoricalMap() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -44,17 +64,31 @@ export default function HistoricalMap() {
     if (!ref.current) return;
     const s = store.get();
 
-    const map = new maplibregl.Map({
-      container: ref.current,
-      style: baseStyle(s.theme),
-      center: [12, 22],
-      zoom: s.zoom,
-      minZoom: 1.0,
-      maxZoom: 9,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      maxPitch: 0,
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: ref.current,
+        style: baseStyle(s.theme),
+        center: [12, 22],
+        zoom: s.zoom,
+        minZoom: 1.0,
+        maxZoom: 9,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        maxPitch: 0,
+      });
+    } catch (e) {
+      console.error(e);
+      store.set({ fault: "no-map", loadingMap: false });
+      return;
+    }
+    // a phone short of memory takes the drawing surface away, and usually gives it back
+    let gone = 0;
+    map.on("webglcontextlost", () => { gone = window.setTimeout(() => store.set({ fault: "lost" }), 5000); });
+    map.on("webglcontextrestored", () => {
+      window.clearTimeout(gone);
+      if (store.get().fault === "lost") store.set({ fault: null });
     });
     mapRef.current = map;
     mapController.map = map;
@@ -209,6 +243,15 @@ export default function HistoricalMap() {
     let loadSeq = 0;
     const applyYear = async (year: number) => {
       const seq = ++loadSeq;
+      try {
+        await drawYear(year, seq);
+        if (seq === loadSeq && store.get().fault === "borders") store.set({ fault: null });
+      } catch (e) {
+        console.error(e);
+        if (seq === loadSeq) store.set({ fault: "borders", loadingMap: false, playing: false });
+      }
+    };
+    const drawYear = async (year: number, seq: number) => {
       overlay.setYear(year);
       void ground.show(year);
       const manifest = await loadManifest();
@@ -227,8 +270,13 @@ export default function HistoricalMap() {
       store.set({ snapshotYear: snap.year, polities, loadingMap: false });
     };
 
+    let lastAttempt = s.attempt;
+    let lastCover = "";
     const unsub = store.subscribe(() => {
       const st = store.get();
+      const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.menu}`;
+      if (cover !== lastCover) { lastCover = cover; overlay.refresh(); }
+      if (st.attempt !== lastAttempt) { lastAttempt = st.attempt; void applyYear(st.year); }
       if (st.year !== lastYear) { lastYear = st.year; void applyYear(st.year); }
       if (st.layers !== lastLayers) {
         lastLayers = st.layers;
@@ -243,9 +291,10 @@ export default function HistoricalMap() {
           map.setFilter("polity-selected", ["==", ["get", "__group"], g]);
           map.setFilter("people-selected", ["==", ["get", "N"], sel?.kind === "people" ? sel.people.name : NO_MATCH]);
         }
+        overlay.setPin(sel?.kind === "place" ? sel : null);
         overlay.setSelectedKey(
           sel
-            ? sel.kind === "polity"
+            ? sel.kind === "place" ? "pin" : sel.kind === "polity"
               ? `L:${sel.group}`
               : sel.kind === "people"
               ? `P:${sel.people.name}`
@@ -292,16 +341,17 @@ export default function HistoricalMap() {
         const b = map.getBounds(), st = store.get(), mine = ++asked;
         const years = st.compareYear === null ? [st.year] : [st.year, st.compareYear];
         const list = await loadFor(years, { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth(), zoom: map.getZoom() });
+        if (lostSome()) store.set((s) => (s.fault ? {} : { fault: "people" }));
         if (list && mine === asked) store.set({ entities: list });
         else if (list) ask(); // the view moved while this was on its way
       }, 180);
     };
     const map = mapRef.current;
     map?.on("moveend", ask);
-    let year = store.get().year, other = store.get().compareYear, booted = store.get().booted;
+    let year = store.get().year, other = store.get().compareYear, booted = store.get().booted, attempt = store.get().attempt;
     const stop = store.subscribe(() => {
       const st = store.get();
-      if (st.year !== year || st.compareYear !== other || st.booted !== booted) { year = st.year; other = st.compareYear; booted = st.booted; ask(); }
+      if (st.year !== year || st.compareYear !== other || st.booted !== booted || st.attempt !== attempt) { attempt = st.attempt; year = st.year; other = st.compareYear; booted = st.booted; ask(); }
     });
     return () => { stop(); map?.off("moveend", ask); window.clearTimeout(timer); };
   }, []);

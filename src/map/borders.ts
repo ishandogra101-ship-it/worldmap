@@ -1,5 +1,5 @@
 import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson";
-import { asset } from "../util";
+import { getJson } from "../data/fetch";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { groupKey, colorForGroup, tierForArea, type BorderProps } from "./palette";
@@ -24,6 +24,7 @@ export function loadSnapshot(fileRel: string): Promise<Snapshot> {
   let p = cache.get(fileRel);
   if (!p) {
     p = fetchSnapshot(fileRel);
+    p.catch(() => cache.delete(fileRel));
     cache.set(fileRel, p);
   }
   return p;
@@ -39,10 +40,7 @@ const files = new Map<string, Promise<EraTopology>>();
 function loadTopology(file: string): Promise<EraTopology> {
   let p = files.get(file);
   if (!p) {
-    p = fetch(asset(`data/${file}`)).then((r) => {
-      if (!r.ok) throw new Error(`Failed to load ${file}: ${r.status}`);
-      return r.json() as Promise<EraTopology>;
-    });
+    p = getJson<EraTopology>(`data/${file}`);
     p.catch(() => files.delete(file));
     files.set(file, p);
   }

@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
-import { formatYear, asset, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
-import type { Entity, PeopleInfo, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
+import { portrait } from "../data/faces";
+import { formatYear, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
+import type { Entity, PeopleInfo, PlaceSelection, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
 import { regionOf, type Region } from "../data/regions";
-import { beforeAndAfter, entitiesWithin, type HeldBy } from "../map/pointLookup";
+import { beforeAndAfter, entitiesWithin, polityAt, type HeldBy } from "../map/pointLookup";
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { arcFor, type Arc } from "../data/arcs";
@@ -109,7 +110,7 @@ function realmsElsewhere(
 
 const KIND_LABEL: Record<Entity["kind"], string> = {
   ruler: "Ruler",
-  figure: "Figure",
+  figure: "Person",
   event: "Event",
   city: "City",
 };
@@ -154,6 +155,7 @@ export default function EntityPanel() {
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
         : selection.kind === "site" ? <SiteView s={selection.site} />
         : selection.kind === "blank" ? <BlankView b={selection} />
+        : selection.kind === "place" ? <PlaceView p={selection} year={year} />
         : <EntityView e={selection.entity} entities={entities} polities={polities} />}
     </aside>
   );
@@ -276,6 +278,52 @@ function BlankView({ b }: { b: Extract<Selection, { kind: "blank" }> }) {
   );
 }
 
+/** A present-day town: who held that ground in the year on screen, and just before and after. */
+function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
+  const [got, setGot] = useState<{ year: number; now: HeldBy | null; before: HeldBy | null; after: HeldBy | null } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const snap = nearestSnapshot(await loadManifest(), year);
+      const [{ fc }, ba] = await Promise.all([loadSnapshot(snap.file), beforeAndAfter(p.lng, p.lat, snap.year)]);
+      if (alive) setGot({ year, now: polityAt(fc, p.lng, p.lat), ...ba });
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, [p, year]);
+  const open = async () => {
+    const snap = nearestSnapshot(await loadManifest(), year);
+    const s = (await loadSnapshot(snap.file)).byGroup.get(got!.now!.group);
+    if (s) select({ kind: "polity", name: got!.now!.name, group: s.group, color: s.color, tier: s.tier, area: s.area, lng: p.lng, lat: p.lat, snapshotYear: snap.year });
+  };
+  return (
+    <div className="sheet__body">
+      <div className="eyebrow">Town today</div>
+      <h2 className="sheet__title">{p.name}</h2>
+      <div className="sheet__sub">{p.region}</div>
+      {disputedAt(p.lng, p.lat, year).map((t) => <p className="sheet__note" key={t}><strong>Disputed.</strong> {t}</p>)}
+      {got && (
+        <Section title="Who held this ground">
+          <div className="ba">
+            <BaRow when="Before" held={got.before} current={got.now?.group ?? ""} />
+            {got.now
+              ? <BaRow when="Now" held={{ ...got.now, year: got.year }} current={got.now.group} isNow />
+              : <div className="ba__row is-now"><span className="ba__when">Now</span><span className="ba__none">No state on the map</span><span className="ba__year tnum">{formatYear(got.year)}</span></div>}
+            <BaRow when="After" held={got.after} current={got.now?.group ?? ""} />
+          </div>
+        </Section>
+      )}
+      {got?.now && (
+        <div className="sheet__actions">
+          <button className="btn" onClick={() => void open()}>About {got.now.name}</button>
+        </div>
+      )}
+      <div className="sheet__foot">
+        <Out href="https://www.geonames.org">Position from GeoNames</Out>
+      </div>
+    </div>
+  );
+}
+
 function CityFacts({ e }: { e: Entity }) {
   const both = new Set(e.pops!.map((p) => p[2])).size > 1;
   return (
@@ -286,7 +334,7 @@ function CityFacts({ e }: { e: Entity }) {
         {e.placeUnsure ? " The source is not sure of the exact place." : ""}
       </p>
       <Section title="People living there, by the source's estimate">
-        {e.pops!.map(([y, n, w]) => <Row key={y + w} label={formatYear(y) + (both ? (w === "C" ? ", Chandler" : ", Modelski") : "")} value={n.toLocaleString("en")} />)}
+        {e.pops!.map(([y, n, w]) => <Row key={y + w} label={formatYear(y) + (both ? (w === "C" ? ", Chandler" : ", Modelski") : "")} value={n.toLocaleString("en-US")} />)}
       </Section>
       <p className="sheet__fine">
         <a href="https://doi.org/10.1038/sdata.2016.34" target="_blank" rel="noopener noreferrer">Reba, Reitsma and Seto</a>, from the
@@ -384,7 +432,7 @@ function PolityView({ p, entities, polities, year }: {
 
   const tierName = isCultureArea(p.name)
     ? "A people, not a state"
-    : p.tier === 0 ? "Large realm" : p.tier === 1 ? "Regional realm" : "Small realm";
+    : p.tier === 0 ? "Large state" : p.tier === 1 ? "Medium state" : "Small state";
 
   // What held this exact place in the mapped years either side of this one.
   const [ba, setBa] = useState<{ before: HeldBy | null; after: HeldBy | null } | null>(null);
@@ -464,7 +512,7 @@ function PolityView({ p, entities, polities, year }: {
         <Section title={`Also inside this territory in ${formatYear(year)}`}>
           {alsoHere.map((r) => <EntityRow key={r.id} e={r} region={r.category} />)}
           <p className="sheet__fine">
-            They had their seat inside this area, but their own record names another realm.
+            They ruled from here, but over another state.
           </p>
         </Section>
       )}
@@ -582,11 +630,7 @@ function EntityView({ e, entities, polities }: {
     <div className="sheet__body">
       <div className="sheet__head">
         {e.portrait ? (
-          <img
-            className="sheet__portrait"
-            src={/^https?:/.test(e.portrait) ? e.portrait : asset(e.portrait)}
-            alt=""
-          />
+          <Portrait file={e.portrait} />
         ) : (
           <span className="sheet__badge" aria-hidden="true">
             <Icon
@@ -646,7 +690,7 @@ function EntityView({ e, entities, polities }: {
       </div>
 
       {e.kind !== "city" && peers.length > 0 && (
-        <Section title="Others who held this realm">
+        <Section title="Others who ruled here">
           {peers.map((p) => <EntityRow key={p.id} e={p} />)}
         </Section>
       )}
@@ -678,6 +722,11 @@ function EntityView({ e, entities, polities }: {
       </div>
     </div>
   );
+}
+
+function Portrait({ file }: { file: string }) {
+  const { src, style } = portrait(file, 640);
+  return <span className="sheet__portrait"><img src={src} alt="" style={style as React.CSSProperties} /></span>;
 }
 
 function Elsewhere({
@@ -725,7 +774,7 @@ function ArcView({
   const x = (yr: number) => ((yr - first) / (last - first)) * W;
   const h = (e: number) => Math.sqrt(e / peak[2]) * (H - 3);
   const line = pts.map((q) => `${x(q[0]).toFixed(2)},${(H - h(q[1])).toFixed(2)}`).join(" ");
-  const km = peak[2] >= 1e6 ? `${(peak[2] / 1e6).toFixed(1)} million` : (Math.round(peak[2] / 1000) * 1000).toLocaleString();
+  const km = peak[2] >= 1e6 ? `${(peak[2] / 1e6).toFixed(1)} million` : (Math.round(peak[2] / 1000) * 1000).toLocaleString("en-US");
   return (
     <Section title="Land held over time">
       <ArcPlot
@@ -861,7 +910,7 @@ function BaRow({
     >
       <span className="ba__when">{when}</span>
       {same ? (
-        <span className="ba__same">Same realm</span>
+        <span className="ba__same">Same state</span>
       ) : (
         <>
           <span className="ba__swatch" style={{ background: held.color }} />

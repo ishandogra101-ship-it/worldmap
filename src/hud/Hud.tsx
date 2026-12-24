@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { store, useAtlas, toggleTheme, toggleLayer, setYear, select, toggleCompare, startStory } from "../app/store";
 import { midYear } from "../util";
 import { STORIES } from "../data/stories";
@@ -27,13 +27,13 @@ function surprise(entities: Entity[]): Entity | null {
 }
 
 const LAYERS: { id: LayerId; label: string; note: string }[] = [
-  { id: "political", label: "Political", note: "Realms and their borders" },
-  { id: "peoples", label: "Peoples", note: "Homelands where no state is recorded" },
-  { id: "sites", label: "Dated sites", note: "Places dated by radiocarbon" },
-  { id: "labels", label: "Names", note: "Labels, revealed by scale" },
+  { id: "political", label: "States", note: "States and their borders" },
+  { id: "peoples", label: "Peoples", note: "Homelands outside any state" },
+  { id: "sites", label: "Dated sites", note: "Where archaeologists dated a find" },
+  { id: "labels", label: "Names", note: "Labels on the map" },
   { id: "rulers", label: "Rulers", note: "Who held power" },
-  { id: "figures", label: "Figures", note: "Thinkers, makers, explorers" },
-  { id: "cities", label: "Cities", note: "Listed populations, 3700 BCE to 2000 CE" },
+  { id: "figures", label: "People", note: "Thinkers, makers, explorers" },
+  { id: "cities", label: "Cities", note: "Big cities of the time" },
   { id: "events", label: "Events", note: "Battles, treaties, discoveries" },
 ];
 
@@ -42,8 +42,20 @@ export default function Hud() {
   const layers = useAtlas((s) => s.layers);
   const entities = useAtlas((s) => s.entities);
   const comparing = useAtlas((s) => s.compareYear !== null);
-  const [layersOpen, setLayersOpen] = useState(false);
-  const [goOpen, setGoOpen] = useState(false);
+  const menu = useAtlas((s) => s.menu);
+  const goOpen = menu === "start", layersOpen = menu === "layers";
+  const setGoOpen = (on: boolean) => store.set({ menu: on ? "start" : null });
+  const setLayersOpen = (on: boolean) => store.set({ menu: on ? "layers" : null });
+
+  // a menu closed with Escape hands the focus back to its button
+  const goBtn = useRef<HTMLButtonElement | null>(null), layersBtn = useRef<HTMLButtonElement | null>(null);
+  const was = useRef(menu);
+  useEffect(() => {
+    const before = was.current;
+    was.current = menu;
+    if (menu || !before || document.activeElement !== document.body) return;
+    (before === "start" ? goBtn : layersBtn).current?.focus();
+  }, [menu]);
 
   const explore = () => {
     const pick = surprise(entities);
@@ -82,8 +94,9 @@ export default function Hud() {
 
         <div className="hud__group">
           <button
+            ref={goBtn}
             className={`hud__btn hud__icon ${goOpen ? "is-on" : ""}`}
-            onClick={() => setGoOpen((v) => !v)}
+            onClick={() => setGoOpen(!goOpen)}
             aria-label="Where to start"
             aria-expanded={goOpen}
             title="Where to start"
@@ -113,7 +126,7 @@ export default function Hud() {
                   onClick={() => { setGoOpen(false); explore(); }}
                 >
                   <span className="storyrow__title">Somewhere unexpected</span>
-                  <span className="storyrow__blurb">One record, picked at random</span>
+                  <span className="storyrow__blurb">A person or event you may not know</span>
                 </button>
               </div>
             </>
@@ -132,8 +145,9 @@ export default function Hud() {
 
         <div className="hud__group">
           <button
+            ref={layersBtn}
             className={`hud__btn hud__icon ${layersOpen ? "is-on" : ""}`}
-            onClick={() => setLayersOpen((v) => !v)}
+            onClick={() => setLayersOpen(!layersOpen)}
             aria-label="Layers"
             aria-expanded={layersOpen}
           >

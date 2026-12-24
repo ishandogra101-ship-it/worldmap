@@ -3,7 +3,7 @@ import type { PointLike } from "maplibre-gl";
 import type { FeatureCollection, Feature } from "geojson";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
-import { asset } from "../util";
+import { getJson } from "../data/fetch";
 import { colorForGroup } from "./palette";
 import type { PeopleInfo, SiteInfo, Selection } from "../types";
 
@@ -30,11 +30,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
   };
 }
 
-const json = once(async (file: string) => {
-  const r = await fetch(asset(`data/${file}`));
-  if (!r.ok) throw new Error(`Failed to load ${file}: ${r.status}`);
-  return r.json();
-});
+const json = once((file: string) => getJson<any>(`data/${file}`));
 
 async function partFor(kind: "peoples" | "sites", year: number): Promise<string | undefined> {
   const parts = (await json(`${kind}/index.json`)) as Part[];

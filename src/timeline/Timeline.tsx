@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { yearToFrac, fracToYear, buildTicks } from "./timeScale";
-import { store, useAtlas, setYear, unfollow, setCompareYear, toggleCompare } from "../app/store";
+import { store, useAtlas, setYear, unfollow, setCompareYear, toggleCompare, togglePlay } from "../app/store";
+import { stepToChange } from "./changes";
 import { Icon } from "../design/icons";
 import { MIN_YEAR, MAX_YEAR, centuryLabel, eraForYear, ERAS, formatYear, yearNumber, yearSuffix } from "../util";
 
@@ -129,26 +130,34 @@ export default function Timeline() {
     setYear(fracToYear(yearToFrac(store.get().year) + delta * 0.00035));
   };
 
-  const nudge = (steps: number) => {
-    store.set({ playing: false });
-    setYear(fracToYear(yearToFrac(store.get().year) + steps * 0.004));
-  };
+  // everything that floats above the timeline is placed from its real height
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const tell = () => document.documentElement.style.setProperty("--above", `${Math.round(window.innerHeight - el.getBoundingClientRect().top)}px`);
+    const ro = new ResizeObserver(tell);
+    ro.observe(el);
+    window.addEventListener("resize", tell);
+    tell();
+    return () => { ro.disconnect(); window.removeEventListener("resize", tell); };
+  }, []);
 
   return (
-    <div className="timeline">
+    <div className="timeline" ref={boxRef}>
       <div className="timeline__head">
         <div className="timeline__transport">
-          <button className="tbtn" onClick={() => nudge(-1)} aria-label="Step back">
+          <button className="tbtn" onClick={() => stepToChange(-1)} aria-label="Last time the map changed" title="Last time the map changed">
             <Icon name="stepBack" size={15} />
           </button>
           <button
             className="tbtn tbtn--play"
-            onClick={() => store.set({ playing: !playing })}
+            onClick={togglePlay}
             aria-label={playing ? "Pause" : "Play through history"}
           >
             <Icon name={playing ? "pause" : "play"} size={16} />
           </button>
-          <button className="tbtn" onClick={() => nudge(1)} aria-label="Step forward">
+          <button className="tbtn" onClick={() => stepToChange(1)} aria-label="Next time the map changes" title="Next time the map changes">
             <Icon name="stepForward" size={15} />
           </button>
         </div>
@@ -160,9 +169,7 @@ export default function Timeline() {
                 {yearNumber(year)}<span className="timeline__suffix">{yearSuffix(year)}</span>
               </div>
               <div className="timeline__sub">
-                <span>{centuryLabel(year)}</span>
-                <span className="timeline__dot" />
-                <span>{era.name}</span>
+                <span>{centuryLabel(year)}, {era.name}</span>
               </div>
             </>
           ) : (
@@ -175,8 +182,7 @@ export default function Timeline() {
                 </span>
               </div>
               <div className="timeline__sub">
-                <span>{Math.abs(compareYear - year)} years apart</span>
-                <span className="timeline__dot" />
+                <span>{Math.abs(compareYear - year).toLocaleString("en-US")} years apart</span>
                 <button className="timeline__plain" onClick={toggleCompare}>Leave compare</button>
               </div>
             </>

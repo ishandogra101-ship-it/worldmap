@@ -43,7 +43,7 @@ export default function Onboarding() {
 
   return (
     <div className="hint" aria-hidden="true">
-      Zoom in for smaller realms, more people, more places
+      Zoom in for more people and places
     </div>
   );
 }

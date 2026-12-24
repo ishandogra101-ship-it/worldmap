@@ -2,6 +2,8 @@ import { useEffect, useReducer, useRef } from "react";
 import type { Entity, LayerId, PolitySummary, Selection, HoverInfo } from "../types";
 
 export type Theme = "dark" | "light";
+/** What has gone wrong; hud/Trouble.tsx says it in words. */
+export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
 
 export interface AtlasState {
   /** the year the user has chosen */
@@ -29,6 +31,11 @@ export interface AtlasState {
   story: { id: string; index: number } | null;
   booted: boolean;
   loadingMap: boolean;
+  /** which menu of the top bar is open */
+  menu: "start" | "layers" | null;
+  fault: Fault | null;
+  /** goes up by one each time the reader asks to try again */
+  attempt: number;
 }
 
 const THEME_KEY = "atlas.theme";
@@ -67,6 +74,9 @@ const initial: AtlasState = {
   story: null,
   booted: false,
   loadingMap: true,
+  menu: null,
+  fault: null,
+  attempt: 0,
 };
 
 type Listener = () => void;
@@ -152,6 +162,12 @@ export function setTheme(theme: Theme): void {
 
 export function toggleTheme(): void {
   setTheme(store.get().theme === "dark" ? "light" : "dark");
+}
+
+/** Playing leaves a story: its card would go on talking about a year long gone. */
+export function togglePlay(): void {
+  const s = store.get();
+  store.set(s.playing ? { playing: false } : { playing: true, story: null });
 }
 
 export function select(selection: Selection | null): void {

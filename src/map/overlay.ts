@@ -1,7 +1,8 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
-import { asset, formatYearShort, seenFrom, spanText } from "../util";
+import { formatYearShort, seenFrom, spanText } from "../util";
+import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
 import { stateUnder } from "./mapStyle";
@@ -39,6 +40,21 @@ interface Candidate {
 
 /** x, y is the point on the ground; ox, oy is where the box around it is centred. */
 interface Placed extends Candidate { x: number; y: number; ox: number; oy: number }
+
+/** The name as written on the map: what happened once carries its year. */
+function nameOf(e: Entity): string {
+  return e.kind === "event" && !LASTING.has(e.category ?? "") && !e.name.includes(String(Math.abs(e.startYear)))
+    ? `${e.name}, ${formatYearShort(e.startYear)}` : e.name;
+}
+/** Names longer than this take a second line; .ov-marker__name in index.css has the same width. */
+const NAME_WIDTH = 150;
+
+/** The flat map ends at 85 degrees. The South Pole is shown at its edge. */
+export const onMap = (lat: number) => Math.max(-85, Math.min(85, lat));
+
+/** What lies on top of the map. A label half under one of these reads as cut off. */
+const COVERS = ".brand, .hud, .timeline, .moment, .mstrip, .sheet, .story, .maplibregl-ctrl-group";
+interface Box { l: number; t: number; r: number; b: number }
 
 export interface OverlayCallbacks {
   onSelectEntity: (e: Entity) => void;
@@ -197,6 +213,11 @@ export class OverlayEngine {
   /** Compare mode reads the shape of realms, not the people in them. */
   private labelsOnly = false;
   private hoveredKey: string | null = null;
+  private covers: Box[] = [];
+  private measuredAt = 0;
+  private later = 0;
+  /** a place the reader searched for */
+  private pin: { name: string; lng: number; lat: number } | null = null;
 
   constructor(map: maplibregl.Map, cb: OverlayCallbacks) {
     this.map = map;
@@ -260,6 +281,30 @@ export class OverlayEngine {
     this.schedule();
   }
   setSelectedKey(key: string | null): void { this.selectedKey = key; this.schedule(); }
+
+  setPin(pin: { name: string; lng: number; lat: number } | null): void {
+    if (pin === this.pin) return;
+    this.pin = pin;
+    this.nodes.get("pin")?.remove();
+    this.nodes.delete("pin");
+    this.dirty = true;
+    this.schedule();
+  }
+
+  /** Where the panels are. Looked up a few times a second at most, and once more after things settle. */
+  private measure(): void {
+    const now = performance.now();
+    if (now - this.measuredAt > 200) {
+      this.measuredAt = now;
+      this.covers = [...document.querySelectorAll(COVERS)].map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0).map((r) => ({ l: r.left - 3, t: r.top - 3, r: r.right + 3, b: r.bottom + 3 }));
+    }
+  }
+  /** Something opened or closed over the map. */
+  refresh(): void {
+    window.clearTimeout(this.later);
+    this.later = window.setTimeout(() => { this.measuredAt = 0; this.schedule(); }, 260);
+  }
 
   /**
    * Label placement from what is actually on screen.
@@ -480,11 +525,14 @@ export class OverlayEngine {
       });
     }
 
+    if (this.pin) c.push({ key: "pin", kind: "city", lng: this.pin.lng, lat: this.pin.lat, weight: 5000, w: 22, h: 22 });
+
     // Sorted so the render pass can stop as soon as a budget is filled: the
     // best-documented candidates are the ones it reaches first. Labels sort
     // above everything because they carry no prominence and are budgeted
     // separately, by MAX_LABELS.
     c.sort((a, b) => {
+      if ((a.key === "pin") !== (b.key === "pin")) return a.key === "pin" ? -1 : 1;
       if ((a.kind === "label") !== (b.kind === "label")) return a.kind === "label" ? -1 : 1;
       return (b.entity?.prominence ?? 0) - (a.entity?.prominence ?? 0);
     });
@@ -497,12 +545,12 @@ export class OverlayEngine {
     const map = this.map;
     if (!map || !map.getCanvas()) return;
     if (this.dirty) this.rebuild();
+    this.measure();
 
     const zoom = map.getZoom();
     const canvas = map.getCanvas();
     const vw = canvas.clientWidth;
     const vh = canvas.clientHeight;
-    const pad = 80;
 
     // 1. project, cull to viewport, and take each kind's best until its budget
     //    is spent. Candidates arrive in prominence order (see rebuild), so the
@@ -525,16 +573,17 @@ export class OverlayEngine {
       if (this.labelsOnly && cand.kind !== "label") continue;
       const s = cand.kind === "label" ? null : slot(cand.kind);
       if (s && taken[s] >= budget[s]) continue;
-      const pt = map.project([cand.lng, cand.lat]);
+      const pt = map.project([cand.lng, onMap(cand.lat)]);
       if (cand.entity && isNamed(cand.entity, zoom)) {
         // The circle was the whole collision box, so two markers could sit a
         // comfortable distance apart and still have their names written across
         // each other. With fifty curated records that almost never happened;
         // with eighteen thousand it is constant. 150px is the CSS clamp on a
         // marker name, 5.6px a per-character estimate at its size.
-        const nameW = Math.min(150, cand.entity.name.length * 5.6) + 8;
-        cand = { ...cand, w: Math.max(cand.w, nameW), h: cand.h + 15 };
-      }
+        const long = nameOf(cand.entity).length * 5.8;
+        const nameW = Math.min(NAME_WIDTH, long) + 8;
+        cand = { ...cand, w: Math.max(cand.w, nameW), h: cand.h + (long > NAME_WIDTH ? 28 : 15) };
+      } else if (cand.key === "pin") cand = { ...cand, w: this.pin!.name.length * 7 + 30 };
       if (cand.kind === "label") {
         // a label must fit fully inside its window, or it reads as clipped text
         const m = 10;
@@ -542,15 +591,19 @@ export class OverlayEngine {
           pt.x - cand.w / 2 < xLo + m || pt.x + cand.w / 2 > xHi - m ||
           pt.y - cand.h / 2 < m || pt.y + cand.h / 2 > vh - m
         ) continue;
-      } else if (
-        pt.x < Math.max(-pad, xLo) || pt.x > Math.min(vw + pad, xHi) ||
-        pt.y < -pad || pt.y > vh + pad
-      ) {
+      } else if (pt.x < xLo || pt.x > xHi || pt.y < 0 || pt.y > vh) {
         continue;
       }
-      if (s) taken[s]++;
       const city = cand.kind === "city", mark = cand.kind !== "label" && !city;
-      visible.push({ ...cand, x: pt.x, y: pt.y, ox: city ? cand.w / 2 - 4 : 0, oy: mark ? 8 : 0 });
+      let ox = city ? cand.w / 2 - 4 : 0;
+      // near an edge the name moves aside, so that it can always be read whole
+      if (city && pt.x + cand.w > xHi - 4) ox = -ox;
+      else if (mark) ox = Math.max(xLo + 4 + cand.w / 2 - pt.x, 0) + Math.min(xHi - 4 - cand.w / 2 - pt.x, 0);
+      const oy = mark ? (cand.h - (cand.entity!.kind === "event" ? 24 : 28 + (cand.entity!.prominence / 100) * 12)) / 2 : 0;
+      const l = pt.x + ox - cand.w / 2, t = pt.y + oy - cand.h / 2;
+      if (cand.key !== this.selectedKey && this.covers.some((q) => l < q.r && l + cand.w > q.l && t < q.b && t + cand.h > q.t)) continue;
+      if (s && cand.key !== "pin") taken[s]++;
+      visible.push({ ...cand, x: pt.x, y: pt.y, ox, oy });
     }
 
     // 2. priority order, then greedy collision.
@@ -565,9 +618,10 @@ export class OverlayEngine {
     // inverts — the realm is obvious from the fill and the person is the fact.
     const labelBoost = zoom < 3 ? 520 : 0;
     const rank = (c: Placed) =>
-      (c.kind === "city" ? cityRank + c.entity!.prominence : c.weight)
+      (c.kind === "city" && c.entity ? cityRank + c.entity.prominence : c.weight)
       + (c.kind === "label" ? labelBoost : 0);
-    visible.sort((a, b) => rank(b) - rank(a));
+    const chosen = (c: Placed) => (c.key === this.selectedKey ? 1 : 0); // what was picked is never written over
+    visible.sort((a, b) => chosen(b) - chosen(a) || rank(b) - rank(a));
     const placed: Placed[] = [];
     let markerCount = 0;
     let labelCount = 0;
@@ -602,7 +656,9 @@ export class OverlayEngine {
         this.nodes.set(item.key, el);
         this.root.appendChild(el);
       }
-      el.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0) ${item.kind === "city" ? "translate(-3.5px, -50%)" : item.kind === "label" ? "translate(-50%, -50%)" : "translate(-50%, calc(var(--mark, 32px) / -2))"}`;
+      el.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0) ${item.kind === "city" ? (item.ox < 0 ? "translate(calc(3.5px - 100%), -50%)" : "translate(-3.5px, -50%)") : item.kind === "label" ? "translate(-50%, -50%)" : "translate(-50%, calc(var(--mark, 32px) / -2))"}`;
+      if (item.kind === "city") el.classList.toggle("is-left", item.ox < 0);
+      else if (item.entity) el.style.setProperty("--dx", `${Math.round(item.ox)}px`);
       el.classList.toggle("is-selected", item.key === this.selectedKey);
       // A bare symbol on a map means nothing. Name the marquee figures always,
       // and everyone else as soon as the view is close enough to have room.
@@ -619,7 +675,16 @@ export class OverlayEngine {
     }
   }
 
+  private buildPin(): HTMLElement {
+    const el = document.createElement("div");
+    el.className = "ov-marker ov-marker--city ov-marker--pin is-named";
+    el.innerHTML = '<span class="ov-marker__shape ov-marker__dot"></span><span class="ov-marker__name"></span>';
+    el.lastElementChild!.textContent = this.pin!.name;
+    return el;
+  }
+
   private build(item: Candidate): HTMLElement {
+    if (item.key === "pin") return this.buildPin();
     if (item.kind === "label") {
       if (item.people) return this.buildPeopleLabel(item.people);
       return item.subject
@@ -681,7 +746,7 @@ export class OverlayEngine {
         name: p.name,
         subtitle: people
           ? "A people, not a state"
-          : p.tier === 0 ? "Large realm" : p.tier === 1 ? "Regional realm" : "Small realm",
+          : p.tier === 0 ? "Large state" : p.tier === 1 ? "Medium state" : "Small state",
         detail: undefined,
         color: p.color,
         x: (ev as PointerEvent).clientX,
@@ -710,7 +775,9 @@ export class OverlayEngine {
     } else if (e.portrait) {
       const img = document.createElement("img");
       img.className = "ov-marker__img";
-      img.src = /^https?:/.test(e.portrait) ? e.portrait : asset(e.portrait);
+      const { src, style } = portrait(e.portrait);
+      img.src = src;
+      Object.assign(img.style, style);
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
@@ -727,7 +794,7 @@ export class OverlayEngine {
 
     const label = document.createElement("span");
     label.className = "ov-marker__name";
-    label.textContent = e.kind === "event" && !LASTING.has(e.category ?? "") && !e.name.includes(String(Math.abs(e.startYear))) ? `${e.name}, ${formatYearShort(e.startYear)}` : e.name;
+    label.textContent = nameOf(e);
     el.appendChild(label);
 
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectEntity(e); });
@@ -750,6 +817,7 @@ export class OverlayEngine {
 
   destroy(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
+    window.clearTimeout(this.later);
     this.nodes.forEach((el) => el.remove());
     this.nodes.clear();
     this.root.remove();

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { store, useAtlas, setYear, select } from "../app/store";
 import { midYear } from "../util";
-import { findNames, entityOf, type NameRow } from "../data/entities";
-import { search, GROUP_LABEL, type SearchResult, type ResultKind } from "./searchIndex";
+import { entityOf } from "../data/entities";
+import { find, warmUp, GROUP_LABEL, type Found, type SearchResult, type ResultKind } from "./find";
+import { loadWords } from "./spelling";
 import { mapController } from "../map/HistoricalMap";
+import { goToState, goToTown } from "../map/goTo";
 import { Icon, type IconName } from "../design/icons";
 
 const KIND_ICON: Record<ResultKind, IconName> = {
@@ -11,91 +13,87 @@ const KIND_ICON: Record<ResultKind, IconName> = {
   ruler: "ruler",
   figure: "person",
   event: "battle",
-  city: "city",
-  polity: "polity",
+  place: "city",
+  state: "polity",
   action: "compare",
 };
 
-const SUGGESTIONS = [
-  "Akbar", "1492", "Mongol", "Leonardo", "Constantinople", "1066",
-];
+const SUGGESTIONS = ["India", "Moon landing", "Akbar", "Istanbul", "1492", "Leonardo da Vinci"];
+const NOTHING: Found = { results: [] };
 
+/** A new box every time it opens, so nothing is left from the last search. */
 export default function CommandPalette() {
-  const open = useAtlas((s) => s.commandOpen);
-  const entities = useAtlas((s) => s.entities);
-  const polities = useAtlas((s) => s.polities);
+  return useAtlas((s) => s.commandOpen) ? <Palette /> : null;
+}
+
+function Palette() {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  /** the last answer, and the question it belongs to */
+  const [got, setGot] = useState<{ q: string; found: Found }>({ q: "", found: NOTHING });
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
-  // names not loaded yet: the whole record is searched, not just what is on screen
-  const [rows, setRows] = useState<NameRow[]>([]);
   useEffect(() => {
+    if (!q.trim()) { setGot({ q: "", found: NOTHING }); return; }
     let alive = true;
-    const t = window.setTimeout(() => { void findNames(q).then((r) => { if (alive) setRows(r); }); }, 120);
+    const t = window.setTimeout(() => {
+      void find(q, store.get().entities).catch(() => NOTHING).then((found) => { if (alive) { setGot({ q, found }); setActive(0); } });
+    }, 110);
     return () => { alive = false; window.clearTimeout(t); };
   }, [q]);
-  const results = useMemo(
-    () => search({ query: q, entities, polities, rows }),
-    [q, entities, polities, rows],
-  );
+  const { results, instead } = got.found;
+  const done = got.q === q;
 
-  useEffect(() => {
-    if (open) {
-      setQ("");
-      setActive(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
-
-  useEffect(() => setActive(0), [q]);
+  useLayoutEffect(() => {
+    inputRef.current?.focus();
+    warmUp();
+    loadWords();
+  }, []);
 
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-i="${active}"]`);
     el?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
-  if (!open) return null;
-
   const close = () => store.set({ commandOpen: false });
 
   const run = async (r: SearchResult) => {
-    if (r.row && !r.entity) r = { ...r, entity: (await entityOf(r.row)) ?? undefined };
+    close();
+    store.set({ playing: false, story: null });
     if (r.action === "compare") {
       const s = store.get();
-      const other = r.year ?? (s.year > 1626 ? s.year - 300 : s.year + 300);
-      store.set({ compareYear: other, playing: false });
-    } else if (r.kind === "year" && r.year !== undefined) {
+      store.set({ compareYear: r.year ?? (s.year > 1626 ? s.year - 300 : s.year + 300) });
+    } else if (r.year !== undefined) {
       setYear(r.year);
-    } else if (r.entity) {
-      setYear(
-        r.entity.kind === "event"
-          ? r.entity.startYear
-          : midYear(r.entity),
-      );
-      select({ kind: "entity", entity: r.entity });
-      mapController.frameEntity(r.entity);
-    } else if (r.polity) {
-      select({
-        kind: "polity", name: r.polity.name, group: r.polity.group,
-        color: r.polity.color, tier: r.polity.tier, area: r.polity.area,
-        lng: r.polity.lng, lat: r.polity.lat,
-        snapshotYear: store.get().snapshotYear ?? store.get().year,
-      });
-      mapController.framePolity(r.polity);
+    } else if (r.state) {
+      await goToState(r.state).catch(() => store.set({ fault: "borders" }));
+    } else if (r.town) {
+      goToTown(r.town);
+    } else {
+      const entity = r.entity ?? (r.row && (await entityOf(r.row)));
+      if (!entity) { store.set({ fault: "people" }); return; }
+      if (entity.kind === "city") {
+        const y = store.get().year; // a city can be shown in any year it was on the list
+        setYear(Math.min(Math.max(y, entity.startYear), entity.endYear));
+      } else setYear(entity.kind === "event" ? entity.startYear : midYear(entity));
+      select({ kind: "entity", entity });
+      mapController.frameEntity(entity);
     }
-    close();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); close(); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(i + 1, results.length - 1)); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.max(0, Math.min(i + 1, results.length - 1))); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
-    else if (e.key === "Enter") { e.preventDefault(); if (results[active]) void run(results[active]); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      if (done) { if (results[active]) void run(results[active]); }
+      // typed and pressed at once: answer the whole question, not half of it
+      else void find(q, store.get().entities).then(({ results: [top] }) => { if (top) void run(top); });
+    }
   };
 
-  // group while preserving overall rank order
   const groups: { kind: ResultKind; items: { r: SearchResult; i: number }[] }[] = [];
   results.forEach((r, i) => {
     let g = groups.find((x) => x.kind === r.kind);
@@ -118,7 +116,7 @@ export default function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search a person, realm, event or year"
+            placeholder="A town, country, person, event or year"
             aria-label="Search"
             spellCheck={false}
             autoComplete="off"
@@ -129,7 +127,7 @@ export default function CommandPalette() {
         <div className="palette__body" ref={listRef}>
           {!q && (
             <div className="palette__empty">
-              <p className="palette__emptyTitle">Search across history</p>
+              <p className="palette__emptyTitle">Try one of these</p>
               <div className="palette__chips">
                 {SUGGESTIONS.map((s) => (
                   <button key={s} className="chip" onClick={() => setQ(s)}>{s}</button>
@@ -138,15 +136,14 @@ export default function CommandPalette() {
             </div>
           )}
 
-          {q && results.length === 0 && (
+          {done && q.trim() && results.length === 0 && (
             <div className="palette__empty">
-              <p className="palette__emptyTitle">Nothing matched “{q}”</p>
-              <p className="palette__emptyBody">
-                The atlas holds only what has been mapped so far. Realms are searched
-                within the year currently drawn.
-              </p>
+              <p className="palette__emptyTitle">Nothing found for “{q}”</p>
+              <p className="palette__emptyBody">Try another spelling, or a town, a person or a year.</p>
             </div>
           )}
+
+          {instead && <p className="palette__instead">Showing results for <strong>{instead}</strong></p>}
 
           {groups.map((g) => (
             <div key={g.kind} className="palette__group">

@@ -35,7 +35,7 @@ export default function Coverage() {
   return (
     <>
       <p>
-        {total.toLocaleString()} people and events from Wikidata, by region:
+        {total.toLocaleString("en-US")} people and events from Wikidata, by region:
       </p>
 
       <div className="cov">
@@ -46,7 +46,7 @@ export default function Coverage() {
               <span className="cov__fill" style={{ width: `${Math.max(share * 100, 0.4)}%` }} />
             </span>
             <span className="cov__pct tnum">{pct(share)}</span>
-            <span className="cov__n tnum">{n.toLocaleString()}</span>
+            <span className="cov__n tnum">{n.toLocaleString("en-US")}</span>
           </div>
         ))}
       </div>
@@ -64,7 +64,7 @@ export default function Coverage() {
             <span className="cov__bar" aria-hidden="true">
               <span className="cov__fill" style={{ width: `${Math.max((n / eraMax) * 100, 0.4)}%` }} />
             </span>
-            <span className="cov__n tnum">{n.toLocaleString()}</span>
+            <span className="cov__n tnum">{n.toLocaleString("en-US")}</span>
           </div>
         ))}
       </div>

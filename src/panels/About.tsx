@@ -114,14 +114,16 @@ export default function About() {
         <Section title="Also used">
           <p>
             Coastlines from <A href="https://www.naturalearthdata.com/">Natural Earth</A>, 1:10m (public domain).
+            Present-day towns in the search are from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
             Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>.
           </p>
         </Section>
 
         <Section title="Keyboard">
           <ul className="modal__keys">
-            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> step through time</li>
-            <li><kbd>Shift</kbd> + <kbd>&larr;</kbd><kbd>&rarr;</kbd> larger step</li>
+            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> go to the next change on the map</li>
+            <li><kbd>Alt</kbd> + <kbd>&larr;</kbd><kbd>&rarr;</kbd> move one year</li>
+            <li><kbd>Shift</kbd> + <kbd>&larr;</kbd><kbd>&rarr;</kbd> jump further</li>
             <li><kbd>Space</kbd> play or pause</li>
             <li><kbd>C</kbd> split the map across two years</li>
             <li><kbd>/</kbd> or <kbd>&#8984;K</kbd> search</li>

@@ -21,6 +21,8 @@ export default function Moment() {
   const entities = useAtlas((s) => s.entities);
   const [open, setOpen] = useState(false);
 
+  useEffect(() => mapController.overlay?.refresh(), [open]);
+
   const realms = useMemo(() => polities.filter((p) => p.tier === 0).slice(0, 5), [polities]);
 
   const { rulers, figures, events } = useMemo(() => {
@@ -56,9 +58,9 @@ export default function Moment() {
     <div className={`moment ${open ? "is-open" : ""}`}>
       <button className="moment__toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="moment__label">
-          <span className="eyebrow">Recorded for this year</span>
+          <span className="eyebrow">On the map this year</span>
           <span className="moment__count">
-            <span className="tnum">{`${held.realms} realm${held.realms === 1 ? "" : "s"}, ${held.people} ${held.people === 1 ? "person" : "people"}`}</span>
+            <span className="tnum">{`${count(held.realms)} ${held.realms === 1 ? "state" : "states"}, ${count(held.people)} ${held.people === 1 ? "person" : "people"}`}</span>
           </span>
         </span>
         <Icon name="chevron" size={14} className={open ? "rot-down" : "rot-up"} />
@@ -68,13 +70,12 @@ export default function Moment() {
         <div className="moment__body">
           {nothing && (
             <p className="moment__empty">
-              Little of this moment has been mapped yet. The record thins out the further
-              back you go.
+              Our sources have little for this year.
             </p>
           )}
 
           {realms.length > 0 && (
-            <Block title="Largest realms drawn">
+            <Block title="Largest states">
               <ul className="moment__list">
                 {realms.map((p) => (
                   <li key={p.group}>
@@ -99,7 +100,7 @@ export default function Moment() {
           )}
 
           {rulers.length > 0 && (
-            <Block title="Holding power"><EntityList items={rulers} /></Block>
+            <Block title="In power"><EntityList items={rulers} /></Block>
           )}
           {figures.length > 0 && (
             <Block title="Living now"><EntityList items={figures} /></Block>
@@ -126,15 +127,15 @@ export default function Moment() {
           <div className="moment__legend">
             <div className="eyebrow">What you are seeing</div>
             <ul className="legend__keys">
-              <li><span className="lk lk--t0" /> Large realm</li>
-              <li><span className="lk lk--t1" /> Regional realm</li>
-              <li><span className="lk lk--t2" /> Small realm</li>
-              <li><span className="lk lk--none" /> No state recorded here</li>
+              <li><span className="lk lk--t0" /> Large state</li>
+              <li><span className="lk lk--t1" /> Medium state</li>
+              <li><span className="lk lk--t2" /> Small state</li>
+              <li><span className="lk lk--none" /> No state here</li>
               <li><span className="lk lk--people" /> A people, not a state</li>
             </ul>
             <p className="moment__fine">
-              Colour identifies a realm; weight shows its scale. A blank area means the
-              source records no state there, not that nobody lived there.
+              Every state has its own colour. Bigger states are drawn stronger. Click blank land to
+              see why it is blank.
             </p>
           </div>
         </div>
@@ -142,6 +143,8 @@ export default function Moment() {
     </div>
   );
 }
+
+const count = (n: number) => n.toLocaleString("en-US");
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (

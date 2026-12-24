@@ -119,6 +119,9 @@ export interface PeopleInfo {
   english?: string;
 }
 
+/** A present-day town that was searched for. */
+export interface PlaceSelection { kind: "place"; name: string; region: string; people: number; lng: number; lat: number }
+
 /** Ground that radiocarbon dates to the year shown. */
 export interface SiteInfo {
   name: string;
@@ -144,6 +147,7 @@ export type Selection =
       first?: number; what?: string;
       near?: { name: string; km: number };
     }
+  | PlaceSelection
   | { kind: "entity"; entity: Entity };
 
 export type LayerId = "political" | "peoples" | "sites" | "rulers" | "figures" | "events" | "cities" | "labels";
