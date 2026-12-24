@@ -189,11 +189,15 @@ def kept_fixes(before, cs, wd, coarse, note):
         new = dict(k, id=f"fix{n}", name=name, wp=wp, qid=ids.get(wp, k["qid"] if "as" not in x else None), whole=whole or None, geom=g, c=coarse(g), early=True, fix=rank)
         if a < CS:
             early.append(dict(new, f=a, t=min(b, CS - 1)))
+        alone = set(range(max(a, CS), b + 1))     # years in which CShapes draws nobody there
         for s in cs:
             f, t = max(a, CS, s["f"]), min(b, s["t"])
             if f <= t and s["status"] == "independent" and shapely.contains(s["geom"], shapely.point_on_surface(g)):
                 n += 1
                 late.append(dict(s, id=f"fix{n}", base=f"fix{n}", key=(name, new["qid"], new["whole"], wp), name=name, qid=new["qid"], wp=wp, whole=new["whole"], f=f, t=t, geom=g))
+                alone -= set(range(f, t + 1))
+        for y in sorted(alone):
+            early.append(dict(new, id=f"fix{n}y{y}", f=y, t=y))
         note["old correction still used, because no source settles it"].append((name, a, b, x["why"], round(float(km2(g)))))
 
     for x in fixes["borrow"]:

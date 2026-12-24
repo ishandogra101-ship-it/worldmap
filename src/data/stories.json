@@ -120,8 +120,8 @@
     "lng": 77.2,
     "lat": 28.6,
     "zoom": 3.8,
-    "holder": "Mughal Empire",
-    "caption": "1800. There is still a Mughal emperor in Delhi, with very little empire left. Look at who surrounds him."
+    "holder": "Maratha Empire",
+    "caption": "1800. The Marathas hold Delhi. There is still a Mughal emperor in the city, with very little empire left."
    },
    {
     "year": 1900,
@@ -333,7 +333,7 @@
     "lng": 28.6,
     "lat": 41.15,
     "zoom": 4.2,
-    "holder": "Republic of Turkey",
+    "holder": "Turkey",
     "caption": "1925. The troops have left and the sultan has too. Turkey is a republic, with its capital at Ankara."
    }
   ]
