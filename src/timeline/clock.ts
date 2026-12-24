@@ -80,7 +80,9 @@ export class Clock {
   /** A hand that holds still for a moment has found its year. */
   private rest(ms: number): void {
     window.clearTimeout(this.quiet);
-    this.quiet = window.setTimeout(() => { if (this.held && this.moving) { this.pos = this.aim; this.speed = 0; this.settle(); } }, ms);
+    const found = () => { if (this.held && this.moving) { this.pos = this.aim; this.speed = 0; this.settle(); } };
+    // on a slow device the page can stop for that long while the hand goes on: what it did meanwhile is heard first
+    this.quiet = window.setTimeout(() => { this.quiet = window.setTimeout(found, 200); }, ms);
   }
   /** Let go. A swing carries on and slows down gently. */
   drop(rested: boolean): void { this.held = false; window.clearTimeout(this.quiet); if (rested || still()) this.speed = 0; if (this.moving) this.wake(); }
