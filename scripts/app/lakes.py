@@ -5,7 +5,8 @@
 The folder holds, from Natural Earth 1:10m, ne_10m_lakes.geojson and ne_10m_lakes_historic.geojson, and four
 answers from query.wikidata.org: reservoirs.csv (dams and reservoirs with a place and a year of building),
 kinds.csv (every reservoir with a place), lakes.csv (the dates of the lakes that Natural Earth links to) and
-types.csv (what kind of water each of those is).
+types.csv (what kind of water each of those is). polders.json holds the outlines of six Dutch
+municipalities, relations 2896333 to 2896338 of OpenHistoricalMap ("out geom"), from the Dutch national register.
 
 A lake gets a first year only from a source:
   1. Natural Earth's own year for the dam, for what it calls a reservoir.
@@ -24,7 +25,8 @@ import sys
 from pathlib import Path
 
 import shapely
-from shapely.geometry import mapping, shape
+from shapely.geometry import LineString, mapping, shape
+from shapely.ops import polygonize, unary_union
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 FACTS = Path(__file__).resolve().parents[2] / "facts/water.json"
@@ -100,6 +102,18 @@ for x in json.loads((SRC / "ne_10m_lakes.geojson").read_text())["features"]:
     out.append({"type": "Feature", "properties": props, "geometry": mapping(g)})
     if built is not None:
         why.append((round(g.area, 2), name or p.get("note") or "", p["featurecla"], built, how, tuple(round(v, 1) for v in g.representative_point().coords[0])))
+
+# land that was water: the polders of the Zuiderzee, cut out by the municipalities that were founded on them
+towns = {}
+for r in json.loads((SRC / "polders.json").read_text())["elements"]:
+    ways = [LineString([(q["lon"], q["lat"]) for q in m["geometry"]]) for m in r["members"] if m["type"] == "way" and m.get("geometry")]
+    towns[r["tags"]["name"]] = unary_union(list(polygonize(unary_union(ways))))
+now = unary_union([shape(f["geometry"]) for f in out if f["properties"].get("f") == facts["IJsselmeer"]["from"]])
+for f in facts.values():
+    if "until" in f:
+        g = unary_union([towns[n] for n in f["places"]]).difference(now)
+        out.append({"type": "Feature", "properties": {"f": f["from"], "t": f["until"]}, "geometry": mapping(shapely.set_precision(shapely.make_valid(g.simplify(.002)), .001))})
+        why.append((round(g.area, 2), f["name"], "polder", f"{f['from']} until {f['until']}", "facts/water.json", ()))
 
 for x in json.loads((SRC / "ne_10m_lakes_historic.geojson").read_text())["features"]:
     p = x["properties"]

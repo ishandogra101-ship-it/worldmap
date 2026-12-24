@@ -3,5 +3,8 @@
   {"name": "Salton Sea", "from": 1905, "why": "The Colorado River broke through an irrigation canal in 1905 and filled it.", "source": "https://www.usgs.gov/media/images/looking-south-salton-sea"},
   {"name": "IJsselmeer", "from": 1170, "why": "Water since the flood of 1170, as the Zuiderzee. The dam of 1932 made the lake of today.", "source": "https://en.wikipedia.org/wiki/Zuiderzee"},
   {"name": "Lake Argyle", "from": 1972, "why": "Made by the Ord River Dam, though Wikidata calls it only a lake. The year is Natural Earth's.", "source": "https://en.wikipedia.org/wiki/Lake_Argyle"},
-  {"name": "Lake Hume", "from": 1936, "why": "Made by the Hume Dam, though Wikidata calls it only a lake. The year is Natural Earth's.", "source": "https://en.wikipedia.org/wiki/Lake_Hume"}
+  {"name": "Lake Hume", "from": 1936, "why": "Made by the Hume Dam, though Wikidata calls it only a lake. The year is Natural Earth's.", "source": "https://en.wikipedia.org/wiki/Lake_Hume"},
+  {"name": "Noordoostpolder", "places": ["Noordoostpolder", "Urk"], "from": 1170, "until": 1941, "why": "Sea until it was pumped dry on 9 September 1942. Urk and Schokland were small islands in it, and we have no outline of them.", "source": "https://en.wikipedia.org/wiki/Zuiderzee_Works"},
+  {"name": "Eastern Flevoland", "places": ["Dronten", "Lelystad"], "from": 1170, "until": 1956, "why": "Sea, then lake, until it was pumped dry on 29 June 1957.", "source": "https://en.wikipedia.org/wiki/Zuiderzee_Works"},
+  {"name": "Southern Flevoland", "places": ["Almere", "Zeewolde"], "from": 1170, "until": 1967, "why": "Sea, then lake, until it was pumped dry on 29 May 1968.", "source": "https://en.wikipedia.org/wiki/Zuiderzee_Works"}
 ]

@@ -91,6 +91,8 @@ void main(){
         // the same sums as in scripts/app/look.py
         vec4 t=textureLod(photo,pw,0.);vec3 s=t.rgb/max(t.a,.004);float m=(s.r+s.g+s.b)/3.;
         vec3 sea=vec3(.070,.150,.235)*(.55+1.9*clamp(max(s.r,max(s.g,s.b))-.05,0.,.5)),soil=min(pow(m+(s-m)*.86,vec3(.86))*1.04,vec3(1.));
+        // a lake is water too, whatever is stirred up in it or growing on it in the photograph
+        soil=mix(soil,sea,wet.g*.8);
         float ice=clamp((abs(90.-u.y*180.)-66.)/6.,0.,1.)*clamp((m-.45)*5.,0.,1.);
         a=mix(a,mix(mix(sea,soil,ln),soil,ice),t.a*photoOn*(1.-gone));
       }
@@ -100,7 +102,7 @@ void main(){
     }
     if(look>.001){b=textureGrad(atl,u,gx,gy).rgb;if(px<.45)b=mix(b,smoothly(atl,u,0.),smoothstep(.45,.2,px));b=mix(b,vec3(.735,.815,.885),wet.g);b=lin(b);}
     vec3 base=mix(a,b,look);
-    float dry=1.-wet.g*mix(.0,1.,look);
+    float dry=1.-wet.g*mix(.85,1.,look);
 
     // the prepared years
     vec4 t=vec4(0.);vec2 on=vec2(0.);float folk=0.,rough=0.,line=0.,gather=0.,lit=0.;
