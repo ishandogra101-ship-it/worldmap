@@ -3,6 +3,7 @@
  * of the Wikipedia article, which people write separately from Wikidata.
  *
  *   node scripts/wikidata/prove.mjs [seed]
+ *   node scripts/wikidata/prove.mjs [seed] rulers     50 reigns and 50 events: most of the first hundred are modern people
  *
  * It says "agrees", "differs" or "cannot tell". Nothing is dropped from the
  * sample, and "differs" is for a person to read, so the article's words are kept.
@@ -16,12 +17,13 @@ const seed = Number(process.argv[2] ?? 1);
 const dir = path.join(ROOT, "public/data/time");
 const all = new Map();
 for (const f of readdirSync(dir)) if (/^\d+(-\d+)?\.json$/.test(f)) for (const e of JSON.parse(readFileSync(path.join(dir, f), "utf8"))) all.set(e.id, { ...e, kind: e.kind ?? "figure", wp: e.wp === 0 ? undefined : e.wp ?? e.name });
-const list = [...all.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+const list = [...all.values()].sort((a, b) => (a.id < b.id ? -1 : 1)), second = process.argv[3] === "rulers";
 
 let s = seed >>> 0;
 const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const sample = new Set();
-while (sample.size < Math.min(100, list.length)) sample.add(list[Math.floor(rnd() * list.length)]);
+const draw = (from, n) => { const upTo = sample.size + Math.min(n, from.length); while (sample.size < upTo) sample.add(from[Math.floor(rnd() * from.length)]); };
+if (second) for (const k of ["ruler", "event"]) draw(list.filter((e) => e.kind === k), 50); else draw(list, 100);
 
 const said = (y) => (y < 0 ? new RegExp(`\\b${-y}\\b[^.;)]{0,40}\\bBCE?\\b`) : y < 1000 ? new RegExp(`(\\bAD ${y}\\b|\\b${y}\\b)`) : new RegExp(`\\b${y}\\b`));
 const km = (a, b) => { const r = Math.PI / 180, h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
@@ -62,7 +64,7 @@ for (let i = 0; i < withPage.length; i += 10) {
     out.push(row);
   }
 }
-writeFileSync(path.join(ROOT, "facts/sample.json"), JSON.stringify({ seed, from: list.length, rows: out }, null, 1) + "\n");
+writeFileSync(path.join(ROOT, second ? "facts/sample-rulers.json" : "facts/sample.json"), JSON.stringify({ seed, from: list.length, rows: out }, null, 1) + "\n");
 const n = {}; for (const r of out) n[r.verdict] = (n[r.verdict] ?? 0) + 1;
 console.log(n);
 for (const r of out) if (r.verdict === "to read") console.log(`${r.id} ${r.name} | shown ${r.from} to ${r.to}${r.dates ? " about" : ""}${r.km > 100 ? ` | ${r.km} km apart` : ""} | ${r.text.slice(0, 260).replace(/\n/g, " ")}`);

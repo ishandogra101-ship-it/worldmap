@@ -1,0 +1,983 @@
+{
+ "seed": 2612,
+ "from": 719079,
+ "rows": [
+  {
+   "id": "Q6099697",
+   "name": "Nişancı Mehmed Pasha",
+   "kind": "ruler",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q98507738",
+   "name": "Stinger",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q134290748",
+   "name": "Sinclair Texas Expedition (1940)",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q11609546",
+   "name": "Gunma Incident",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q124567125",
+   "name": "Van Houten expedition",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q98507108",
+   "name": "Ochre",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q3536848",
+   "name": "treaty of Pamplona",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q63433950",
+   "name": "Laha Massacre",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q12096626",
+   "name": "dissolution of the Russian Empire",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q98505219",
+   "name": "Benham",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q1531166",
+   "name": "Netherlands storm surge (1375)",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q9173669",
+   "name": "Battle of Vada",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q105250729",
+   "name": "Transport XX from Caserne Dossin to Auschwitz Birkenau on 19/04/1943",
+   "kind": "event",
+   "verdict": "cannot tell",
+   "why": "no English article"
+  },
+  {
+   "id": "Q60943",
+   "name": "Ramon Berenguer II of Barcelona",
+   "kind": "ruler",
+   "from": 1076,
+   "to": 1082,
+   "wp": "Ramon Berenguer II of Barcelona",
+   "text": "Ramon Berenguer II the Towhead or Cap de estopes (1053 or 1054 – December 5, 1082) was Count of Barcelona from  1076 until his death. He was the son of Ramon Berenguer I, Count of Barcelona, and Almodis de La Marche. The Chronicle of San Juan de la Pena called him, \"… exceeding brave and bold, kind, pleasant, pious, joyful, generous, and of an attractive appearance\". Because of the extremely thick hair he had on top ",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q316288#3",
+   "name": "Mariano Rumor",
+   "kind": "ruler",
+   "from": 1970,
+   "to": 1970,
+   "wp": "Mariano Rumor",
+   "text": "Mariano Rumor (Italian pronunciation: [maˈrjaːno ruˈmor] ;16 June 1915 – 22 January 1990) was an Italian politician and statesman. A member of the Christian Democracy (DC), he served as the 39th prime minister of Italy from December 1968 to August 1970 and again from July 1973 to November 1974. As prime minister, he led five different governments, supported by various coalitions.\nRumor served as Italian Minister of A",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q507675",
+   "name": "Victor",
+   "kind": "ruler",
+   "from": 384,
+   "to": 388,
+   "wp": "Victor (emperor)",
+   "text": "Victor, also known as Flavius Victor (died shortly after 28 August 388 AD) was a Western Roman emperor from either 383/384 or 387 to August 388. He was the son of the magister militum Magnus Maximus, who had become a usurper of the Western Roman Empire, in opposition to Gratian. \nMaximus rose up in 383, and was recognized as the legitimate emperor in the west by Theodosius I. Victor was elevated to augustus of the We",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q1837971",
+   "name": "José Mariano Salas",
+   "kind": "ruler",
+   "from": 1846,
+   "to": 1846,
+   "wp": "José Mariano Salas",
+   "text": "José Mariano Salas Barbosa (11 May 1797 – 24 December 1867) was a Mexican soldier and politician who served twice as interim president of Mexico, once in 1846, during the Mexican–American War, and once in 1859 during the Reform War.\nHe was a known partisan of Santa Anna, and his first presidency which occurred during the Mexican-American War involved Salas serving as interim president for Santa Anna, after the overth",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q886535",
+   "name": "Mariano Enrique Calvo",
+   "kind": "ruler",
+   "from": 1841,
+   "to": 1841,
+   "wp": "Mariano Enrique Calvo",
+   "text": "Mariano Enrique Calvo Cuéllar (17 July 1791 – 29 July 1842) was a Bolivian lawyer, general and politician who served as the de facto eighth president of Bolivia briefly in 1841. He also served as the third vice president from 1835 to 1839 during which he also held the powers of acting president while President Andrés de Santa Cruz was in Peru. He would also be given the rank of general and commander of the Bolivian A",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q264711",
+   "name": "Michèle Pierre-Louis",
+   "kind": "ruler",
+   "from": 2008,
+   "to": 2009,
+   "wp": "Michèle Pierre-Louis",
+   "text": "Michèle Duvivier Pierre-Louis (French pronunciation: [miʃɛl pjɛʁ lwi]; born 5 October 1947) is a Haitian politician who was Prime Minister of Haiti from September 2008 to November 2009. She was Haiti's second female prime minister, after Claudette Werleigh, who served from 1995 to 1996.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q888726",
+   "name": "Tomás Martínez",
+   "kind": "ruler",
+   "from": 1857,
+   "to": 1867,
+   "wp": "Tomás Martínez",
+   "text": "Tomás Martínez Guerrero (21 December 1820 – 12 March 1873) was the President of Nicaragua between 15 November 1857 and 1 March 1867. From 24 June 1857 to 19 October or 15 November 1857, he acted jointly as the 2nd president in a dual junta with the Liberal Máximo Jerez formed on 23 January.\nHe was born in Nagarote, son of Joaquín Martínez and María Guerrero Mora. He was put in power by the other Central American coun",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q503143",
+   "name": "Alexander Stubb",
+   "kind": "ruler",
+   "from": 2014,
+   "to": 2015,
+   "wp": "Alexander Stubb",
+   "text": "Cai-Göran Alexander Stubb (born 1 April 1968) is a Finnish politician serving as the president of Finland since 2024. A member of the National Coalition Party, he previously served as prime minister of Finland from 2014 to 2015 and has held several senior ministerial posts since 2008.\nRising in politics as a researcher specialised in the European Union, he was elected to the European Parliament in 2004 and was appoin",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q22949078",
+   "name": "Ahmed Awad Ibn Auf",
+   "kind": "ruler",
+   "from": 2019,
+   "to": 2019,
+   "wp": "Ahmed Awad Ibn Auf",
+   "text": "Ahmed Awad Ibn Auf (born c. 1956;  Arabic: أحمد عوض بن عوف‎) is a Sudanese military officer and politician who served as the head of state for one day from 11 April 2019 to 12 April 2019 after taking part in the 2019 Sudanese coup d'état. Auf previously served as the minister of defense in Sudan from 23 August 2015 to 14 April 2019, and the First Vice President of Sudan from February to April 2019.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q60843",
+   "name": "Alexander I of Scotland",
+   "kind": "ruler",
+   "from": 1107,
+   "to": 1124,
+   "wp": "Alexander I of Scotland",
+   "text": "Alexander I (medieval Gaelic: Alaxandair mac Maíl Coluim; modern Gaelic: Alasdair mac Mhaol Chaluim; c. 1078 – 23 April 1124), posthumously nicknamed The Fierce, was the King of Alba (Scotland) from 1107 to his death. He was the fifth son of Malcolm III and his second wife, Margaret, sister of Edgar Ætheling, a prince of the pre-conquest English royal house.   \nHe succeeded his brother, King Edgar, and his successor ",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q128645#2",
+   "name": "Arthur Meighen",
+   "kind": "ruler",
+   "from": 1926,
+   "to": 1926,
+   "wp": "Arthur Meighen",
+   "text": "Arthur Meighen ( MEE-ən; June 16, 1874 – August 5, 1960) was a Canadian lawyer and politician who served as the ninth prime minister of Canada from 1920 to 1921 and from June to September 1926. He led the Conservative Party from 1920 to 1926 and from 1941 to 1942.\nMeighen was born in Anderson, Ontario. His family came from County Londonderry, Ireland. He studied mathematics at the University of Toronto, and then trai",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q3874799",
+   "name": "Volodymyr Zelenskyy",
+   "kind": "ruler",
+   "from": 2019,
+   "to": 2024,
+   "wp": "Volodymyr Zelenskyy",
+   "text": "Volodymyr Oleksandrovych Zelenskyy (born 25 January 1978) is a Ukrainian politician and former entertainer who has served as the sixth president of Ukraine since 2019. He took office five years after the start of the Russo-Ukrainian war with Russia's annexation of Crimea and invasion of the Donbas, and has continued to serve during the full-scale Russian invasion of Ukraine, which has been ongoing since February 2022",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q468109#2",
+   "name": "Charles Rogier",
+   "kind": "ruler",
+   "from": 1857,
+   "to": 1868,
+   "wp": "Charles Rogier",
+   "text": "Charles Latour Rogier (French pronunciation: [ʃaʁl latuʁ ʁɔʒje]; 17 August 1800 – 27 May 1885) was a Belgian liberal statesman and a leader in the Belgian Revolution of 1830. He served as the prime minister of Belgium on two occasions: from 1847 to 1852, and again from 1857 to 1868.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2839848",
+   "name": "Afonso II of Kongo and Nkondo",
+   "kind": "ruler",
+   "from": 1665,
+   "to": 1665,
+   "wp": "Afonso II of Kongo and Nkondo",
+   "text": "Afonso II of Kongo and Nkondo was a ruler of the kingdom of Kongo in the period following the Kongo Civil War. He was a member of the House of Kimpanzu and may have been supported in his claim for the throne by partisans in Soyo. He took the throne in November 1665 in the first of a series of power grabs for the throne of the kingdom.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q152474",
+   "name": "Rafael Trujillo",
+   "kind": "ruler",
+   "from": 1930,
+   "to": 1938,
+   "wp": "Rafael Trujillo",
+   "text": "Rafael Leónidas Trujillo Molina ( troo-HEE-yoh; Latin American Spanish: [rafaˈel tɾuˈxiʝo]; 24 October 1891 – 30 May 1961), nicknamed \"El Jefe\" (Latin American Spanish: [el ˈxefe]; lit. 'The Boss'), was a Dominican military officer and dictator who ruled the Dominican Republic from August 1930 until his assassination in May 1961. He was the country's 36th and 39th president, from 1930 to 1938 and from 1942 to 1952 re",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q7523",
+   "name": "Kublai Khan",
+   "kind": "ruler",
+   "from": 1271,
+   "to": 1294,
+   "wp": "Kublai Khan",
+   "text": "Kublai Khan (23 September 1215 – 18 February 1294), also known by his temple name as the Emperor Shizu of Yuan and his regnal name Setsen Khan, was the founder and first emperor of the Mongol-led Yuan dynasty of China. He proclaimed the dynastic name \"Great Yuan\" in 1271, and ruled Yuan China until his death in 1294.\nKublai was the second son of Tolui by his chief wife Sorghaghtani Beki, and a grandson of Genghis Kha",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q378355",
+   "name": "Liuva II",
+   "kind": "ruler",
+   "from": 601,
+   "to": 603,
+   "wp": "Liuva II",
+   "text": "Liuva II (Gothic: 𐌻𐌹𐌿𐌱𐌰, Liuba) (c. 584 – June/July 603), son of Reccared I and possibly Baddo, was Visigothic King of Hispania, Septimania and Gallaecia from 601 to 603.  He succeeded Reccared I at only seventeen years of age.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q399334",
+   "name": "Agustín Morales",
+   "kind": "ruler",
+   "from": 1871,
+   "to": 1872,
+   "wp": "Agustín Morales",
+   "text": "Pedro Agustín Morales Hernández (11 March 1808 – 27 November 1872) was a Bolivian military officer who served as the 16th president of Bolivia from 1871 to 1872.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2265796",
+   "name": "Shujaat Hussain",
+   "kind": "ruler",
+   "from": 2004,
+   "to": 2004,
+   "wp": "Shujaat Hussain",
+   "text": "Chaudhry Shujaat Hussain (Urdu: چودھری شجاعت حسین, born 27 January 1946) is a Pakistani politician who served as 14th prime minister of Pakistan. Hussain is the party president of the PML(Q) since 2003.\nHailing from the business-industrialist Chaudhry family from the Punjab province of Pakistan, Hussain graduated from the Forman Christian College University and the University of Punjab. After his graduation, Hussain ",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q2472196#2",
+   "name": "Rostislav Glebovich",
+   "kind": "ruler",
+   "from": 1159,
+   "to": 1165,
+   "wp": "Rostislav Glebovich",
+   "text": "Rostislav Glebovich (Russian: Ростислав Глебович) (died 1165) was the prince of Minsk between 1146 and 1165, and was the son of Gleb Vseslavich. Rostislav's son, Gleb Rostislavich, was the Prince of Drutsk. In 1159, Gleb was expelled from Drutsk and fled to his father, and later that same year they together started a campaign to recapture Drutsk.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2618229",
+   "name": "David II of Kakheti",
+   "kind": "ruler",
+   "from": 1703,
+   "to": 1722,
+   "wp": "David II of Kakheti",
+   "text": "David II (Georgian: დავით II, romanized: davit II; 1678 – 2 November 1722), also known as Imam-Quli Khan (Persian: امام قلی خان, romanized: Emāmqolī Khān; Georgian: იმამყული-ხანი), of the Bagrationi dynasty, was a king (mepe) of Kakheti in eastern Georgia from 1703 to 1722. Although a Muslim and a loyal vassal of the Safavid Iran, he failed to ensure his kingdom's security and most of his reign was marked by razzias ",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q180280#2",
+   "name": "Turgut Özal",
+   "kind": "ruler",
+   "from": 1987,
+   "to": 1989,
+   "wp": "Turgut Özal",
+   "text": "Halil Turgut Özal (13 October 1927 – 17 April 1993) was a Turkish politician, bureaucrat, engineer and statesman who served as the president of Turkey from 1989 to 1993. He previously served as the prime minister of Turkey from 1983 to 1989 as the leader of the Motherland Party. He was the deputy prime minister of Turkey in the military government of Bülend Ulusu between 1980 and 1982.\nAfter working briefly at the Wo",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q312722",
+   "name": "Harold Holt",
+   "kind": "ruler",
+   "from": 1966,
+   "to": 1967,
+   "wp": "Harold Holt",
+   "text": "Harold Edward Holt (5 August 1908 – 17 December 1967) was the 17th prime minister of Australia, serving from 1966 until his disappearance and presumed death in 1967. He held office as leader of the Liberal Party of Australia and held various ministerial positions from 1949 to 1966 in the governments of Robert Menzies and Arthur Fadden.\nHolt was born in Sydney and moved to Melbourne in childhood, studying law at the U",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q354710",
+   "name": "Tertius Zongo",
+   "kind": "ruler",
+   "from": 2007,
+   "to": 2011,
+   "wp": "Tertius Zongo",
+   "text": "Tertius Zongo (born 18 May 1957) was the Prime Minister of Burkina Faso from June 2007 to April 2011.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q359826",
+   "name": "Adnan Terzić",
+   "kind": "ruler",
+   "from": 2002,
+   "to": 2007,
+   "wp": "Adnan Terzić",
+   "text": "Adnan Terzić (born 5 April 1960) is a Bosnian politician who served as Chairman of the Council of Ministers of Bosnia and Herzegovina from 2002 to 2007. He was a longtime member of the Party of Democratic Action, until he left it to join the Union for a Better Future.\nTerzić was born in Zagreb in 1960, before moving to Sarajevo in his youth. He graduated from the University of Sarajevo in 1986. He was in the Army of ",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q1442445",
+   "name": "Franck Lavaud",
+   "kind": "ruler",
+   "from": 1946,
+   "to": 1946,
+   "wp": "Franck Lavaud",
+   "text": "Franck Lavaud (French pronunciation: [fʁɑ̃k lavo]; February 16, 1903 – February 27, 1988) was a Haitian general and politician who was an acting head of state during two terms: from January 11, 1946, until August 16, 1946, and from May 10, 1950 until December 6, 1950. Both times he led a military junta along with Paul Magloire and Antoine Levelt. He was the first Haitian head of state to have been born in the 20th ce",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q459914",
+   "name": "Jules Méline",
+   "kind": "ruler",
+   "from": 1896,
+   "to": 1898,
+   "wp": "Jules Méline",
+   "text": "Félix Jules Méline (French: [ʒyl melin]; 20 May 1838 – 21 December 1925) was a French statesman, Prime Minister of France from 1896 to 1898.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q717115#4",
+   "name": "Koca Sinan Pasha",
+   "kind": "ruler",
+   "from": 1595,
+   "to": 1595,
+   "wp": "Koca Sinan Pasha",
+   "text": "Koca Sinan Pasha (Turkish: Koca Sinan Paşa, \"Sinan the Great\", Albanian: Koxha Sinan Pasha; c. 1506 – 3 April 1596) was an Albanian-born Ottoman Grand Vizier, military figure, and statesman. From 1580 until his death he served five times as Grand Vizier. He is remembered as one of the most capable men in a long line of Grand Viziers throughout Ottoman history.",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q157958",
+   "name": "Neferneferuaten",
+   "kind": "ruler",
+   "from": -1336,
+   "to": -1329,
+   "wp": "Neferneferuaten",
+   "text": "Ankhkheperure-Merit-Neferkheperure/Waenre/Aten Neferneferuaten (Ancient Egyptian: nfr-nfrw-jtn), or \"Neferneferuaten\", is the name of a queen regnant ('female king') of ancient Egypt who reigned in her own right near the end of the Amarna Period during the Eighteenth Dynasty. Her name features feminine gender traces, and one of her epithets was Akhet-en-hyes (\"Beneficial for her husband\") which proves she was a femal",
+   "verdict": "cannot tell"
+  },
+  {
+   "id": "Q886213",
+   "name": "Sténio Vincent",
+   "kind": "ruler",
+   "from": 1930,
+   "to": 1941,
+   "wp": "Sténio Vincent",
+   "text": "Sténio Joseph Vincent (French pronunciation: [stenjo ʒozɛf vɛ̃sɑ̃]; February 22, 1874 – September 3, 1959) was a lawyer and Haitian politician who acted as President of Haiti from November 18, 1930, to May 15, 1941. He previously served as Mayor of Port-au-Prince from 1907 to 1909.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q310082",
+   "name": "David Thompson",
+   "kind": "ruler",
+   "from": 2008,
+   "to": 2010,
+   "wp": "David Thompson (Barbadian politician)",
+   "text": "David John Howard Thompson (25 December 1961 – 23 October 2010) was the sixth prime minister of Barbados from 15 January 2008 until his death from pancreatic cancer on 23 October 2010.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q371854#2",
+   "name": "Antonín Zápotocký",
+   "kind": "ruler",
+   "from": 1953,
+   "to": 1957,
+   "wp": "Antonín Zápotocký",
+   "text": "Antonín Zápotocký (Czech pronunciation: [ˈantoɲiːn ˈzaːpototskiː]; 19 December 1884 – 13 November 1957) was a Czech communist politician and statesman in Czechoslovakia. He served as the Prime Minister of Czechoslovakia from 1948 to 1953, and then as President of Czechoslovakia from 1953 to 1957.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q12289150",
+   "name": "Ognyan Gerdzhikov",
+   "kind": "ruler",
+   "from": 2017,
+   "to": 2017,
+   "wp": "Ognyan Gerdzhikov",
+   "text": "Ognyan Stefanov Gerdzhikov (Bulgarian: Огнян Стефанов Герджиков; born 19 March 1946) is a Bulgarian politician and jurist who served as the interim prime minister from 27 January 2017 to 4 May 2017, following the resignation of Prime Minister Boyko Borisov and the failure of Bulgarian parties to form a government.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q12497581",
+   "name": "Maulana Hasanuddin",
+   "kind": "ruler",
+   "from": 1552,
+   "to": 1570,
+   "wp": "Maulana Hasanuddin",
+   "text": "Maulana Hasanuddin  (also spelled Hasanuddin) was the first Sultan of Banten, ruling from c. 1552 to 1570. Hasanuddin was a Azmatkhani Sayyid, the son of Sunan Gunungjati and Nyai Ratu Kawunganten.\nHe extended the domains of Banten to the pepper-producing region of Lampung, in South Sumatra. This area, which already had long-standing ties with West Java, facilitated Banten's rise to prominence as a pepper port.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q676801",
+   "name": "Najashi",
+   "kind": "ruler",
+   "from": 614,
+   "to": 630,
+   "wp": "Najashi",
+   "text": "The Najashi (Arabic: ٱلنَّجَاشِيّ, romanized: al-Najāshī) is an Arabic term, a loanword from the word negus (Ge'ez: ንጉሥ, lit. 'king'), and refers to the ruler of the Kingdom of Aksum who reigned from 614 to 630. It is agreed by Muslim scholars that Najashi gave shelter to early Muslim refugees from Mecca, around 615–616 at Aksum.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q57863",
+   "name": "Serik Akhmetov",
+   "kind": "ruler",
+   "from": 2012,
+   "to": 2014,
+   "wp": "Serik Akhmetov",
+   "text": "Serik Nyghmetūly Akhmetov (born 25 June 1958) is a Kazakh politician and economist, who was Prime Minister of Kazakhstan from 2012 to 2014. He served as the Minister of Defense from April to October 2014.\nAkhmetov served for a time as first deputy äkim of Astana before being appointed to government as Minister of Transport and Communications on 25 September 2006. He has also served as Chairman of the Board of the Ata",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q57796",
+   "name": "Tillman Thomas",
+   "kind": "ruler",
+   "from": 2008,
+   "to": 2013,
+   "wp": "Tillman Thomas",
+   "text": "Tillman Joseph Thomas, CBE (born 13 June 1947) is a Grenadian politician who served as Prime Minister of Grenada from 2008 to 2013. He was the leader of the National Democratic Congress (NDC) from 2000 to 2014.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q974619#2",
+   "name": "Sanya Dharmasakti",
+   "kind": "ruler",
+   "from": 1974,
+   "to": 1975,
+   "wp": "Sanya Dharmasakti",
+   "text": "Sanya Dharmasakti (Thai: สัญญา ธรรมศักดิ์, RTGS: Sanya Thammasak, pronounced [sǎn.jāː tʰām.mā.sàk]; 5 April 1907 – 6 January 2002) was a Thai jurist, university professor and politician. He served as the 12th Prime Minister of Thailand from 1973 to 1975.\nSanya Dharmasakti was one of the most influential figures in the politics of Thailand. He served as the president of the Supreme Court (1968–1973) and was dean of th",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q358387",
+   "name": "Alexandre Ribot",
+   "kind": "ruler",
+   "from": 1892,
+   "to": 1893,
+   "wp": "Alexandre Ribot",
+   "text": "Alexandre-Félix-Joseph Ribot (English:  ree-BOH, French: [alɛksɑ̃dʁ ʁibo]; 7 February 1842 – 13 January 1923) was a French politician and four-time Prime Minister of France.\n\n",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q17501186",
+   "name": "Paramesvaravarman I",
+   "kind": "ruler",
+   "from": 965,
+   "to": 982,
+   "wp": "Paramesvaravarman I (Champa)",
+   "text": "Paramesvaravarman I (Chinese: 波美稅褐印茶; pinyin: Bōměishuìhè Yìnchá; Vietnamese: Phê Mị Thuế), alias Parameśvara Yang Pu Indra (波美稅楊布印茶; Bōměishuì Yáng Bù Yìnchá), was the king of Champa of the Sixth dynasty, ruling from 972 to 982. \nParamesvaravarman showed great punctuality in relations with Song China. He sent no less than seven embassies between 972 and 979. Champa went to conflict with the new independent Vietnames",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q350330",
+   "name": "Erik Magnusson, King of Sweden",
+   "kind": "ruler",
+   "from": 1356,
+   "to": 1359,
+   "wp": "Erik Magnusson, King of Sweden",
+   "text": "Erik Magnusson (1339 – 20 June 1359), sometimes known as Erik XII, was a Swedish prince who was formally elected King of Sweden in 1344. He held no real power before 1356, when he led a rebellion against his father, King Magnus Eriksson, forcing Magnus to divide the kingdom with him. Erik then ruled large parts of Sweden and Scania alongside his father until his sudden death in 1359, possibly from the Black Death.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q5230470",
+   "name": "David A. Granger",
+   "kind": "ruler",
+   "from": 2015,
+   "to": 2020,
+   "wp": "David A. Granger",
+   "text": "David Arthur Granger (born 15 July 1945) is a Guyanese former politician and retired military officer who served as the ninth president of Guyana from 2015 to 2020. A member of the People’s National Congress (PNC), he previously served as Commander of the Guyana Defence Force and as National Security Adviser from 1990 to 1992. He was leader of the Opposition in the National Assembly of Guyana from 2012 to 2015.\nGrang",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q359566#2",
+   "name": "Marais Viljoen",
+   "kind": "ruler",
+   "from": 1979,
+   "to": 1984,
+   "wp": "Marais Viljoen",
+   "text": "Marais Viljoen,  (2 December 1915 – 4 January 2007) was a South African politician. He served as the country's last ceremonial state president from 1979 until 1984, when Prime Minister P. W. Botha combined the offices into an executive state presidency.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q310790",
+   "name": "Miguel I of Portugal",
+   "kind": "ruler",
+   "from": 1828,
+   "to": 1834,
+   "wp": "Miguel I of Portugal",
+   "text": "Dom Miguel I (Anglicized: Michael I, 26 October 1802 – 14 November 1866), known by several nicknames, but mainly “the usurper“, was King of Portugal from 1828 to 1834. He was the son of King John VI and Queen Carlota Joaquina.\nFollowing his exile as a result of his actions in support of absolutism in the April Revolt (Abrilada) of 1824, Miguel returned to Portugal in 1828 as regent and fiancé of his niece who was Que",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q673586",
+   "name": "Juan Bautista Aznar-Cabañas",
+   "kind": "ruler",
+   "from": 1931,
+   "to": 1931,
+   "wp": "Juan Bautista Aznar-Cabañas",
+   "text": "Admiral Juan Bautista Aznar-Cabañas (5 September 1860 – 19 February 1933) was the Prime Minister of Spain from the resignation of Dámaso Berenguer y Fusté on to the deposition of King Alfonso XIII and the proclamation of the Spanish Second Republic on 14 April 1931.\nAn admiral of the Spanish Navy, honorary captain general of the Navy since 1928, he was made Prime Minister at a time of intense crisis, in the first mon",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q350186",
+   "name": "Christopher II of Denmark",
+   "kind": "ruler",
+   "from": 1320,
+   "to": 1326,
+   "wp": "Christopher II of Denmark",
+   "text": "Christopher II (Danish: Christoffer 2.; 29 September 1276 – 2 August 1332) was King of Denmark from 1320 to 1326 and again from 1329 until his death. He was a younger son of Eric V.  His name is connected with national disaster, as his rule ended in a near-total dissolution of the Danish state.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q718150",
+   "name": "Kuniwo Nakamura",
+   "kind": "ruler",
+   "from": 1993,
+   "to": 2001,
+   "wp": "Kuniwo Nakamura",
+   "text": "Kuniwo Nakamura (中村國雄, Nakamura Kunio; 24 November 1943 – 14 October 2020) was a Palauan politician who served as the president of Palau from 1993 to 2001. He had earlier served as vice president of Palau from 1989 to 1993, under Ngiratkel Etpison.\n\n",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q643476",
+   "name": "Aliou Mahamidou",
+   "kind": "ruler",
+   "from": 1990,
+   "to": 1991,
+   "wp": "Aliou Mahamidou",
+   "text": "Aliou Mahamidou (7 June 1947 – 13 January 1996) was a Nigerien businessman and politician who served as the Prime Minister of Niger from 2 March 1990 to 1 November 1991.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q730612#2",
+   "name": "Mohamed Khouna Ould Haidalla",
+   "kind": "ruler",
+   "from": 1980,
+   "to": 1984,
+   "wp": "Mohamed Khouna Ould Haidalla",
+   "text": "Colonel Mohamed Khouna Ould Haidalla (Arabic: محمد خونا ولد هيداله Muḥammad Khouna Wald Haidalla; born 1940) is a Mauritanian former military officer and politician who served as  the head of state of Mauritania from 4 January 1980 to 12 December 1984.\nHe was an unsuccessful candidate in the 2003 presidential election and the 2007 presidential election.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q121090883",
+   "name": "Siege of Laodicea",
+   "kind": "event",
+   "from": 1188,
+   "to": 1188,
+   "wp": "Siege of Laodicea (1188)",
+   "text": "The siege of Loadicea took place in July 1188 between the Ayyubid Sultanate led by Saladin and the Principality of Antioch, who held modern-day Latakia. After a few days of siege, the city was captured.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2888523",
+   "name": "Battle of Fort Dearborn",
+   "kind": "event",
+   "from": 1812,
+   "to": 1812,
+   "wp": "Battle of Fort Dearborn",
+   "text": "The Battle of Fort Dearborn (sometimes called the Fort Dearborn Massacre) was an engagement between United States troops, militia and Miami native auxiliaries, against Potawatomi Native Americans that took place on August 15, 1812, near Fort Dearborn, then part of Illinois Territory in the Chicago area. The battle, part of the War of 1812, followed the evacuation of the fort ordered by the commander of the United Sta",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q1313538",
+   "name": "Operation Maslenica",
+   "kind": "event",
+   "from": 1993,
+   "to": 1993,
+   "wp": "Operation Maslenica",
+   "text": "Operation Maslenica was a Croatian Army offensive launched in January 1993 to retake territory in northern Dalmatia and Lika from  Krajina Serb forces, with the stated military objective of pushing the Serbs back from approaches to Zadar, Maslenica and Karlobag, allowing a secure land route between Dalmatia and northern Croatia to be opened. While an undoubted net Croatian tactical success, the operation was only a m",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q5436450",
+   "name": "Farsund shooting",
+   "kind": "event",
+   "from": 1988,
+   "to": 1988,
+   "wp": "Farsund shooting",
+   "text": "The Farsund shooting was a mass shooting that took place at a shooting range in Farsund Municipality, Norway, on 20 August 1988. Four people were shot and killed with a shotgun, and two were injured. Two of the killed were paramedics who arrived at the scene some time after the first shootings. At that time, it was the deadliest mass shooting in modern Norwegian history until the 2011 Norway attacks by Anders Behring",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q3636297",
+   "name": "Battle of Fire Support Base Ripcord",
+   "kind": "event",
+   "from": 1970,
+   "to": 1970,
+   "wp": "Battle of Fire Support Base Ripcord",
+   "text": "The Battle of Fire Support Base Ripcord was a 23-day battle between elements of the U.S. Army 101st Airborne Division and two reinforced divisions of the People's Army of Vietnam (PAVN) that took place from 1 to 23 July 1970. It was the last major confrontation between United States ground forces and the PAVN during the Vietnam War.\n\n",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q7096931",
+   "name": "Operation Coronado V",
+   "kind": "event",
+   "from": 1967,
+   "to": 1967,
+   "wp": "Operation Coronado V",
+   "text": "Operation Coronado V was a riverine military operation conducted by the U.S. Mobile Riverine Force (MRF) and elements of the Army of the Republic of Vietnam from 12 September to 5 October 1967 in an attempt to shut down Viet Cong (VC) strongholds in the Mekong Delta. The first part of the operation took place in Định Tường Province (now Tiền Giang Province). After receiving intelligence that the VC 263rd Main Force b",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q16924641",
+   "name": "Second encirclement campaign against the Shaanxi–Gansu Soviet",
+   "kind": "event",
+   "from": 1935,
+   "to": 1935,
+   "wp": "Second encirclement campaign against the Shaanxi–Gansu Soviet",
+   "text": "The second encirclement campaign against the Shaanxi–Gansu Soviet was an encirclement campaign launched by the Chinese Nationalist government that was intended to destroy the Communist Shaanxi–Gansu Soviet and its Chinese Red Army in the local region. It was responded by the Communists' second counter-encirclement campaign at Shaanxi–Gansu Soviet (Chinese: 陕甘苏区第二次反围剿), also called by the Communists as the second coun",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q690470",
+   "name": "Battle of Mohács",
+   "kind": "event",
+   "from": 1687,
+   "to": 1687,
+   "wp": "Battle of Mohács (1687)",
+   "text": "The Second Battle of Mohács, also known as the Battle of Harsány Mountain, was fought on 12 August 1687 between the forces of Ottoman Sultan Mehmed IV, commanded by the Grand Vizier Sarı Süleyman Pasha, and the forces of Leopold I, Holy Roman Emperor, commanded by Charles of Lorraine. The result was a decisive victory for the Austrians.\nThe Second Battle of Mohács can be seen as a complete reversal of the First Battl",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q51881408",
+   "name": "Bombing of Tokyo",
+   "kind": "event",
+   "from": 1945,
+   "to": 1945,
+   "wp": "Bombing of Tokyo (10 March 1945)",
+   "text": "On the night of 9/10 March 1945, the United States Army Air Forces (USAAF) conducted a devastating firebombing raid on Tokyo, the Japanese capital city. This attack was code-named Operation Meetinghouse by the USAAF and is known as the Tokyo Great Air Raid (東京大空襲, Tōkyō dai-kūshū) in Japan. Bombs, dropped from 279 Boeing B-29 Superfortress heavy bombers, burned out much of eastern Tokyo. More than 90,000 and possibly",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q12959187",
+   "name": "Gata massacre",
+   "kind": "event",
+   "from": 1942,
+   "to": 1942,
+   "wp": "Gata massacre",
+   "text": "The Gata massacre was the murder of 96 villagers in the Croatian village of Gata in 1942. The perpetrators of this massacre were members of Momčilo Đujić's Dinara Chetnik Division, under the leadership of Commander (vojvode) Mane Rokvić.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q453870",
+   "name": "Battle on the Raxa",
+   "kind": "event",
+   "from": 955,
+   "to": 955,
+   "wp": "Battle on the Raxa",
+   "text": "The Battle on the Raxa river (German: Schlacht an der Raxa) was fought on 16 October 955 over control of the Billung march (in present-day Mecklenburg-Vorpommern, northeast Germany) between the forces of Otto I of Germany allied with the Rani tribe on one side, and the Obotrite federation under Nako and his brother Stoigniew (Stoinef, Stoinneg, Stoinegin, Ztoignav) with their allied and tributary Slav neighbours on t",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2281806",
+   "name": "1929 Palestine riots",
+   "kind": "event",
+   "from": 1929,
+   "to": 1929,
+   "wp": "1929 Palestine riots",
+   "text": "The 1929 Palestine riots, also known as the Western Wall Riots, the Buraq Uprising (Arabic: ثورة البراق, Thawrat al-Burāq) or the Events of 1929 (Hebrew: מאורעות תרפ\"ט, Meora'ot Tarpat, lit. Events of 5689 Anno Mundi), were a series of demonstrations and riots in Mandatory Palestine in late August 1929 regarding access to the Western Wall in Jerusalem. The riots, which primarily affected the cities of Jerusalem, Safe",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q12601111",
+   "name": "Battle of Namdaemun",
+   "kind": "event",
+   "from": 1907,
+   "to": 1907,
+   "wp": "Battle of Namdaemun",
+   "text": "The Battle of Namdaemun (Korean: 남대문 전투), also known as the Battle of the South Great Gate, was a rebellion by the Korean army against Japanese forces in Korea as a reaction to the disbandment of the Korean army following the Japan–Korea Treaty of 1907. It took place at the Namdaemun Gate in Seoul on August 1, 1907. Under the pretext of the Hague Secret Emissary Incident, the Japanese coerced Emperor Gojong into abdi",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q137921461",
+   "name": "Portuguese–Safavid War",
+   "kind": "event",
+   "from": 1621,
+   "to": 1630,
+   "wp": "Portuguese–Safavid War (1621–1630)",
+   "text": "The Portuguese–Safavid War (1621–1630) was a series of military conflicts between the Portuguese State of India and the Safavid Empire over control of ports and islands in the Persian Gulf. The war began after the Portuguese constructed a fort on Qeshm, provoking Shah Abbas I to expel the Portuguese from Hormuz and Qeshm. Despite losing Hormuz in 1622, the Portuguese raided the Persian Gulf and repelled Safavid invas",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q7097142",
+   "name": "Operation Hornung",
+   "kind": "event",
+   "from": 1943,
+   "to": 1943,
+   "wp": "Operation Hornung",
+   "text": "Operation Hornung (German: Unternehmen Hornung, referring to an old German name for February) was an anti-partisan operation during the Occupation of Belarus by Nazi Germany, carried out in February 1943. It was directed against the area Hancewicze-Morocz-Lenin-Łuniniec, a thinly populated area of about 4,000 square kilometers southwest of Słuck on the southern border of the Regional Commissariat White Ruthenia. It c",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q11868586",
+   "name": "Ståhlberg kidnapping",
+   "kind": "event",
+   "from": 1930,
+   "to": 1930,
+   "wp": "Ståhlberg kidnapping",
+   "text": "On October 14, 1930, at approximately 9:00 am EET, former and first President of Finland, Kaarlo Juho Ståhlberg, and his wife, Ester Ståhlberg, were abducted near their home in Helsinki, Finland, by members of the far-right Lapua Movement.\nThe plan was spearheaded by ex-White Guard general Kurt Martti Wallenius. The kidnappers threatened to execute both hostages if their demands were not met, but were ultimately hesi",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q1759144",
+   "name": "Australian Embassy bombing in Jakarta",
+   "kind": "event",
+   "from": 2004,
+   "to": 2004,
+   "wp": "Australian Embassy bombing in Jakarta",
+   "text": "A one-tonne car bomb, which was packed into a small Daihatsu delivery van, exploded outside the Australian embassy at Kuningan District, South Jakarta, at about 10:30 local time (03:30 UTC) on 9 September 2004, killing nine people, including the suicide bomber, and wounding over 150 others. The explosion gutted the Greek embassy on the 12th floor of an adjacent building, where three diplomats were slightly wounded. D",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q60775117",
+   "name": "Khoirabari massacre",
+   "kind": "event",
+   "from": 1983,
+   "to": 1983,
+   "wp": "Khoirabari massacre",
+   "text": "The Khoirabari massacre was an ethnic massacre of an estimated more than 500 immigrant Bengalis in the Khoirabari area of Assam, India, on 7  February 1983. Activists of the Assam Agitation sought to block an assembly election that day and had cut communications to the Bengali enclaves, which were perceived to be pro-election. Indigenous Assamese groups, who held resentments towards the immigrant Bengalis, took advan",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2431198",
+   "name": "Tianyuan man",
+   "kind": "event",
+   "from": 2001,
+   "to": 2001,
+   "wp": "Tianyuan man",
+   "text": "Tianyuan man (simplified Chinese: 田园洞人; traditional Chinese: 田園洞人; pinyin: Tiányuándòng Rén) is the remains of one of the earliest modern humans to inhabit East Asia. In 2007, researchers found 34 bone fragments belonging to a single individual at the Tianyuan Cave near Beijing, China. Radiocarbon dating shows the bones to be between 42,000 and 39,000 years old, which may be slightly younger than the only other finds",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q63522033",
+   "name": "Assassination of Umberto I of Italy",
+   "kind": "event",
+   "from": 1900,
+   "to": 1900,
+   "wp": "Assassination of Umberto I of Italy",
+   "text": "The assassination of Umberto I of Italy took place on 29 July 1900 in Monza, Italy. While attending the closing ceremony of a gymnastics club, King Umberto I of Italy was shot three or four times by Italian anarchist Gaetano Bresci, dying a few minutes later. Bresci committed the act as revenge for the Bava Beccaris massacre, a violent action in Milan in 1898 taken by the military to stop a food riot. Umberto I had b",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q4871866",
+   "name": "Battle of Naqra",
+   "kind": "event",
+   "from": 633,
+   "to": 633,
+   "wp": "Battle of Naqra",
+   "text": "The Battle of Naqra took place in October 633 between rebel armies and Khalid ibn al-Walid's army during the Ridda Wars.\n\nAfter the defeat of Tulayha in the Battle of Buzakha, the tribe Banu Sulaym under the leadership of Amr bin Abdul Uzza(Abu Shajara) remained defiant to oppose the force led by Khalid ibn Walid. \nBoth Khalid bin Waleed and Abu Shajara formed up the armies at Naqra and the battle ensues as Bani Sula",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q141302852",
+   "name": "Campaign against the Southern Coalition",
+   "kind": "event",
+   "from": 201,
+   "to": 300,
+   "wp": "Campaign against the Southern Coalition",
+   "text": "The Campaign against the Southern Coalition was a military campaign conducted by the Kingdom of Sabaʾ and Dhū Raydān against a coalition of southern Arabian kingdoms and tribes during the 3rd century AD. The conflict is recorded in the Sabaean inscription Ja 629, which describes the military activities of King As'ad Shams Asri', his son Murthid Yuhahmid, and the commander Dharihan Ashwa'.\nThe campaign represented a m",
+   "dates": "shown as about",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q4871166",
+   "name": "Battle of Gurin",
+   "kind": "event",
+   "from": 1915,
+   "to": 1915,
+   "wp": "Battle of Gurin",
+   "text": "The Battle of Gurin took place on 29 April 1915 during the Kamerun campaign of World War I in Gurin, British Nigeria near the border with German Kamerun. The battle was one of the largest of the German forays into the British colony. It ended in a successful British repulsion of the German force.",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q4872443",
+   "name": "Battle of Stone Houses",
+   "kind": "event",
+   "from": 1837,
+   "to": 1837,
+   "wp": "Battle of Stone Houses",
+   "text": "The Battle of Stone Houses was a skirmish between Texas Rangers and a band of Kichai Indians which took place on November 10, 1837.  The skirmish, which took place ten miles south of what is now Windthorst, Texas, was named for three stone mounds near the battlefield which appeared to the Indians to be small houses.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q31183905",
+   "name": "Battle of Drenovo",
+   "kind": "event",
+   "from": 1907,
+   "to": 1907,
+   "wp": "Battle of Drenovo",
+   "text": "The Serbian Revolutionary Organization (Serbian: Српска револуционарна организација, romanized: Srpska revolucionarna organizacija) or Serbian Chetnik Organization (Српска четничка организација, Srpska četnička organizacija) was a paramilitary revolutionary organization with the aim of liberation of Old Serbia (Kosovo and Macedonia) from the Ottoman Empire (in the vilayets of Kosovo, Manastir and Salonika). \nIts Cent",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q2585314",
+   "name": "Siege of Middelburg",
+   "kind": "event",
+   "from": 1572,
+   "to": 1574,
+   "wp": "Siege of Middelburg (1572–1574)",
+   "text": "The siege of Middelburg (1572–1574) lasted over a year during the Eighty Years' War. A Dutch rebel army besieged Middelburg, which was being held by Spanish forces under Cristóbal de Mondragón, on 4 November 1572. The Spanish held out and only capitulated on 18 February 1574, when news arrived that a relief effort to save Middelburg was defeated at Rimmerswiel.\n\n",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q770745",
+   "name": "Battle of Fairfield",
+   "kind": "event",
+   "from": 1863,
+   "to": 1863,
+   "wp": "Battle of Fairfield",
+   "text": "The Battle of Fairfield was a cavalry engagement during the Gettysburg campaign of the American Civil War. It was fought July 3, 1863, near Fairfield, Pennsylvania, concurrently with the Battle of Gettysburg, although it was not a formal part of that battle. While a minor fight by the small number of troops deployed, strategically, the Confederate victory secured the important Hagerstown Road, which Robert E. Lee's A",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q691565",
+   "name": "Case Anton",
+   "kind": "event",
+   "from": 1942,
+   "to": 1942,
+   "wp": "Case Anton",
+   "text": "Case Anton (German: Unternehmen Anton) was the military occupation of Vichy France carried out by Nazi Germany and Fascist Italy in November 1942. It marked the end of the Vichy regime as a nominally independent state and the disbanding of its army (the severely-limited Armistice Army), but it continued its existence as a puppet government within occupied France. One of the last actions of the Vichy armed forces befo",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q331905",
+   "name": "Abolition of the han system",
+   "kind": "event",
+   "from": 1871,
+   "to": 1871,
+   "wp": "Abolition of the han system",
+   "text": "The abolition of the han system (廃藩置県, haihan-chiken) was the replacement of autonomous feudal fiefdoms with a system of prefectures under the central government of the Empire of Japan, carried out following the Meiji Restoration of 1868 and formally proclaimed on 29 August 1871. Under the reform, all daimyos (大名, daimyō, feudal lords) were required to return their authority to the Emperor Meiji and his house. The pr",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2042800",
+   "name": "Battle of Chudniv",
+   "kind": "event",
+   "from": 1660,
+   "to": 1660,
+   "wp": "Battle of Chudniv",
+   "text": "The Battle of Chudniv took place from 27 September (O.S. 17 September) to 4 November (O.S. 25 October) 1660 during the Russo-Polish War (1654–1667), between the forces of the Polish–Lithuanian Commonwealth, allied with the Crimean Tatars and 1,500 Cossacks under Ivan Vyhovsky, and the Tsardom of Russia, allied with 15,000 other Cossacks under Tymish Tsytsiura. It ended with a decisive Commonwealth victory, and the tr",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q111015444",
+   "name": "Battle of Starobilsk",
+   "kind": "event",
+   "from": 2022,
+   "to": 2022,
+   "wp": "Battle of Starobilsk",
+   "text": "Ukraine's easternmost regions, Donetsk, Luhansk, and Kharkiv, have been the site of an ongoing theatre of operation since the start of the Russo-Ukrainian war in February 2022.\nThe Battle of Donbas was a major offensive in the eastern theatre that took place in mid-2022. By the culmination of the offensive in July 2022, Russian forces and their separatist allies had captured the cities of Sievierodonetsk, Lysychansk,",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q104205506",
+   "name": "Gabha Narerkathi massacre",
+   "kind": "event",
+   "from": 1971,
+   "to": 1971,
+   "wp": "Gabha Narerkathi massacre",
+   "text": "The Gabha Narerkathi massacre was a premediated massacre of Bengali Hindus in Gabha Narerkathi in Barisal, Bangladesh on 2 May 1971 by the Pakistani Army in collaboration with the Razakars during the Bangladesh Liberation War. According to sources, 95-100 Bengali Hindus were killed by the Pakistan Army and the Razakars.",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q685746",
+   "name": "Port Said Stadium riot",
+   "kind": "event",
+   "from": 2012,
+   "to": 2012,
+   "wp": "Port Said Stadium riot",
+   "text": "The Port Said Stadium riot was a riot which occurred at Port Said Stadium in Port Said, Egypt on 1 February, 2012, following an Egyptian Premier League football match between Al Masry and Al Ahly. 74 people were killed and more than 500 injured after thousands of Al Masry fans invaded the pitch following a 3–1 victory of their club. Al Ahly fans were attacked using clubs, stones, machetes, knives, bottles, and firewo",
+   "verdict": "agrees",
+   "km": 1
+  },
+  {
+   "id": "Q2095768",
+   "name": "Operation Lam Son 719",
+   "kind": "event",
+   "from": 1971,
+   "to": 1971,
+   "wp": "Operation Lam Son 719",
+   "text": "Operation Lam Son 719 or 9th Route – Southern Laos Campaign (Vietnamese: Chiến dịch Lam Sơn 719 or Chiến dịch đường 9 – Nam Lào) was a limited-objective offensive campaign conducted in the southeastern portion of the Kingdom of Laos. The campaign was carried out by the armed forces of South Vietnam between 8 February and 25 March 1971, during the Vietnam War. The United States provided logistical, aerial and artiller",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q98642914",
+   "name": "Sack of Aleppo",
+   "kind": "event",
+   "from": 1400,
+   "to": 1400,
+   "wp": "Sack of Aleppo (1400)",
+   "text": "The sack of Aleppo was a major event in 1400 during the war between the Timurid Empire and the Mamluk Sultanate.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q139040147",
+   "name": "Siege of Landskrona Citadel",
+   "kind": "event",
+   "from": 1644,
+   "to": 1644,
+   "wp": "Siege of Landskrona Citadel",
+   "text": "The siege of Landskrona Citadel (Swedish: belägringen av Landskrona slott) occurred from 31 March to 7 April during Gustav Horn's invasion of Scania, in the Torstenson War.\nAfter Sweden went to war with Denmark in 1643, two Swedish armies invaded Denmark. One, under the command of Lennart Torstensson, invaded Jutland, while the other, led by Gustav Horn, invaded Scania. After capturing Lund and Helsingborg, Horn move",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q189212",
+   "name": "Aboriginal Tent Embassy",
+   "kind": "event",
+   "from": 1972,
+   "to": 1972,
+   "wp": "Aboriginal Tent Embassy",
+   "text": "The Aboriginal Tent Embassy is a permanent protest occupation site as a focus for representing the political rights of Aboriginal Australians and Torres Strait Islander people. Established on 26 January (Australia Day) 1972, it is the longest continuous protest for Indigenous land rights in the world.\nFirst established in 1972 under a beach umbrella as a protest against the McMahon government's approach to Indigenous",
+   "verdict": "agrees",
+   "km": 0
+  },
+  {
+   "id": "Q4587925",
+   "name": "Battle of Matrand",
+   "kind": "event",
+   "from": 1814,
+   "to": 1814,
+   "wp": "Battle of Matrand",
+   "text": "The Battle of Matrand (Norwegian: Slaget ved Matrand) was a military battle on 5 August 1814 between Norwegian and Swedish forces as part of the Swedish-Norwegian War of 1814. The battle took place near the villages of Matrand and Skotterud in Eidskog. It was the bloodiest battle of the entire war, in which the Swedes lost over 340 men, of which 270 were captured; the Norwegians lost around 50 men with 60 wounded and",
+   "verdict": "agrees"
+  }
+ ]
+}

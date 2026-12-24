@@ -1,10 +1,13 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
-import { asset, seenFrom, spanText } from "../util";
+import { asset, formatYearShort, seenFrom, spanText } from "../util";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
 import { stateUnder } from "./mapStyle";
+
+/** What lasted for centuries: its label carries no year, which would read as if it were a single event. */
+const LASTING = new Set(["ancient city", "lost city", "culture"]);
 
 /**
  * Everything drawn *above* the map canvas: realm labels, ruler and figure
@@ -724,7 +727,7 @@ export class OverlayEngine {
 
     const label = document.createElement("span");
     label.className = "ov-marker__name";
-    label.textContent = e.kind === "event" && !e.name.includes(String(Math.abs(e.startYear))) ? `${e.name}, ${Math.abs(e.startYear)}` : e.name;
+    label.textContent = e.kind === "event" && !LASTING.has(e.category ?? "") && !e.name.includes(String(Math.abs(e.startYear))) ? `${e.name}, ${formatYearShort(e.startYear)}` : e.name;
     el.appendChild(label);
 
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectEntity(e); });

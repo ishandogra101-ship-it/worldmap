@@ -1,0 +1,5079 @@
+{
+ "found": 941219,
+ "people_shown": 672034,
+ "ruler_people": 9591,
+ "wanted": {
+  "Khufu": "no start of reign; no birthplace, and no usable place of death",
+  "Sargon of Akkad": "no birthplace smaller than a country or province, and no usable place of death",
+  "Spartacus": "no birthplace smaller than a country or province, and no usable place of death",
+  "Attila": "the map shows another state holding the capital; no birthplace, and no usable place of death",
+  "Wright brothers": "the search did not find it",
+  "Kalidasa": "birth date not known",
+  "Laozi": "death date not known, or known only to within more than a century",
+  "Magna Carta": "the search did not find it",
+  "Suez Canal": "the search did not find it"
+ },
+ "ohm_shapes": 2982,
+ "people": 674109,
+ "rulers": 11666,
+ "events": 44972,
+ "pinned": 35487,
+ "kinds": {
+  "disaster or attack": 5971,
+  "battle": 13404,
+  "atrocity": 2829,
+  "disaster": 2864,
+  "military operation": 5296,
+  "siege": 3662,
+  "exploration": 1327,
+  "war": 3256,
+  "culture": 150,
+  "revolution": 2242,
+  "treaty": 1645,
+  "discovery": 569,
+  "event": 1499,
+  "ancient city": 253,
+  "lost city": 5
+ },
+ "refused": {
+  "fewer than 5 Wikipedias, and never ruled": 90569,
+  "no birthplace, and no usable place of death": 28650,
+  "fewer than 5 Wikipedias, and no reign that can be shown": 22713,
+  "no birthplace smaller than a country or province, and no usable place of death": 21603,
+  "no date": 18794,
+  "the office names no state": 13265,
+  "no English name": 13040,
+  "the map shows another state holding the capital": 9766,
+  "no place recorded": 7940,
+  "no start of reign": 5990,
+  "no birth date": 4842,
+  "another throne held at the same time, shown at the best known": 4542,
+  "no death date, and birth not known to the decade": 4230,
+  "only the country is recorded, and fewer than 10 Wikipedias": 3052,
+  "no capital recorded for that year": 2838,
+  "birth date not known": 2383,
+  "death date not known, or known only to within more than a century": 2179,
+  "no end of reign": 1731,
+  "sources give birthplaces far apart, and no usable place of death": 1187,
+  "outside the years of the map": 1085,
+  "no death date, and born too long ago to be alive": 866,
+  "the map has no state at the capital that year": 493,
+  "an office below the head of the state": 383,
+  "lived less than eight years, which the site's own check takes for a wrong date": 290,
+  "birth and death dates do not fit one life": 225,
+  "date not known, or known only to within more than a century": 189,
+  "birth date known only to within more than a century": 100,
+  "end of reign recorded as not known": 94,
+  "reign dates do not fit one life": 46,
+  "a start, but the end is recorded as not known": 32,
+  "another state's ruler is recorded in that capital at the time": 31,
+  "filed as an ancient city, but founded after 1500": 29
+ },
+ "examples": {
+  "the office names no state": [
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Rafael Correa",
+    "Q19581"
+   ],
+   [
+    "Saladin",
+    "Q8581"
+   ],
+   [
+    "Saladin",
+    "Q8581"
+   ],
+   [
+    "Suleiman the Magnificent",
+    "Q8474"
+   ],
+   [
+    "Bashar al-Assad",
+    "Q44329"
+   ],
+   [
+    "Robert Mugabe",
+    "Q10707"
+   ],
+   [
+    "Nicolás Maduro",
+    "Q58132"
+   ],
+   [
+    "Francisco Franco",
+    "Q29179"
+   ],
+   [
+    "Maxim Gorky",
+    "Q12706"
+   ],
+   [
+    "Louis XVI",
+    "Q7732"
+   ],
+   [
+    "Henry VIII",
+    "Q38370"
+   ]
+  ],
+  "no start of reign": [
+   [
+    "Napoleon",
+    "Q517"
+   ],
+   [
+    "Charlemagne",
+    "Q3044"
+   ],
+   [
+    "Charlemagne",
+    "Q3044"
+   ],
+   [
+    "Boris Yeltsin",
+    "Q34453"
+   ],
+   [
+    "Ali Khamenei",
+    "Q57336"
+   ],
+   [
+    "Hosni Mubarak",
+    "Q34105"
+   ],
+   [
+    "Gamal Abdel Nasser",
+    "Q39524"
+   ],
+   [
+    "Deng Xiaoping",
+    "Q16977"
+   ],
+   [
+    "Charles V, Holy Roman Emperor",
+    "Q32500"
+   ],
+   [
+    "Anwar Sadat",
+    "Q42013"
+   ],
+   [
+    "Lee Kuan Yew",
+    "Q131248"
+   ],
+   [
+    "Kublai Khan",
+    "Q7523"
+   ]
+  ],
+  "no birthplace, and no usable place of death": [
+   [
+    "Attila",
+    "Q36724"
+   ],
+   [
+    "Khufu",
+    "Q161904"
+   ],
+   [
+    "Djoser",
+    "Q174367"
+   ],
+   [
+    "Narmer",
+    "Q189582"
+   ],
+   [
+    "Khafre",
+    "Q199861"
+   ],
+   [
+    "Menes",
+    "Q189574"
+   ],
+   [
+    "Lady Godiva",
+    "Q106077"
+   ],
+   [
+    "Ptolemy V Epiphanes",
+    "Q39957"
+   ],
+   [
+    "Menkaure",
+    "Q200986"
+   ],
+   [
+    "Ptolemy IV Philopator",
+    "Q39595"
+   ],
+   [
+    "Den",
+    "Q151822"
+   ],
+   [
+    "Pepi II Neferkare",
+    "Q6198"
+   ]
+  ],
+  "the map shows another state holding the capital": [
+   [
+    "Napoleon",
+    "Q517"
+   ],
+   [
+    "Alexander the Great",
+    "Q8409"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Vladimir Lenin",
+    "Q1394"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ],
+   [
+    "Pope Francis",
+    "Q450675"
+   ]
+  ],
+  "no date": [
+   [
+    "Cologne",
+    "Q365"
+   ],
+   [
+    "Xi'an",
+    "Q5826"
+   ],
+   [
+    "Drought",
+    "Q43059"
+   ],
+   [
+    "Maastricht",
+    "Q1309"
+   ],
+   [
+    "Calais",
+    "Q6454"
+   ],
+   [
+    "Palmyra",
+    "Q5747"
+   ],
+   [
+    "Chernobyl",
+    "Q129677"
+   ],
+   [
+    "Nineveh",
+    "Q5680"
+   ],
+   [
+    "Olympia, Greece",
+    "Q38888"
+   ],
+   [
+    "Larissa",
+    "Q178405"
+   ],
+   [
+    "Delphi",
+    "Q75459"
+   ],
+   [
+    "Sidon",
+    "Q163490"
+   ]
+  ],
+  "fewer than 5 Wikipedias, and no reign that can be shown": [
+   [
+    "Yu Chenglong",
+    "Q10880610"
+   ],
+   [
+    "Romildo Magalhães",
+    "Q10364280"
+   ],
+   [
+    "Otto of Hesse",
+    "Q104100"
+   ],
+   [
+    "Nguyễn Lương Bằng",
+    "Q10799268"
+   ],
+   [
+    "Neudo Ribeiro Campos",
+    "Q10336446"
+   ],
+   [
+    "Mạc Tử Sinh",
+    "Q10796472"
+   ],
+   [
+    "Jackson Barreto",
+    "Q10304754"
+   ],
+   [
+    "Heinrich von Bibra",
+    "Q103602"
+   ],
+   [
+    "Catugnatus",
+    "Q10986810"
+   ],
+   [
+    "Busso X von Alvensleben",
+    "Q1017726"
+   ],
+   [
+    "André Ebanks",
+    "Q109772130"
+   ],
+   [
+    "Aleksey Podivilov",
+    "Q109492560"
+   ]
+  ],
+  "no birthplace smaller than a country or province, and no usable place of death": [
+   [
+    "Nagarjuna",
+    "Q171195"
+   ],
+   [
+    "Aristophanes",
+    "Q43353"
+   ],
+   [
+    "Strabo",
+    "Q45936"
+   ],
+   [
+    "Tacitus",
+    "Q2161"
+   ],
+   [
+    "Saint George",
+    "Q48438"
+   ],
+   [
+    "Spartacus",
+    "Q83406"
+   ],
+   [
+    "Katrina Kaif",
+    "Q9550"
+   ],
+   [
+    "Batu Khan",
+    "Q175138"
+   ],
+   [
+    "Sargon of Akkad",
+    "Q199461"
+   ],
+   [
+    "Mencius",
+    "Q188903"
+   ],
+   [
+    "Boudica",
+    "Q184634"
+   ],
+   [
+    "Suetonius",
+    "Q10133"
+   ]
+  ],
+  "death date not known, or known only to within more than a century": [
+   [
+    "Laozi",
+    "Q9333"
+   ],
+   [
+    "Pontius Pilate",
+    "Q17131"
+   ],
+   [
+    "Croesus",
+    "Q184462"
+   ],
+   [
+    "Manetho",
+    "Q174380"
+   ],
+   [
+    "Anne Bonny",
+    "Q231549"
+   ],
+   [
+    "Abraham in Islam",
+    "Q1768161"
+   ],
+   [
+    "Hosea",
+    "Q665541"
+   ],
+   [
+    "Tokizo Ichihashi",
+    "Q2155577"
+   ],
+   [
+    "Junji Nishikawa",
+    "Q2314003"
+   ],
+   [
+    "Naram-Sin of Akkad",
+    "Q297506"
+   ],
+   [
+    "Justin",
+    "Q210853"
+   ],
+   [
+    "Kapila",
+    "Q574355"
+   ]
+  ],
+  "no place recorded": [
+   [
+    "Crusades",
+    "Q12546"
+   ],
+   [
+    "Vedas",
+    "Q39950"
+   ],
+   [
+    "Scramble for Africa",
+    "Q179848"
+   ],
+   [
+    "Kyoto Protocol",
+    "Q47359"
+   ],
+   [
+    "Geneva Conventions",
+    "Q133536"
+   ],
+   [
+    "2008 financial crisis",
+    "Q896666"
+   ],
+   [
+    "Nativity of Jesus",
+    "Q51628"
+   ],
+   [
+    "Antarctic Treaty System",
+    "Q182814"
+   ],
+   [
+    "War on terror",
+    "Q185729"
+   ],
+   [
+    "Sykes–Picot Agreement",
+    "Q211674"
+   ],
+   [
+    "CITES",
+    "Q191836"
+   ],
+   [
+    "North American Free Trade Agreement",
+    "Q181574"
+   ]
+  ],
+  "no English name": [
+   [
+    "Q4126355",
+    "Q4126355"
+   ],
+   [
+    "Q2394287",
+    "Q2394287"
+   ],
+   [
+    "Q672119",
+    "Q672119"
+   ],
+   [
+    "Q655929",
+    "Q655929"
+   ],
+   [
+    "Q646385",
+    "Q646385"
+   ],
+   [
+    "Q471407",
+    "Q471407"
+   ],
+   [
+    "Q2074725",
+    "Q2074725"
+   ],
+   [
+    "Q200990",
+    "Q200990"
+   ],
+   [
+    "Q1662693",
+    "Q1662693"
+   ],
+   [
+    "Q1290550",
+    "Q1290550"
+   ],
+   [
+    "Q12240739",
+    "Q12240739"
+   ],
+   [
+    "Q880694",
+    "Q880694"
+   ]
+  ],
+  "an office below the head of the state": [
+   [
+    "Mao Zedong",
+    "Q5816"
+   ],
+   [
+    "Valentina Tereshkova",
+    "Q44371"
+   ],
+   [
+    "Harald V",
+    "Q57287"
+   ],
+   [
+    "Francesco Cossiga",
+    "Q1230"
+   ],
+   [
+    "Haakon VIII",
+    "Q165241"
+   ],
+   [
+    "John Ruskin",
+    "Q179126"
+   ],
+   [
+    "Lavrentiy Beria",
+    "Q141829"
+   ],
+   [
+    "Hua Guofeng",
+    "Q41570"
+   ],
+   [
+    "Mikhail Kalinin",
+    "Q229828"
+   ],
+   [
+    "Frederick I of Prussia",
+    "Q151826"
+   ],
+   [
+    "Miguel Primo de Rivera",
+    "Q192894"
+   ],
+   [
+    "Augustus II the Strong",
+    "Q53437"
+   ]
+  ],
+  "only the country is recorded, and fewer than 10 Wikipedias": [
+   [
+    "Treaty of Fontainebleau",
+    "Q3487327"
+   ],
+   [
+    "Treaty of Almizra",
+    "Q2984671"
+   ],
+   [
+    "Soga–Mononobe conflict",
+    "Q534720"
+   ],
+   [
+    "Polish–Soviet border agreement of August 1945",
+    "Q9348145"
+   ],
+   [
+    "Operation Peter Pan",
+    "Q2062309"
+   ],
+   [
+    "Narváez expedition",
+    "Q1277677"
+   ],
+   [
+    "Hurricane Debby",
+    "Q128430420"
+   ],
+   [
+    "French conquest of Vietnam",
+    "Q10747195"
+   ],
+   [
+    "Food security in Malawi",
+    "Q6741492"
+   ],
+   [
+    "Child euthanasia in Nazi Germany",
+    "Q1741723"
+   ],
+   [
+    "2010 Israel–Lebanon border clash",
+    "Q3241153"
+   ],
+   [
+    "2006 Ivory Coast toxic waste dump",
+    "Q3354342"
+   ]
+  ],
+  "no end of reign": [
+   [
+    "Joseph Stalin",
+    "Q855"
+   ],
+   [
+    "Charlemagne",
+    "Q3044"
+   ],
+   [
+    "14th Dalai Lama",
+    "Q17293"
+   ],
+   [
+    "George III",
+    "Q127318"
+   ],
+   [
+    "Frederick the Great",
+    "Q33550"
+   ],
+   [
+    "Otto the Great",
+    "Q43915"
+   ],
+   [
+    "George IV",
+    "Q130586"
+   ],
+   [
+    "George II of Great Britain",
+    "Q131981"
+   ],
+   [
+    "George I of Great Britain",
+    "Q130805"
+   ],
+   [
+    "Pepin the Short",
+    "Q81212"
+   ],
+   [
+    "Hürrem Sultan",
+    "Q255809"
+   ],
+   [
+    "Frederick II, Holy Roman Emperor",
+    "Q130221"
+   ]
+  ],
+  "no birth date": [
+   [
+    "Pope Julius I",
+    "Q103101"
+   ],
+   [
+    "Arjuna",
+    "Q185790"
+   ],
+   [
+    "Pope John III",
+    "Q103260"
+   ],
+   [
+    "Jesus in Islam",
+    "Q51664"
+   ],
+   [
+    "Semiramis",
+    "Q103960"
+   ],
+   [
+    "Hor-Aha",
+    "Q106771"
+   ],
+   [
+    "Zodiac Killer",
+    "Q218148"
+   ],
+   [
+    "Merlin",
+    "Q188044"
+   ],
+   [
+    "Andrey Markov",
+    "Q176659"
+   ],
+   [
+    "Nabopolassar",
+    "Q273514"
+   ],
+   [
+    "Hermes Trismegistus",
+    "Q192358"
+   ],
+   [
+    "Hua Mulan",
+    "Q743170"
+   ]
+  ],
+  "sources give birthplaces far apart, and no usable place of death": [
+   [
+    "Ronaldo",
+    "Q529207"
+   ],
+   [
+    "Democritus",
+    "Q41980"
+   ],
+   [
+    "Hilary Swank",
+    "Q93187"
+   ],
+   [
+    "Juanes",
+    "Q43189"
+   ],
+   [
+    "Viggo Mortensen",
+    "Q171363"
+   ],
+   [
+    "Keylor Navas",
+    "Q969423"
+   ],
+   [
+    "Shawn Mendes",
+    "Q17198340"
+   ],
+   [
+    "Jensen Huang",
+    "Q305177"
+   ],
+   [
+    "Austen Chamberlain",
+    "Q188999"
+   ],
+   [
+    "Garbiñe Muguruza",
+    "Q34276"
+   ],
+   [
+    "Bear Grylls",
+    "Q485365"
+   ],
+   [
+    "Paul Breitner",
+    "Q44458"
+   ]
+  ],
+  "outside the years of the map": [
+   [
+    "2026 Iran war",
+    "Q138503695"
+   ],
+   [
+    "Thebes, Egypt",
+    "Q101583"
+   ],
+   [
+    "Uruk",
+    "Q168518"
+   ],
+   [
+    "2026 United States intervention in Venezuela",
+    "Q137671016"
+   ],
+   [
+    "2025 Myanmar earthquake",
+    "Q133574091"
+   ],
+   [
+    "Twelve-Day War",
+    "Q134900605"
+   ],
+   [
+    "Artemis II",
+    "Q16947045"
+   ],
+   [
+    "Knossos",
+    "Q173527"
+   ],
+   [
+    "Çatalhöyük",
+    "Q192522"
+   ],
+   [
+    "2025–2026 Iranian protests",
+    "Q137612545"
+   ],
+   [
+    "2026 Nepal–Tibet floods",
+    "Q141182413"
+   ],
+   [
+    "Kish",
+    "Q132272"
+   ]
+  ],
+  "birth date not known": [
+   [
+    "Kalidasa",
+    "Q7011"
+   ],
+   [
+    "Rama",
+    "Q160213"
+   ],
+   [
+    "Luke the Evangelist",
+    "Q128538"
+   ],
+   [
+    "Jack the Ripper",
+    "Q43963"
+   ],
+   [
+    "Pope Urban I",
+    "Q125631"
+   ],
+   [
+    "Pope Hyginus",
+    "Q80604"
+   ],
+   [
+    "Pope Eleutherius",
+    "Q101090"
+   ],
+   [
+    "Pope Victor I",
+    "Q127989"
+   ],
+   [
+    "Pope Telesphorus",
+    "Q81647"
+   ],
+   [
+    "Pope Pontian",
+    "Q132113"
+   ],
+   [
+    "Pope Zephyrinus",
+    "Q101306"
+   ],
+   [
+    "Pope Callixtus I",
+    "Q122376"
+   ]
+  ],
+  "no capital recorded for that year": [
+   [
+    "Napoleon",
+    "Q517"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Mustafa Kemal Atatürk",
+    "Q5152"
+   ],
+   [
+    "Mustafa Kemal Atatürk",
+    "Q5152"
+   ],
+   [
+    "Joseph Stalin",
+    "Q855"
+   ],
+   [
+    "Charlemagne",
+    "Q3044"
+   ],
+   [
+    "Mikhail Gorbachev",
+    "Q30487"
+   ],
+   [
+    "Mikhail Gorbachev",
+    "Q30487"
+   ],
+   [
+    "Saladin",
+    "Q8581"
+   ],
+   [
+    "Nikita Khrushchev",
+    "Q35314"
+   ]
+  ],
+  "no death date, and birth not known to the decade": [
+   [
+    "Tank Man",
+    "Q58682"
+   ],
+   [
+    "Takashi Kawanishi",
+    "Q2313898"
+   ],
+   [
+    "Mari Miyamoto",
+    "Q50378377"
+   ],
+   [
+    "Kazuko Hironaka",
+    "Q50375379"
+   ],
+   [
+    "Miki Sugawara",
+    "Q50378239"
+   ],
+   [
+    "Yaśodharā",
+    "Q466572"
+   ],
+   [
+    "Terumi Nagae",
+    "Q50377927"
+   ],
+   [
+    "Minako Takashima",
+    "Q50377925"
+   ],
+   [
+    "Etsuko Tahara",
+    "Q50377941"
+   ],
+   [
+    "Akiko Hayakawa",
+    "Q50375120"
+   ],
+   [
+    "Tsugumi Ohba",
+    "Q558858"
+   ],
+   [
+    "Achal Prabhala",
+    "Q1053173"
+   ]
+  ],
+  "date not known, or known only to within more than a century": [
+   [
+    "Jerusalem",
+    "Q1218"
+   ],
+   [
+    "Athens",
+    "Q1524"
+   ],
+   [
+    "Damascus",
+    "Q3766"
+   ],
+   [
+    "Babylon",
+    "Q5684"
+   ],
+   [
+    "Memphis, Egypt",
+    "Q5715"
+   ],
+   [
+    "Susa",
+    "Q180773"
+   ],
+   [
+    "Neolithic Revolution",
+    "Q180548"
+   ],
+   [
+    "World War III",
+    "Q363"
+   ],
+   [
+    "Ugarit",
+    "Q191369"
+   ],
+   [
+    "Heliopolis",
+    "Q191687"
+   ],
+   [
+    "Jōmon period",
+    "Q52824"
+   ],
+   [
+    "Acheulean",
+    "Q210774"
+   ]
+  ],
+  "no death date, and born too long ago to be alive": [
+   [
+    "Takashi Kasahara",
+    "Q2313954"
+   ],
+   [
+    "Nobuyuki Kato",
+    "Q2535723"
+   ],
+   [
+    "Ko Arima",
+    "Q661449"
+   ],
+   [
+    "Koji Miyata",
+    "Q600398"
+   ],
+   [
+    "Ida Vitale",
+    "Q3076374"
+   ],
+   [
+    "Brenda Milner",
+    "Q468228"
+   ],
+   [
+    "Parashara",
+    "Q2668205"
+   ],
+   [
+    "Harthacnut I of Denmark",
+    "Q442876"
+   ],
+   [
+    "Ray Anthony",
+    "Q1971146"
+   ],
+   [
+    "Guillermo Rodríguez",
+    "Q728490"
+   ],
+   [
+    "Naomi Whitehead",
+    "Q130629627"
+   ],
+   [
+    "Lady Sun",
+    "Q283993"
+   ]
+  ],
+  "lived less than eight years, which the site's own check takes for a wrong date": [
+   [
+    "Prince Louis of Wales",
+    "Q38668629"
+   ],
+   [
+    "Prince Archie of Sussex",
+    "Q62938826"
+   ],
+   [
+    "Princess Lilibet of Sussex",
+    "Q107125551"
+   ],
+   [
+    "Clovis III",
+    "Q595053"
+   ],
+   [
+    "Prince Charles of Luxembourg",
+    "Q93839274"
+   ],
+   [
+    "Alan Kurdi",
+    "Q20900441"
+   ],
+   [
+    "Ibrahim ibn Muhammad",
+    "Q3505301"
+   ],
+   [
+    "Rosalia Lombardo",
+    "Q286587"
+   ],
+   [
+    "Mahmud I",
+    "Q1252100"
+   ],
+   [
+    "Emperor Chong of Han",
+    "Q7292"
+   ],
+   [
+    "Qasim ibn Muhammad",
+    "Q784324"
+   ],
+   [
+    "Francis Hyacinth, Duke of Savoy",
+    "Q472186"
+   ]
+  ],
+  "filed as an ancient city, but founded after 1500": [
+   [
+    "Eilat",
+    "Q134762"
+   ],
+   [
+    "Gus-Khrustalny",
+    "Q134735"
+   ],
+   [
+    "Ciudad Perdida",
+    "Q1094367"
+   ],
+   [
+    "Aten",
+    "Q106427400"
+   ],
+   [
+    "Nea Paphos",
+    "Q12065255"
+   ],
+   [
+    "Elephantaria in Mauretania",
+    "Q1328178"
+   ],
+   [
+    "Pueblo de Los Ángeles",
+    "Q3410547"
+   ],
+   [
+    "Phú Xuân",
+    "Q2234243"
+   ],
+   [
+    "La Imperial, Chile",
+    "Q3440349"
+   ],
+   [
+    "Cynus",
+    "Q5200184"
+   ],
+   [
+    "Castra Galbae",
+    "Q955104"
+   ],
+   [
+    "Palaeopolis in Pamphylia",
+    "Q1273347"
+   ]
+  ],
+  "birth and death dates do not fit one life": [
+   [
+    "Krishna",
+    "Q42891"
+   ],
+   [
+    "Jeanne Calment",
+    "Q182260"
+   ],
+   [
+    "Emperor Jimmu",
+    "Q200188"
+   ],
+   [
+    "Nynetjer",
+    "Q151824"
+   ],
+   [
+    "Emma Morano",
+    "Q3724649"
+   ],
+   [
+    "Ur-Nammu",
+    "Q297417"
+   ],
+   [
+    "Seth-Peribsen",
+    "Q310878"
+   ],
+   [
+    "Jiroemon Kimura",
+    "Q550149"
+   ],
+   [
+    "Tan'gun",
+    "Q549567"
+   ],
+   [
+    "Kane Tanaka",
+    "Q29441888"
+   ],
+   [
+    "Lucile Randon",
+    "Q28105001"
+   ],
+   [
+    "Nabi Tajima",
+    "Q17686907"
+   ]
+  ],
+  "reign dates do not fit one life": [
+   [
+    "Sobhuza II",
+    "Q379576"
+   ],
+   [
+    "Iry-Hor",
+    "Q314809"
+   ],
+   [
+    "Emperor Nintoku",
+    "Q313119"
+   ],
+   [
+    "Zhuanxu",
+    "Q198180"
+   ],
+   [
+    "Aksel V. Johannesen",
+    "Q556712"
+   ],
+   [
+    "Puzur-Ashur I",
+    "Q2493427"
+   ],
+   [
+    "Dudley Senanayake",
+    "Q1150570"
+   ],
+   [
+    "Andragoras",
+    "Q456935"
+   ],
+   [
+    "Hugh IV of Cyprus",
+    "Q712809"
+   ],
+   [
+    "Ashur-shaduni",
+    "Q649222"
+   ],
+   [
+    "Zoskales",
+    "Q2736541"
+   ],
+   [
+    "Suro of Geumgwan Gaya",
+    "Q496836"
+   ]
+  ],
+  "end of reign recorded as not known": [
+   [
+    "Georgy Malenkov",
+    "Q180588"
+   ],
+   [
+    "Nadezhda Krupskaya",
+    "Q215637"
+   ],
+   [
+    "Tabaré Vázquez",
+    "Q9099"
+   ],
+   [
+    "Semyon Budyonny",
+    "Q242474"
+   ],
+   [
+    "Andrei Zhdanov",
+    "Q207879"
+   ],
+   [
+    "Vasily Blyukher",
+    "Q48129"
+   ],
+   [
+    "Kamla Persad-Bissessar",
+    "Q57712"
+   ],
+   [
+    "Alfonso II of Aragon",
+    "Q299156"
+   ],
+   [
+    "Algirdas",
+    "Q336754"
+   ],
+   [
+    "Amanishakheto",
+    "Q275888"
+   ],
+   [
+    "Mir Jafar Baghirov",
+    "Q1613935"
+   ],
+   [
+    "Nyam-Osoryn Uchral",
+    "Q110962738"
+   ]
+  ],
+  "the map has no state at the capital that year": [
+   [
+    "Muhammad",
+    "Q9458"
+   ],
+   [
+    "Muhammad",
+    "Q9458"
+   ],
+   [
+    "Muhammad",
+    "Q9458"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Elizabeth II",
+    "Q9682"
+   ],
+   [
+    "Charles III",
+    "Q43274"
+   ]
+  ],
+  "a start, but the end is recorded as not known": [
+   [
+    "Late antiquity",
+    "Q217050"
+   ],
+   [
+    "Bell Beaker culture",
+    "Q470867"
+   ],
+   [
+    "Chalcedon",
+    "Q337381"
+   ],
+   [
+    "2026 Ebola epidemic",
+    "Q139821980"
+   ],
+   [
+    "Three Hundred and Thirty Five Years' War",
+    "Q1054482"
+   ],
+   [
+    "Satsuma Rebellion",
+    "Q714820"
+   ],
+   [
+    "Illyrian Wars",
+    "Q154552"
+   ],
+   [
+    "Kunda culture",
+    "Q1469830"
+   ],
+   [
+    "Philippine drug war",
+    "Q25830856"
+   ],
+   [
+    "Russian occupation of Crimea",
+    "Q15859754"
+   ],
+   [
+    "Yarmukian culture",
+    "Q2915635"
+   ],
+   [
+    "Talaiotic culture",
+    "Q530894"
+   ]
+  ],
+  "birth date known only to within more than a century": [
+   [
+    "Pope Eusebius",
+    "Q160514"
+   ],
+   [
+    "Ötzi",
+    "Q171291"
+   ],
+   [
+    "Li Ching-Yuen",
+    "Q304690"
+   ],
+   [
+    "Vātsyāyana",
+    "Q380234"
+   ],
+   [
+    "Senakhtenre Ahmose",
+    "Q31730"
+   ],
+   [
+    "Shoshenq II",
+    "Q708340"
+   ],
+   [
+    "Ubba",
+    "Q1370586"
+   ],
+   [
+    "Gaius Julius Solinus",
+    "Q520487"
+   ],
+   [
+    "Thutmose",
+    "Q281100"
+   ],
+   [
+    "Lindow Man",
+    "Q454667"
+   ],
+   [
+    "Babrius",
+    "Q455523"
+   ],
+   [
+    "Sponsianus",
+    "Q715237"
+   ]
+  ],
+  "another state's ruler is recorded in that capital at the time": [
+   [
+    "Ptolemy I Soter",
+    "Q168261"
+   ],
+   [
+    "Empress Matilda",
+    "Q150872"
+   ],
+   [
+    "Abd Allah ibn al-Zubayr",
+    "Q307665"
+   ],
+   [
+    "Yu the Great",
+    "Q627784"
+   ],
+   [
+    "Atossa",
+    "Q233359"
+   ],
+   [
+    "George III of Georgia",
+    "Q542017"
+   ],
+   [
+    "Boris Skossyreff",
+    "Q176731"
+   ],
+   [
+    "Hari Singh",
+    "Q12446053"
+   ],
+   [
+    "King Dao of Zhou",
+    "Q1185205"
+   ],
+   [
+    "Ibn al-Ash'ath",
+    "Q2820911"
+   ],
+   [
+    "Nu'man ibn Bashir",
+    "Q12194428"
+   ],
+   [
+    "Husayn ibn Numayr al-Sakuni",
+    "Q3023493"
+   ]
+  ]
+ },
+ "clashes": [
+  [
+   223,
+   "Napoleon",
+   "Kingdom of Italy",
+   "Pavia",
+   1809,
+   "Kingdom of Italy (Napoleonic)"
+  ],
+  [
+   223,
+   "Alexander the Great",
+   "Egyptian Empire",
+   "Thebes",
+   -327,
+   "Macedonian Empire"
+  ],
+  [
+   216,
+   "Elizabeth II",
+   "Isle of Man",
+   "Douglas",
+   1987,
+   "United Kingdom"
+  ],
+  [
+   216,
+   "Elizabeth II",
+   "Gibraltar",
+   "Gibraltar",
+   1987,
+   "Kingdom of Spain"
+  ],
+  [
+   216,
+   "Elizabeth II",
+   "Alberta",
+   "Edmonton",
+   1987,
+   "Canada"
+  ],
+  [
+   213,
+   "Vladimir Lenin",
+   "Russia",
+   "Moscow",
+   1920,
+   "Republics of the Soviet Union"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Vatican City",
+   "Vatican City",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   184,
+   "Pope Francis",
+   "Papal States",
+   "Rome",
+   2018,
+   "Republic of Italy"
+  ],
+  [
+   176,
+   "Charles de Gaulle",
+   "France",
+   "Paris",
+   1945,
+   "French Fourth Republic"
+  ],
+  [
+   164,
+   "Otto von Bismarck",
+   "Prussia",
+   "Berlin",
+   1881,
+   "German Empire"
+  ],
+  [
+   164,
+   "Otto von Bismarck",
+   "Prussia",
+   "Berlin",
+   1867,
+   "North German Confederation"
+  ],
+  [
+   163,
+   "Charles III",
+   "Saskatchewan",
+   "Regina",
+   2023,
+   "Canada"
+  ],
+  [
+   163,
+   "Charles III",
+   "Prince Edward Island",
+   "Charlottetown",
+   2023,
+   "Canada"
+  ],
+  [
+   163,
+   "Charles III",
+   "Nova Scotia",
+   "Halifax",
+   2024,
+   "Canada"
+  ],
+  [
+   163,
+   "Charles III",
+   "New Brunswick",
+   "Fredericton",
+   2023,
+   "Canada"
+  ],
+  [
+   163,
+   "Charles III",
+   "Isle of Man",
+   "Douglas",
+   2023,
+   "United Kingdom"
+  ],
+  [
+   163,
+   "Charles III",
+   "Gibraltar",
+   "Gibraltar",
+   2023,
+   "Kingdom of Spain"
+  ],
+  [
+   163,
+   "Charles III",
+   "Alberta",
+   "Edmonton",
+   2023,
+   "Canada"
+  ],
+  [
+   161,
+   "Elizabeth I",
+   "Kingdom of Ireland",
+   "Dublin",
+   1580,
+   "Kingdom of Leinster"
+  ],
+  [
+   155,
+   "Simón Bolívar",
+   "Venezuela",
+   "Caracas",
+   1813,
+   "Spanish Empire"
+  ],
+  [
+   155,
+   "Benito Mussolini",
+   "Italian Social Republic",
+   "Rome",
+   1944,
+   "Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Vatican City",
+   "Vatican City",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   153,
+   "Pope John Paul II",
+   "Papal States",
+   "Rome",
+   1991,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Vatican City",
+   "Vatican City",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   151,
+   "Pope Benedict XVI",
+   "Papal States",
+   "Rome",
+   2009,
+   "Republic of Italy"
+  ],
+  [
+   150,
+   "Narendra Modi",
+   "Gujarat",
+   "Gandhinagar",
+   2007,
+   "Republic of India"
+  ],
+  [
+   149,
+   "Saladin",
+   "Diyar Bakr",
+   "Silvan",
+   1189,
+   "Zengid Dynasty"
+  ],
+  [
+   148,
+   "Woodrow Wilson",
+   "New Jersey",
+   "Trenton",
+   1912,
+   "United States of America"
+  ],
+  [
+   130,
+   "Saint Peter",
+   "Papal States",
+   "Rome",
+   50,
+   "Roman Empire"
+  ],
+  [
+   128,
+   "Ho Chi Minh",
+   "Vietnam",
+   "Hanoi",
+   1950,
+   "North Vietnam"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1998,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1998,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1998,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1996,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1996,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1996,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Yasser Arafat",
+   "Palestine",
+   "Ramallah",
+   1996,
+   "State of Israel"
+  ],
+  [
+   125,
+   "Chiang Kai-shek",
+   "Republic of China",
+   "Ch'ung-ch'ing",
+   1945,
+   "China"
+  ],
+  [
+   116,
+   "Pol Pot",
+   "Democratic Kampuchea",
+   "Phnom Penh",
+   1972,
+   "Cambodia"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Vatican City",
+   "Vatican City",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Pope John Paul I",
+   "Papal States",
+   "Rome",
+   1978,
+   "Republic of Italy"
+  ],
+  [
+   115,
+   "Leonid Brezhnev",
+   "Kazakh Soviet Socialist Republic",
+   "Almaty",
+   1955,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Vatican City",
+   "Vatican City",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Pope John XXIII",
+   "Papal States",
+   "Rome",
+   1960,
+   "Republic of Italy"
+  ],
+  [
+   114,
+   "Nicholas II",
+   "Crown of the Kingdom of Poland",
+   "Warsaw",
+   1905,
+   "Russian Empire"
+  ],
+  [
+   111,
+   "Helmut Kohl",
+   "Rhineland-Palatinate",
+   "Mainz",
+   1972,
+   "Federal Republic of Germany"
+  ],
+  [
+   111,
+   "Helmut Kohl",
+   "Rhineland-Palatinate",
+   "Mainz",
+   1972,
+   "Federal Republic of Germany"
+  ],
+  [
+   111,
+   "Helmut Kohl",
+   "Germany",
+   "Berlin",
+   1990,
+   "West Berlin"
+  ],
+  [
+   111,
+   "Helmut Kohl",
+   "Germany",
+   "Berlin",
+   1990,
+   "West Berlin"
+  ],
+  [
+   111,
+   "George VI",
+   "Alberta",
+   "Edmonton",
+   1944,
+   "Canada"
+  ],
+  [
+   111,
+   "Gamal Abdel Nasser",
+   "Egypt",
+   "Cairo",
+   1960,
+   "Republic of Egypt"
+  ],
+  [
+   110,
+   "Pope Paul VI",
+   "Papal States",
+   "Rome",
+   1970,
+   "Republic of Italy"
+  ],
+  [
+   110,
+   "Napoleon III",
+   "France",
+   "Paris",
+   1850,
+   "Second French Empire"
+  ],
+  [
+   110,
+   "Napoleon III",
+   "First French Empire",
+   "Paris",
+   1861,
+   "Second French Empire"
+  ],
+  [
+   110,
+   "Henry VIII",
+   "Kingdom of Ireland",
+   "Dublin",
+   1544,
+   "Kingdom of Leinster"
+  ],
+  [
+   109,
+   "Gerhard Schröder",
+   "Lower Saxony",
+   "Hanover",
+   1994,
+   "Federal Republic of Germany"
+  ],
+  [
+   109,
+   "Gerhard Schröder",
+   "Lower Saxony",
+   "Hanover",
+   1994,
+   "Federal Republic of Germany"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1959,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1959,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1959,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1959,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1951,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1951,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1951,
+   "Palestinians"
+  ],
+  [
+   109,
+   "David Ben-Gurion",
+   "Israel",
+   "Jerusalem",
+   1951,
+   "Palestinians"
+  ],
+  [
+   108,
+   "Wilhelm II",
+   "Kingdom of Prussia",
+   "Berlin",
+   1903,
+   "German Empire"
+  ],
+  [
+   108,
+   "Charles V, Holy Roman Emperor",
+   "Principality of Girona",
+   "Girona",
+   1536,
+   "Kingdom of Spain"
+  ],
+  [
+   108,
+   "Charles V, Holy Roman Emperor",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1536,
+   "Kingdom of Spain"
+  ],
+  [
+   106,
+   "Attila",
+   "Hunnic Empire",
+   "Pannonia",
+   444,
+   "Western Roman Empire"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Vatican City",
+   "Vatican City",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   105,
+   "Pope Pius XII",
+   "Papal States",
+   "Rome",
+   1948,
+   "Republic of Italy"
+  ],
+  [
+   104,
+   "Haile Selassie",
+   "Ethiopian Empire",
+   "Addis Ababa",
+   1952,
+   "Ethiopian–Eritrean Federation"
+  ],
+  [
+   103,
+   "Joseph Goebbels",
+   "Germany",
+   "Berlin",
+   1945,
+   "Allied-occupied Berlin"
+  ],
+  [
+   103,
+   "Darius the Great",
+   "Egyptian Empire",
+   "Thebes",
+   -504,
+   "Achaemenid Empire"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Vatican City",
+   "Vatican City",
+   1934,
+   "Kingdom of Italy"
+  ],
+  [
+   102,
+   "Pope Pius XI",
+   "Papal States",
+   "Rome",
+   1930,
+   "Kingdom of Italy"
+  ],
+  [
+   100,
+   "Margrethe II",
+   "Greenland",
+   "Nuuk",
+   1998,
+   "Denmark"
+  ],
+  [
+   100,
+   "Margrethe II",
+   "Faroe Islands",
+   "Tórshavn",
+   1998,
+   "Denmark"
+  ],
+  [
+   100,
+   "George V",
+   "Alberta",
+   "Edmonton",
+   1923,
+   "Dominion of Canada"
+  ],
+  [
+   99,
+   "Pope Benedict XV",
+   "Papal States",
+   "Rome",
+   1918,
+   "Italy"
+  ],
+  [
+   98,
+   "Pope Pius X",
+   "Papal States",
+   "Rome",
+   1908,
+   "Kingdom of Italy"
+  ],
+  [
+   98,
+   "Philip II of Spain",
+   "Principality of Girona",
+   "Girona",
+   1577,
+   "Kingdom of Spain"
+  ],
+  [
+   98,
+   "Philip II of Spain",
+   "Portuguese Empire",
+   "Lisbon",
+   1589,
+   "Kingdom of Portugal"
+  ],
+  [
+   98,
+   "Philip II of Spain",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1577,
+   "Kingdom of Spain"
+  ],
+  [
+   98,
+   "Philip II of Spain",
+   "Kingdom of Ireland",
+   "Dublin",
+   1556,
+   "Kingdom of Leinster"
+  ],
+  [
+   98,
+   "Edward VIII",
+   "Alberta",
+   "Edmonton",
+   1936,
+   "Canada"
+  ],
+  [
+   98,
+   "Edward VII",
+   "Alberta",
+   "Edmonton",
+   1907,
+   "Dominion of Canada"
+  ],
+  [
+   97,
+   "Nursultan Nazarbayev",
+   "Kazakh Soviet Socialist Republic",
+   "Almaty",
+   1990,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   97,
+   "Nursultan Nazarbayev",
+   "Kazakh Soviet Socialist Republic",
+   "Almaty",
+   1986,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   96,
+   "Pope Linus",
+   "Papal States",
+   "Rome",
+   73,
+   "Roman Empire"
+  ],
+  [
+   96,
+   "Clement",
+   "Papal States",
+   "Rome",
+   93,
+   "Roman Empire"
+  ],
+  [
+   95,
+   "Pope Gregory I",
+   "Papal States",
+   "Rome",
+   597,
+   "Eastern Roman Empire"
+  ],
+  [
+   95,
+   "George III",
+   "Kingdom of Hanover",
+   "Hanover",
+   1817,
+   "German Confederation"
+  ],
+  [
+   94,
+   "Pope Leo XIII",
+   "Papal States",
+   "Rome",
+   1890,
+   "Kingdom of Italy"
+  ],
+  [
+   93,
+   "Mary I",
+   "Kingdom of Ireland",
+   "Dublin",
+   1555,
+   "Kingdom of Leinster"
+  ],
+  [
+   93,
+   "Maria Theresa",
+   "Kingdom of Bohemia",
+   "Prague",
+   1760,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   92,
+   "Alfred the Great",
+   "Kingdom of England",
+   "Winchester",
+   885,
+   "Kingdom of Wessex"
+  ],
+  [
+   90,
+   "Matteo Renzi",
+   "Province of Florence",
+   "Florence",
+   2006,
+   "Republic of Italy"
+  ],
+  [
+   89,
+   "William IV",
+   "Kingdom of Hanover",
+   "Hanover",
+   1833,
+   "British Empire"
+  ],
+  [
+   89,
+   "William IV",
+   "Kingdom of Hanover",
+   "Hanover",
+   1833,
+   "British Empire"
+  ],
+  [
+   89,
+   "Pope Anacletus",
+   "Papal States",
+   "Rome",
+   81,
+   "Roman Empire"
+  ],
+  [
+   89,
+   "Louis XIII",
+   "Kingdom of Navarre beyond the Pyrenees",
+   "Saint-Jean-Pied-de-Port",
+   1613,
+   "Kingdom of France"
+  ],
+  [
+   89,
+   "Henry IV of France",
+   "Kingdom of Navarre beyond the Pyrenees",
+   "Saint-Jean-Pied-de-Port",
+   1591,
+   "House of Bourbon"
+  ],
+  [
+   88,
+   "Theodosius I",
+   "Byzantine Empire",
+   "Constantinople",
+   387,
+   "Roman Empire"
+  ],
+  [
+   88,
+   "Slobodan Milošević",
+   "Socialist Federal Republic of Yugoslavia",
+   "Belgrade",
+   1998,
+   "Yugoslavia"
+  ],
+  [
+   88,
+   "Slobodan Milošević",
+   "Serbia",
+   "Belgrade",
+   1993,
+   "Yugoslavia"
+  ],
+  [
+   88,
+   "Paul I of Russia",
+   "Sovereign Military Order of Malta",
+   "Palazzo Malta",
+   1799,
+   "Revolutionary Roman Republic"
+  ],
+  [
+   88,
+   "Franz Joseph I",
+   "Kingdom of Bohemia",
+   "Prague",
+   1882,
+   "Austria-Hungary"
+  ],
+  [
+   88,
+   "Edward VI",
+   "Kingdom of Ireland",
+   "Dublin",
+   1550,
+   "Kingdom of Leinster"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2016,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2014,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2014,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2014,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2003,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2003,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2003,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Mahmoud Abbas",
+   "Palestine",
+   "Ramallah",
+   2003,
+   "State of Israel"
+  ],
+  [
+   87,
+   "Carles Puigdemont",
+   "Catalonia",
+   "Barcelona",
+   2021,
+   "Kingdom of Spain"
+  ],
+  [
+   87,
+   "Carles Puigdemont",
+   "Catalonia",
+   "Barcelona",
+   2016,
+   "Kingdom of Spain"
+  ],
+  [
+   86,
+   "Otto the Great",
+   "East Francia",
+   "Frankfurt",
+   954,
+   "Kingdom of Germany"
+  ],
+  [
+   86,
+   "Leopold II of Belgium",
+   "Congo Free State",
+   "Boma",
+   1896,
+   "Portuguese Angola"
+  ],
+  [
+   86,
+   "Leopold II of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1887,
+   "Kingdom of Belgium"
+  ],
+  [
+   86,
+   "Eduard Shevardnadze",
+   "Georgian SSR",
+   "Tbilisi",
+   1978,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   86,
+   "Christian Wulff",
+   "Lower Saxony",
+   "Hanover",
+   2006,
+   "Federal Republic of Germany"
+  ],
+  [
+   86,
+   "Christian Wulff",
+   "Lower Saxony",
+   "Hanover",
+   2006,
+   "Federal Republic of Germany"
+  ],
+  [
+   85,
+   "Saparmurat Niyazov",
+   "Turkmen Soviet Socialist Republic",
+   "Ashgabat",
+   1988,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   85,
+   "Saparmurat Niyazov",
+   "Turkmen Soviet Socialist Republic",
+   "Ashgabat",
+   1985,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   85,
+   "Pope Sylvester I",
+   "Papal States",
+   "Rome",
+   324,
+   "Roman Empire"
+  ],
+  [
+   85,
+   "Pope Pius VII",
+   "Papal States",
+   "Rome",
+   1811,
+   "First French Empire"
+  ],
+  [
+   85,
+   "Pope Leo I",
+   "Papal States",
+   "Rome",
+   450,
+   "Western Roman Empire"
+  ],
+  [
+   85,
+   "Philippe Pétain",
+   "Vichy France",
+   "Vichy",
+   1942,
+   "France"
+  ],
+  [
+   84,
+   "Wilhelm I",
+   "Kingdom of Prussia",
+   "Berlin",
+   1874,
+   "German Empire"
+  ],
+  [
+   84,
+   "Robert Walpole",
+   "United Kingdom",
+   "London",
+   1731,
+   "Kingdom of Great Britain"
+  ],
+  [
+   84,
+   "Pope Evaristus",
+   "Papal States",
+   "Rome",
+   97,
+   "Roman Empire"
+  ],
+  [
+   84,
+   "Pope Alexander I",
+   "Papal States",
+   "Rome",
+   109,
+   "Roman Empire"
+  ],
+  [
+   84,
+   "George IV",
+   "Kingdom of Hanover",
+   "Hanover",
+   1825,
+   "British Empire"
+  ],
+  [
+   82,
+   "Sirimavo Bandaranaike",
+   "Sri Lanka",
+   "Colombo",
+   1962,
+   "Dominion of Ceylon"
+  ],
+  [
+   82,
+   "George I of Great Britain",
+   "Principality of Calenberg",
+   "Hanover",
+   1701,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   82,
+   "Ferdinand II of Aragon",
+   "Principality of Girona",
+   "Girona",
+   1497,
+   "Crown of Aragon"
+  ],
+  [
+   82,
+   "Ferdinand II of Aragon",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1497,
+   "Crown of Aragon"
+  ],
+  [
+   82,
+   "Ferdinand II of Aragon",
+   "County of Ribagorza",
+   "Roda de Isábena",
+   1463,
+   "Crown of Aragon"
+  ],
+  [
+   81,
+   "Pope Pius I",
+   "Papal States",
+   "Rome",
+   147,
+   "Roman Empire"
+  ],
+  [
+   81,
+   "Józef Piłsudski",
+   "Poland",
+   "Warsaw",
+   1930,
+   "Second Polish Republic"
+  ],
+  [
+   81,
+   "Józef Piłsudski",
+   "Poland",
+   "Warsaw",
+   1927,
+   "Second Polish Republic"
+  ],
+  [
+   81,
+   "José de San Martín",
+   "Mendoza Province",
+   "Mendoza",
+   1815,
+   "Río de la Plata"
+  ],
+  [
+   81,
+   "Frederick II, Holy Roman Emperor",
+   "Kingdom of Jerusalem",
+   "Jerusalem",
+   1226,
+   "Ayyubid Sultanate"
+  ],
+  [
+   81,
+   "Erich Honecker",
+   "East Germany",
+   "East Berlin",
+   1982,
+   "West Berlin"
+  ],
+  [
+   81,
+   "Charles X of France",
+   "Kingdom of Navarre beyond the Pyrenees",
+   "Saint-Jean-Pied-de-Port",
+   1827,
+   "Bourbon Kingdom of France"
+  ],
+  [
+   81,
+   "Albert II of Monaco",
+   "Monaco",
+   "Monaco",
+   2014,
+   "French Fifth Republic"
+  ],
+  [
+   81,
+   "Albert II of Monaco",
+   "Monaco",
+   "Monaco",
+   2014,
+   "French Fifth Republic"
+  ],
+  [
+   81,
+   "Albert II of Monaco",
+   "Monaco",
+   "Monaco",
+   2014,
+   "French Fifth Republic"
+  ],
+  [
+   81,
+   "Albert II of Monaco",
+   "Monaco",
+   "Monaco",
+   2014,
+   "French Fifth Republic"
+  ],
+  [
+   81,
+   "Albert II of Monaco",
+   "Monaco",
+   "Monaco",
+   2014,
+   "French Fifth Republic"
+  ],
+  [
+   80,
+   "Theodoric the Great",
+   "Kingdom of Italy",
+   "Pavia",
+   509,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   80,
+   "Rajnath Singh",
+   "Uttar Pradesh",
+   "Lucknow",
+   2001,
+   "Republic of India"
+  ],
+  [
+   80,
+   "Puyi",
+   "Manchukuo",
+   "Hsinking",
+   1939,
+   "Empire of Japan"
+  ],
+  [
+   80,
+   "Puyi",
+   "Manchukuo",
+   "Hsinking",
+   1938,
+   "Empire of Japan"
+  ],
+  [
+   80,
+   "Puyi",
+   "Harbin",
+   "Songbei District",
+   1917,
+   "China"
+  ],
+  [
+   80,
+   "Pope Urban I",
+   "Papal States",
+   "Rome",
+   226,
+   "Roman Empire"
+  ],
+  [
+   80,
+   "Pope Sixtus II",
+   "Papal States",
+   "Rome",
+   257,
+   "Roman Empire"
+  ],
+  [
+   80,
+   "Pope Sixtus I",
+   "Papal States",
+   "Rome",
+   119,
+   "Roman Empire"
+  ],
+  [
+   80,
+   "Pope Hyginus",
+   "Papal States",
+   "Rome",
+   139,
+   "Roman Empire"
+  ],
+  [
+   80,
+   "Pope Eleutherius",
+   "Papal States",
+   "Rome",
+   182,
+   "Roman Empire"
+  ],
+  [
+   80,
+   "Ismail Haniyeh",
+   "Palestine",
+   "Ramallah",
+   2007,
+   "State of Israel"
+  ],
+  [
+   80,
+   "Ismail Haniyeh",
+   "Palestine",
+   "Ramallah",
+   2006,
+   "State of Israel"
+  ],
+  [
+   80,
+   "Ismail Haniyeh",
+   "Palestine",
+   "Ramallah",
+   2006,
+   "State of Israel"
+  ],
+  [
+   80,
+   "Ismail Haniyeh",
+   "Palestine",
+   "Ramallah",
+   2006,
+   "State of Israel"
+  ],
+  [
+   80,
+   "Ismail Haniyeh",
+   "Palestine",
+   "Ramallah",
+   2006,
+   "State of Israel"
+  ],
+  [
+   80,
+   "Heydar Aliyev",
+   "Azerbaijan Soviet Socialist Republic",
+   "Baku",
+   1975,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   80,
+   "Charles II of Spain",
+   "Principality of Girona",
+   "Girona",
+   1682,
+   "Kingdom of Spain"
+  ],
+  [
+   80,
+   "Batu Khan",
+   "Golden Horde",
+   "Bolgar",
+   1241,
+   "Mongol Empire"
+  ],
+  [
+   79,
+   "Victor Emmanuel II",
+   "Duchy of Savoy",
+   "Turin",
+   1850,
+   "Kingdom of Sardinia"
+  ],
+  [
+   79,
+   "Pope Victor I",
+   "Papal States",
+   "Rome",
+   194,
+   "Roman Empire"
+  ],
+  [
+   79,
+   "Pope Telesphorus",
+   "Papal States",
+   "Rome",
+   129,
+   "Roman Empire"
+  ],
+  [
+   79,
+   "Pope Gregory III",
+   "Papal States",
+   "Rome",
+   736,
+   "Byzantine Empire"
+  ],
+  [
+   79,
+   "Pope Gelasius I",
+   "Papal States",
+   "Rome",
+   494,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   79,
+   "Pope Damasus I",
+   "Papal States",
+   "Rome",
+   375,
+   "Roman Empire"
+  ],
+  [
+   79,
+   "Francis II, Holy Roman Emperor",
+   "Kingdom of Hungary",
+   "Bratislava",
+   1813,
+   "Austrian Empire"
+  ],
+  [
+   79,
+   "Francis II, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1813,
+   "Austrian Empire"
+  ],
+  [
+   78,
+   "Pope Pontian",
+   "Papal States",
+   "Rome",
+   232,
+   "Roman Empire"
+  ],
+  [
+   78,
+   "Pope Julius I",
+   "Papal States",
+   "Rome",
+   344,
+   "Roman Empire"
+  ],
+  [
+   78,
+   "Pope Cornelius",
+   "Papal States",
+   "Rome",
+   252,
+   "Roman Empire"
+  ],
+  [
+   78,
+   "Pope Anicetus",
+   "Papal States",
+   "Rome",
+   159,
+   "Roman Empire"
+  ],
+  [
+   78,
+   "Lady Jane Grey",
+   "Kingdom of Ireland",
+   "Dublin",
+   1553,
+   "Kingdom of Leinster"
+  ],
+  [
+   78,
+   "Karl Dönitz",
+   "Nazi Germany",
+   "Berlin",
+   1945,
+   "Allied-occupied Berlin"
+  ],
+  [
+   78,
+   "Darius III",
+   "Egyptian Empire",
+   "Thebes",
+   -334,
+   "Achaemenid Empire"
+  ],
+  [
+   77,
+   "Pope Zephyrinus",
+   "Papal States",
+   "Rome",
+   208,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Pope Soter",
+   "Papal States",
+   "Rome",
+   171,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Pope Lucius I",
+   "Papal States",
+   "Rome",
+   253,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Pope Gregory II",
+   "Papal States",
+   "Rome",
+   723,
+   "Byzantine Empire"
+  ],
+  [
+   77,
+   "Pope Fabian",
+   "Papal States",
+   "Rome",
+   243,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Pope Dionysius",
+   "Papal States",
+   "Rome",
+   263,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Pope Callixtus I",
+   "Papal States",
+   "Rome",
+   220,
+   "Roman Empire"
+  ],
+  [
+   77,
+   "Philip V of Spain",
+   "Principality of Girona",
+   "Girona",
+   1703,
+   "Kingdom of Spain"
+  ],
+  [
+   77,
+   "Philip V of Spain",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1706,
+   "Kingdom of Spain"
+  ],
+  [
+   77,
+   "Philip IV of Spain",
+   "Principality of Girona",
+   "Girona",
+   1643,
+   "Kingdom of France"
+  ],
+  [
+   77,
+   "Philip IV of Spain",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1643,
+   "Kingdom of Spain"
+  ],
+  [
+   77,
+   "Khalifa bin Zayed Al Nahyan",
+   "Emirate of Abu Dhabi",
+   "Abu Dhabi",
+   2013,
+   "United Arab Emirates"
+  ],
+  [
+   76,
+   "Vladimir the Great",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   979,
+   "Kievan Rus'"
+  ],
+  [
+   76,
+   "Reza Shah",
+   "Iran",
+   "Tehran",
+   1924,
+   "Qajar Dynasty"
+  ],
+  [
+   76,
+   "Radovan Karadžić",
+   "Republika Srpska",
+   "Banja Luka",
+   1994,
+   "Bosnia and Herzegovina"
+  ],
+  [
+   76,
+   "Pope Mark",
+   "Papal States",
+   "Rome",
+   336,
+   "Roman Empire"
+  ],
+  [
+   76,
+   "Pope John I",
+   "Papal States",
+   "Rome",
+   524,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   76,
+   "Pope Honorius I",
+   "Papal States",
+   "Rome",
+   631,
+   "Eastern Roman Empire"
+  ],
+  [
+   76,
+   "Pope Celestine I",
+   "Papal States",
+   "Rome",
+   427,
+   "Western Roman Empire"
+  ],
+  [
+   76,
+   "Pope Benedict II",
+   "Papal States",
+   "Rome",
+   684,
+   "Byzantine Empire"
+  ],
+  [
+   76,
+   "Leonid Kravchuk",
+   "Ukrainian Soviet Socialist Republic",
+   "Kyiv",
+   1990,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   76,
+   "Getúlio Vargas",
+   "Estado Novo",
+   "Rio de Janeiro",
+   1941,
+   "Unitary State of Brazil"
+  ],
+  [
+   76,
+   "Frederik X",
+   "Greenland",
+   "Nuuk",
+   2024,
+   "Denmark"
+  ],
+  [
+   76,
+   "Frederik X",
+   "Faroe Islands",
+   "Tórshavn",
+   2024,
+   "Denmark"
+  ],
+  [
+   76,
+   "Cnut",
+   "Kingdom of England",
+   "Winchester",
+   1025,
+   "North Sea Empire"
+  ],
+  [
+   76,
+   "Charles IV, Holy Roman Emperor",
+   "County of Luxembourg",
+   "Luxembourg",
+   1349,
+   "House of Luxembourg"
+  ],
+  [
+   75,
+   "Pope Liberius",
+   "Papal States",
+   "Rome",
+   359,
+   "Roman Empire"
+  ],
+  [
+   75,
+   "Pope Innocent I",
+   "Papal States",
+   "Rome",
+   409,
+   "Visigoths"
+  ],
+  [
+   75,
+   "Pope Hormisdas",
+   "Papal States",
+   "Rome",
+   518,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   75,
+   "Pope Eutychian",
+   "Papal States",
+   "Rome",
+   279,
+   "Roman Empire"
+  ],
+  [
+   75,
+   "Pope Benedict I",
+   "Papal States",
+   "Rome",
+   577,
+   "Eastern Roman Empire"
+  ],
+  [
+   75,
+   "Pope Anterus",
+   "Papal States",
+   "Rome",
+   235,
+   "Roman Empire"
+  ],
+  [
+   75,
+   "Pope Anastasius II",
+   "Papal States",
+   "Rome",
+   497,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   75,
+   "Nawaz Sharif",
+   "Punjab",
+   "Lahore",
+   1987,
+   "Pakistan"
+  ],
+  [
+   75,
+   "Kurt Georg Kiesinger",
+   "Baden-Württemberg",
+   "Stuttgart",
+   1962,
+   "Federal Republic of Germany"
+  ],
+  [
+   75,
+   "Kurt Georg Kiesinger",
+   "Baden-Württemberg",
+   "Stuttgart",
+   1962,
+   "Federal Republic of Germany"
+  ],
+  [
+   75,
+   "Johannes Rau",
+   "North Rhine-Westphalia",
+   "Düsseldorf",
+   1988,
+   "Federal Republic of Germany"
+  ],
+  [
+   75,
+   "Johannes Rau",
+   "North Rhine-Westphalia",
+   "Düsseldorf",
+   1988,
+   "Federal Republic of Germany"
+  ],
+  [
+   75,
+   "Humayun",
+   "Mughal Empire",
+   "Delhi",
+   1555,
+   "Sur Empire"
+  ],
+  [
+   75,
+   "Charles VI, Holy Roman Emperor",
+   "Principality of Girona",
+   "Girona",
+   1710,
+   "Kingdom of Spain"
+  ],
+  [
+   75,
+   "Charles VI, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1725,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   74,
+   "Pope Zosimus",
+   "Papal States",
+   "Rome",
+   417,
+   "Western Roman Empire"
+  ],
+  [
+   74,
+   "Pope Stephen I",
+   "Papal States",
+   "Rome",
+   255,
+   "Roman Empire"
+  ],
+  [
+   74,
+   "Pope Sixtus III",
+   "Papal States",
+   "Rome",
+   436,
+   "Western Roman Empire"
+  ],
+  [
+   74,
+   "Pope Silverius",
+   "Papal States",
+   "Rome",
+   536,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   74,
+   "Pope John VI",
+   "Papal States",
+   "Rome",
+   703,
+   "Byzantine Empire"
+  ],
+  [
+   74,
+   "Pope John II",
+   "Papal States",
+   "Rome",
+   534,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   74,
+   "Pope Felix IV",
+   "Papal States",
+   "Rome",
+   528,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   74,
+   "Pope Felix I",
+   "Papal States",
+   "Rome",
+   271,
+   "Roman Empire"
+  ],
+  [
+   74,
+   "Pope Caius",
+   "Papal States",
+   "Rome",
+   289,
+   "Roman Empire"
+  ],
+  [
+   74,
+   "Pope Boniface V",
+   "Papal States",
+   "Rome",
+   622,
+   "Eastern Roman Empire"
+  ],
+  [
+   74,
+   "Pope Boniface II",
+   "Papal States",
+   "Rome",
+   531,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   74,
+   "Pope Boniface I",
+   "Papal States",
+   "Rome",
+   420,
+   "Western Roman Empire"
+  ],
+  [
+   74,
+   "Philip III of Spain",
+   "Principality of Girona",
+   "Girona",
+   1609,
+   "Iberian Union"
+  ],
+  [
+   74,
+   "Philip III of Spain",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1609,
+   "Iberian Union"
+  ],
+  [
+   74,
+   "Alexander Nevsky",
+   "Principality of Pereyaslavl",
+   "Pereiaslav",
+   1254,
+   "Mongol Empire"
+  ],
+  [
+   74,
+   "Alexander Nevsky",
+   "Principality of Kyiv",
+   "Kyiv",
+   1256,
+   "Mongol Empire"
+  ],
+  [
+   74,
+   "Alexander Nevsky",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   1258,
+   "Mongol Empire"
+  ],
+  [
+   74,
+   "Alexander Nevsky",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   1246,
+   "Mongol Empire"
+  ],
+  [
+   73,
+   "Éamon de Valera",
+   "Irish Republic",
+   "Dublin",
+   1921,
+   "Ireland"
+  ],
+  [
+   73,
+   "Éamon de Valera",
+   "Irish Republic",
+   "Dublin",
+   1920,
+   "United Kingdom"
+  ],
+  [
+   73,
+   "Tigranes the Great",
+   "Armenia",
+   "Yerevan",
+   -75,
+   "Kingdom of Armenia"
+  ],
+  [
+   73,
+   "Ramzan Kadyrov",
+   "Chechnya",
+   "Grozny",
+   2015,
+   "Russian Federation"
+  ],
+  [
+   73,
+   "Ramzan Kadyrov",
+   "Chechnya",
+   "Grozny",
+   2015,
+   "Russian Federation"
+  ],
+  [
+   73,
+   "Pope Siricius",
+   "Papal States",
+   "Rome",
+   391,
+   "Roman Empire"
+  ],
+  [
+   73,
+   "Pope Pelagius II",
+   "Papal States",
+   "Rome",
+   584,
+   "Eastern Roman Empire"
+  ],
+  [
+   73,
+   "Pope Marcellinus",
+   "Papal States",
+   "Rome",
+   300,
+   "Roman Empire"
+  ],
+  [
+   73,
+   "Pope John VII",
+   "Papal States",
+   "Rome",
+   706,
+   "Byzantine Empire"
+  ],
+  [
+   73,
+   "Pope John V",
+   "Papal States",
+   "Rome",
+   685,
+   "Byzantine Empire"
+  ],
+  [
+   73,
+   "Pope John III",
+   "Papal States",
+   "Rome",
+   567,
+   "Eastern Roman Empire"
+  ],
+  [
+   73,
+   "Pope Anastasius I",
+   "Papal States",
+   "Rome",
+   400,
+   "Western Roman Empire"
+  ],
+  [
+   73,
+   "Pope Agapetus I",
+   "Papal States",
+   "Rome",
+   535,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   73,
+   "Pope Adeodatus II",
+   "Papal States",
+   "Rome",
+   674,
+   "Byzantine Empire"
+  ],
+  [
+   73,
+   "Pope Adeodatus I",
+   "Papal States",
+   "Rome",
+   616,
+   "Eastern Roman Empire"
+  ],
+  [
+   73,
+   "Pedro I of Brazil",
+   "Kingdom of Brazil",
+   "Rio de Janeiro",
+   1821,
+   "Portuguese Empire"
+  ],
+  [
+   73,
+   "Leopold I of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1853,
+   "Kingdom of Belgium"
+  ],
+  [
+   73,
+   "Hasan ibn Ali",
+   "Rashidun Caliphate",
+   "Kufa",
+   661,
+   "Umayyad Caliphate"
+  ],
+  [
+   73,
+   "Frederick III, German Emperor",
+   "Kingdom of Prussia",
+   "Berlin",
+   1888,
+   "German Empire"
+  ],
+  [
+   73,
+   "Dzhokhar Dudayev",
+   "Chechen Republic of Ichkeria",
+   "Grozny",
+   1993,
+   "Russian Federation"
+  ],
+  [
+   72,
+   "Theodosius II",
+   "Ancient Rome",
+   "ancient Roma",
+   426,
+   "Western Roman Empire"
+  ],
+  [
+   72,
+   "Pope Vitalian",
+   "Papal States",
+   "Rome",
+   664,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Pope Symmachus",
+   "Papal States",
+   "Rome",
+   506,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   72,
+   "Pope Sisinnius",
+   "Papal States",
+   "Rome",
+   708,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Pope Simplicius",
+   "Papal States",
+   "Rome",
+   475,
+   "Western Roman Empire"
+  ],
+  [
+   72,
+   "Pope Sergius I",
+   "Papal States",
+   "Rome",
+   694,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Pope Pelagius I",
+   "Papal States",
+   "Rome",
+   558,
+   "Eastern Roman Empire"
+  ],
+  [
+   72,
+   "Pope Martin I",
+   "Papal States",
+   "Rome",
+   652,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Pope Leo II",
+   "Papal States",
+   "Rome",
+   682,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Pope John IV",
+   "Papal States",
+   "Rome",
+   641,
+   "Byzantine Empire"
+  ],
+  [
+   72,
+   "Muhammad Ali of Egypt",
+   "Egypt eyalet",
+   "Cairo",
+   1826,
+   "Muhammad Ali Dynasty"
+  ],
+  [
+   72,
+   "Joseph II",
+   "Kingdom of Bohemia",
+   "Prague",
+   1785,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   72,
+   "Hans-Adam II of Liechtenstein",
+   "Liechtenstein",
+   "Vaduz",
+   2006,
+   "Swiss Confederation"
+  ],
+  [
+   72,
+   "Hans-Adam II of Liechtenstein",
+   "Liechtenstein",
+   "Vaduz",
+   2006,
+   "Swiss Confederation"
+  ],
+  [
+   72,
+   "Ahmad Shah Durrani",
+   "Afghanistan",
+   "Kabul",
+   1759,
+   "Durrani Empire"
+  ],
+  [
+   72,
+   "Adolphe Thiers",
+   "France",
+   "Paris",
+   1848,
+   "Second French Empire"
+  ],
+  [
+   72,
+   "Adolphe Thiers",
+   "France",
+   "Paris",
+   1840,
+   "Bourbon Kingdom of France"
+  ],
+  [
+   72,
+   "Adolphe Thiers",
+   "France",
+   "Paris",
+   1836,
+   "Bourbon Kingdom of France"
+  ],
+  [
+   72,
+   "Adolfo Suárez",
+   "Segovia Province",
+   "Segovia",
+   1968,
+   "Francoist Spain"
+  ],
+  [
+   71,
+   "William Pitt the Younger",
+   "United Kingdom",
+   "London",
+   1792,
+   "Kingdom of Great Britain"
+  ],
+  [
+   71,
+   "Sviatoslav I",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   957,
+   "Kievan Rus'"
+  ],
+  [
+   71,
+   "Pope Vigilius",
+   "Papal States",
+   "Rome",
+   546,
+   "Ostrogothic Kingdom"
+  ],
+  [
+   71,
+   "Pope Theodore I",
+   "Papal States",
+   "Rome",
+   645,
+   "Byzantine Empire"
+  ],
+  [
+   71,
+   "Pope Marcellus I",
+   "Papal States",
+   "Rome",
+   308,
+   "Roman Empire"
+  ],
+  [
+   71,
+   "Pope Eusebius",
+   "Papal States",
+   "Rome",
+   309,
+   "Roman Empire"
+  ],
+  [
+   71,
+   "Pope Eugene I",
+   "Papal States",
+   "Rome",
+   656,
+   "Byzantine Empire"
+  ],
+  [
+   71,
+   "Pope Constantine",
+   "Papal States",
+   "Rome",
+   711,
+   "Byzantine Empire"
+  ],
+  [
+   71,
+   "Pope Conon",
+   "Papal States",
+   "Rome",
+   686,
+   "Byzantine Empire"
+  ],
+  [
+   71,
+   "Pope Boniface III",
+   "Papal States",
+   "Rome",
+   607,
+   "Eastern Roman Empire"
+  ],
+  [
+   71,
+   "Pope Agatho",
+   "Papal States",
+   "Rome",
+   679,
+   "Byzantine Empire"
+  ],
+  [
+   71,
+   "Leopold I, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1681,
+   "Habsburg Monarchy"
+  ],
+  [
+   71,
+   "Leopold I, Holy Roman Emperor",
+   "Holy Roman Empire",
+   "Regensburg",
+   1681,
+   "Duchy of Bavaria"
+  ],
+  [
+   71,
+   "Constantius II",
+   "Byzantine Empire",
+   "Constantinople",
+   349,
+   "Roman Empire"
+  ],
+  [
+   71,
+   "Charles the Fat",
+   "East Francia",
+   "Frankfurt",
+   884,
+   "West Franks"
+  ],
+  [
+   71,
+   "Alexis of Russia",
+   "Grand Principality of Moscow",
+   "Moscow",
+   1660,
+   "Tsardom of Russia"
+  ],
+  [
+   70,
+   "Valens",
+   "Byzantine Empire",
+   "Constantinople",
+   371,
+   "Roman Empire"
+  ],
+  [
+   70,
+   "Shehbaz Sharif",
+   "Punjab",
+   "Lahore",
+   2015,
+   "Pakistan"
+  ],
+  [
+   70,
+   "Shehbaz Sharif",
+   "Punjab",
+   "Lahore",
+   2010,
+   "Pakistan"
+  ],
+  [
+   70,
+   "Shehbaz Sharif",
+   "Punjab",
+   "Lahore",
+   1998,
+   "Pakistan"
+  ],
+  [
+   70,
+   "Pope Zachary",
+   "Papal States",
+   "Rome",
+   746,
+   "Byzantine Empire"
+  ],
+  [
+   70,
+   "Pope Severinus",
+   "Papal States",
+   "Rome",
+   640,
+   "Byzantine Empire"
+  ],
+  [
+   70,
+   "Pope Sabinian",
+   "Papal States",
+   "Rome",
+   605,
+   "Eastern Roman Empire"
+  ],
+  [
+   70,
+   "Pope Miltiades",
+   "Papal States",
+   "Rome",
+   312,
+   "Roman Empire"
+  ],
+  [
+   70,
+   "Pope Boniface IV",
+   "Papal States",
+   "Rome",
+   611,
+   "Eastern Roman Empire"
+  ],
+  [
+   70,
+   "Joanna of Castile",
+   "Kingdom of Sardinia",
+   "Cagliari",
+   1535,
+   "Kingdom of Spain"
+  ],
+  [
+   70,
+   "Franz von Papen",
+   "Prussia",
+   "Berlin",
+   1932,
+   "Weimar Republic"
+  ],
+  [
+   70,
+   "Ferdinand I, Holy Roman Emperor",
+   "Kingdom of Hungary",
+   "Bratislava",
+   1545,
+   "Habsburg Monarchy"
+  ],
+  [
+   70,
+   "Ferdinand I, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1545,
+   "Habsburg Monarchy"
+  ],
+  [
+   70,
+   "Andrew Mountbatten-Windsor",
+   "Scotland",
+   "Edinburgh",
+   2015,
+   "United Kingdom"
+  ],
+  [
+   69,
+   "Umberto II of Italy",
+   "Kingdom of Italy",
+   "Pavia",
+   1946,
+   "Republic of Italy"
+  ],
+  [
+   69,
+   "Tim Walz",
+   "Minnesota",
+   "Saint Paul",
+   2021,
+   "United States of America"
+  ],
+  [
+   69,
+   "Rurik",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   870,
+   "Viking settlements"
+  ],
+  [
+   69,
+   "Alexander Kolchak",
+   "Russia",
+   "Moscow",
+   1919,
+   "Russian State"
+  ],
+  [
+   68,
+   "Pope Hilarius",
+   "Papal States",
+   "Rome",
+   464,
+   "Western Roman Empire"
+  ],
+  [
+   68,
+   "Pope Donus",
+   "Papal States",
+   "Rome",
+   677,
+   "Byzantine Empire"
+  ],
+  [
+   68,
+   "Leopold II, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1791,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   68,
+   "Lavrentiy Beria",
+   "Georgian SSR",
+   "Tbilisi",
+   1934,
+   "Union of Soviet Socialist Republics"
+  ],
+  [
+   68,
+   "Cambyses II",
+   "Egyptian Empire",
+   "Thebes",
+   -524,
+   "Achaemenid Empire"
+  ],
+  [
+   67,
+   "Sigismund, Holy Roman Emperor",
+   "Margraviate of Brandenburg",
+   "Berlin",
+   1383,
+   "Kingdom of Bohemia"
+  ],
+  [
+   67,
+   "Rudolf II, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1593,
+   "Habsburg Monarchy"
+  ],
+  [
+   67,
+   "Rudolf II, Holy Roman Emperor",
+   "Holy Roman Empire",
+   "Regensburg",
+   1594,
+   "Electorate of Trier"
+  ],
+  [
+   67,
+   "Ferdinand II, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1628,
+   "Habsburg Monarchy"
+  ],
+  [
+   67,
+   "Ferdinand II, Holy Roman Emperor",
+   "Holy Roman Empire",
+   "Regensburg",
+   1628,
+   "Duchy of Bavaria"
+  ],
+  [
+   66,
+   "Walter Ulbricht",
+   "East Germany",
+   "East Berlin",
+   1966,
+   "West Berlin"
+  ],
+  [
+   66,
+   "Pharnavaz I",
+   "Kingdom of Iberia",
+   "Mtskheta",
+   -267,
+   "Colchis"
+  ],
+  [
+   66,
+   "Nicola Sturgeon",
+   "Scotland",
+   "Edinburgh",
+   2018,
+   "United Kingdom"
+  ],
+  [
+   66,
+   "Leopold III of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1950,
+   "Kingdom of Belgium"
+  ],
+  [
+   66,
+   "Leopold III of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1939,
+   "Kingdom of Belgium"
+  ],
+  [
+   66,
+   "Itō Hirobumi",
+   "Japan",
+   "Tokyo Prefecture",
+   1886,
+   "Empire of Japan"
+  ],
+  [
+   66,
+   "Hashim Thaçi",
+   "Kosovo",
+   "Pristina",
+   1999,
+   "Yugoslavia"
+  ],
+  [
+   66,
+   "Charles I of Austria",
+   "Kingdom of Bohemia",
+   "Prague",
+   1917,
+   "Austria-Hungary"
+  ],
+  [
+   65,
+   "Vidkun Quisling",
+   "Norway",
+   "Oslo",
+   1940,
+   "Nazi Germany"
+  ],
+  [
+   65,
+   "Robert Kocharyan",
+   "Republic of Artsakh",
+   "Stepanakert",
+   1995,
+   "Republic of Azerbaijan"
+  ],
+  [
+   65,
+   "Robert Kocharyan",
+   "Republic of Artsakh",
+   "Stepanakert",
+   1993,
+   "Republic of Azerbaijan"
+  ],
+  [
+   65,
+   "Mohammed bin Rashid Al Maktoum",
+   "Emirate of Dubai",
+   "Dubai",
+   2015,
+   "United Arab Emirates"
+  ],
+  [
+   65,
+   "Maximilian II, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1570,
+   "Habsburg Monarchy"
+  ],
+  [
+   65,
+   "Filip Vujanović",
+   "Montenegro",
+   "Podgorica",
+   2002,
+   "Yugoslavia"
+  ],
+  [
+   65,
+   "Filip Vujanović",
+   "Montenegro",
+   "Podgorica",
+   2000,
+   "Yugoslavia"
+  ],
+  [
+   65,
+   "Filip Vujanović",
+   "Montenegro",
+   "Podgorica",
+   2000,
+   "Yugoslavia"
+  ],
+  [
+   65,
+   "Filip Vujanović",
+   "Montenegro",
+   "Podgorica",
+   2000,
+   "Yugoslavia"
+  ],
+  [
+   65,
+   "Filip Vujanović",
+   "Montenegro",
+   "Podgorica",
+   2000,
+   "Yugoslavia"
+  ],
+  [
+   65,
+   "Baudouin of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1956,
+   "Kingdom of Belgium"
+  ],
+  [
+   65,
+   "Baudouin of Belgium",
+   "Belgian Empire",
+   "Brussels",
+   1950,
+   "Kingdom of Belgium"
+  ],
+  [
+   64,
+   "Yaroslav the Wise",
+   "Novgorod Republic",
+   "Veliky Novgorod",
+   1022,
+   "Kievan Rus'"
+  ],
+  [
+   64,
+   "Ludwig II of Bavaria",
+   "Kingdom of Bavaria",
+   "Munich",
+   1875,
+   "German Empire"
+  ],
+  [
+   64,
+   "Joseph I, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1708,
+   "Holy Roman Empire Minor States"
+  ],
+  [
+   64,
+   "Henry the Fowler",
+   "East Francia",
+   "Frankfurt",
+   927,
+   "Kingdom of Germany"
+  ],
+  [
+   64,
+   "Chagatai Khan",
+   "Chagatai Khanate",
+   "Almaliq",
+   1234,
+   "Mongol Empire"
+  ],
+  [
+   64,
+   "Bolesław I the Brave",
+   "Duchy of Bohemia",
+   "Prague",
+   1003,
+   "Kingdom of Poland"
+  ],
+  [
+   64,
+   "Bohdan Khmelnytsky",
+   "Cossack Hetmanate",
+   "Chyhyryn",
+   1652,
+   "Polish-Lithuanian Commonwealth"
+  ],
+  [
+   64,
+   "Bohdan Khmelnytsky",
+   "Cossack Hetmanate",
+   "Chyhyryn",
+   1652,
+   "Polish-Lithuanian Commonwealth"
+  ],
+  [
+   64,
+   "Bohdan Khmelnytsky",
+   "Cossack Hetmanate",
+   "Chyhyryn",
+   1652,
+   "Polish-Lithuanian Commonwealth"
+  ],
+  [
+   63,
+   "Stjepan Mesić",
+   "Croatia",
+   "Zagreb",
+   1990,
+   "Socialist Federal Republic of Yugoslavia"
+  ],
+  [
+   63,
+   "Stjepan Mesić",
+   "Croatia",
+   "Zagreb",
+   1990,
+   "Socialist Federal Republic of Yugoslavia"
+  ],
+  [
+   63,
+   "Stjepan Mesić",
+   "Croatia",
+   "Zagreb",
+   1990,
+   "Socialist Federal Republic of Yugoslavia"
+  ],
+  [
+   63,
+   "Stjepan Mesić",
+   "Croatia",
+   "Zagreb",
+   1990,
+   "Socialist Federal Republic of Yugoslavia"
+  ],
+  [
+   63,
+   "Kurt von Schleicher",
+   "Prussia",
+   "Berlin",
+   1932,
+   "Weimar Republic"
+  ],
+  [
+   63,
+   "Jovian",
+   "Byzantine Empire",
+   "Constantinople",
+   363,
+   "Roman Empire"
+  ],
+  [
+   63,
+   "Ferdinand III, Holy Roman Emperor",
+   "Kingdom of Bohemia",
+   "Prague",
+   1647,
+   "Habsburg Monarchy"
+  ],
+  [
+   63,
+   "Ferdinand III, Holy Roman Emperor",
+   "Holy Roman Empire",
+   "Regensburg",
+   1647,
+   "Duchy of Bavaria"
+  ]
+ ],
+ "clash_count": 9776,
+ "below": [
+  [
+   "Captain General of the 5th Military Region",
+   "Spain",
+   34
+  ],
+  [
+   "stadtholder",
+   "Sweden",
+   29
+  ],
+  [
+   "traditional chief in Cameroon",
+   "Cameroon",
+   19
+  ],
+  [
+   "Manager of the Banco de la República",
+   "Colombia",
+   16
+  ],
+  [
+   "beylerbey",
+   "Ottoman Empire",
+   16
+  ],
+  [
+   "ruler",
+   "France",
+   15
+  ],
+  [
+   "wali",
+   "Algeria",
+   15
+  ],
+  [
+   "Grand Master of the Norwegian Order of Freemasons",
+   "Norway",
+   14
+  ],
+  [
+   "Prince-Elector of Saxony",
+   "Holy Roman Empire",
+   14
+  ],
+  [
+   "Wali of Ifriqiya",
+   "Umayyad Caliphate",
+   12
+  ],
+  [
+   "Wali of Ifriqiya",
+   "Abbasid Caliphate",
+   11
+  ],
+  [
+   "President of the Bundesbank",
+   "Germany",
+   10
+  ],
+  [
+   "Roman Catholic Archbishop of Trier",
+   "Holy Roman Empire",
+   9
+  ],
+  [
+   "president of Sveriges Riksbank",
+   "Sweden",
+   8
+  ],
+  [
+   "Prince-Elector",
+   "Holy Roman Empire",
+   8
+  ],
+  [
+   "Roman Catholic Bishop of Lübeck",
+   "Holy Roman Empire",
+   7
+  ],
+  [
+   "Landammann",
+   "Switzerland",
+   7
+  ],
+  [
+   "Acting President of South Korea",
+   "South Korea",
+   7
+  ],
+  [
+   "Empress of Japan",
+   "Japan",
+   6
+  ],
+  [
+   "monarch",
+   "Nigeria",
+   5
+  ],
+  [
+   "monarch",
+   "Cameroon",
+   5
+  ],
+  [
+   "Substitute President of Italy",
+   "Italy",
+   5
+  ],
+  [
+   "Secretary of the Presidium of the Supreme Soviet of the USSR",
+   "Soviet Union",
+   5
+  ],
+  [
+   "Grand Chief",
+   "Canada",
+   5
+  ],
+  [
+   "King's or Queen's Commissioner",
+   "Netherlands",
+   5
+  ],
+  [
+   "master",
+   "United Kingdom",
+   4
+  ],
+  [
+   "Emir",
+   "Pakistan",
+   4
+  ],
+  [
+   "exarch",
+   "Syria",
+   3
+  ],
+  [
+   "Chairman of the Monetary Authority of Singapore",
+   "Singapore",
+   3
+  ],
+  [
+   "member of the Presidium of the Supreme Soviet of the USSR",
+   "Soviet Union",
+   3
+  ],
+  [
+   "antipope",
+   "Spain",
+   3
+  ],
+  [
+   "ruler",
+   "Monaco",
+   3
+  ],
+  [
+   "ruler",
+   "Kingdom of the Two Sicilies",
+   3
+  ],
+  [
+   "steward",
+   "Kingdom of France",
+   3
+  ],
+  [
+   "Chairman of the Chinese Communist Party",
+   "People's Republic of China",
+   3
+  ],
+  [
+   "Menteri Besar of Brunei",
+   "Brunei",
+   3
+  ],
+  [
+   "Queen of Malaysia",
+   "Malaysia",
+   2
+  ],
+  [
+   "daimyo",
+   "Japan",
+   2
+  ],
+  [
+   "Administrator (Australia)",
+   "Australia",
+   2
+  ],
+  [
+   "Emir",
+   "Nigeria",
+   2
+  ],
+  [
+   "Acting Prime Minister of South Korea",
+   "South Korea",
+   2
+  ],
+  [
+   "prince",
+   "Norway",
+   2
+  ],
+  [
+   "wali",
+   "Abbasid Caliphate",
+   2
+  ],
+  [
+   "Receiver General for Canada",
+   "Canada",
+   2
+  ],
+  [
+   "exarch",
+   "Ukraine",
+   2
+  ],
+  [
+   "Jefe político superior",
+   "Kingdom of Spain",
+   2
+  ],
+  [
+   "corregidor",
+   "Spain",
+   2
+  ],
+  [
+   "Colonial secretary of Barbados",
+   "Barbados",
+   1
+  ],
+  [
+   "empress of the Korean Empire",
+   "Korean Empire",
+   1
+  ],
+  [
+   "ruler",
+   "Spain",
+   1
+  ],
+  [
+   "Queen of Bhutan",
+   "Bhutan",
+   1
+  ],
+  [
+   "cacique",
+   "United Kingdom of Great Britain and Ireland",
+   1
+  ],
+  [
+   "Werkén",
+   "Chile",
+   1
+  ],
+  [
+   "corregidor",
+   "Crown of Castile",
+   1
+  ],
+  [
+   "despot",
+   "Empire of Trebizond",
+   1
+  ],
+  [
+   "Marquess",
+   "Spain",
+   1
+  ],
+  [
+   "prince",
+   "Holy Roman Empire",
+   1
+  ],
+  [
+   "Emir",
+   "Bangladesh",
+   1
+  ],
+  [
+   "feudatory",
+   "Norway",
+   1
+  ],
+  [
+   "knyaz",
+   "Great Moravia",
+   1
+  ]
+ ]
+}

@@ -32,10 +32,11 @@ def missing(all_):
     """Well-known names that are still not shown, and what the rules said about each."""
     must, why = load("facts/must-have.json"), load("facts/people-report.json")["wanted"]
     have = {e.get("wp") for e in all_.values()}
+    now = load("facts/renamed.json", {})       # Wikipedia's title for it today
     out = []
     for t in must["people"] + must["events"]:
-        if t not in have:
-            out.append((t, why.get(t, "not found under this title")))
+        if now.get(t, t) not in have:
+            out.append((t, why.get(now.get(t, t), "not found under this title")))
     return len(must["people"]) + len(must["events"]), out
 
 
@@ -81,23 +82,25 @@ def main():
         o += ["", "Offices refused because the state's own record does not list them, or anything like them, as its head:", ""]
         o.append("; ".join(f"{office} in {state} ({n})" for office, state, n in r["below"][:25]) + ".")
 
-    s = load("facts/sample.json")
-    if s:
-        read = load("facts/sample-read.json", {"seed": None, "rows": {}})
-        verdicts = {x["id"]: read["rows"].get(x["id"], {}).get("verdict", x["verdict"]) if read["seed"] == s["seed"] else x["verdict"] for x in s["rows"]}
+    read = load("facts/sample-read.json", {"seed": None, "rows": {}})
+    for title, file, what in (("A hundred picked at random", "facts/sample.json", "Any person or event"),
+                              ("Fifty reigns and fifty events", "facts/sample-rulers.json", "Most of the first hundred are modern people, so this one is only reigns and events")):
+        s = load(file)
+        if not s:
+            continue
+        said = read["rows"] if read["seed"] == s["seed"] else {}
+        verdicts = {x["id"]: said.get(x["id"], {}).get("verdict", x["verdict"]) for x in s["rows"]}
         c = collections.Counter(verdicts.values())
         sure = c["agrees"] + c["wrong"]
-        o += ["", "## A hundred picked at random", "",
-              f"{len(s['rows'])} records out of {s['from']:,}, picked by a random number and checked against the text of the Wikipedia article, which is written separately from Wikidata.", "",
-              f"- {c['agrees']} agree.", f"- {c['wrong']} are wrong.", f"- {c['cannot tell']} could not be checked, because the opening of the article gives no date or there is no English article."]
+        o += ["", f"## {title}", "", f"{what}. {len(s['rows'])} records, picked by a random number and checked against the Wikipedia article: the years, and for an event the place.", "",
+              f"- {c['agrees']} agree.", f"- {c['wrong']} {'differs, and is' if c['wrong'] == 1 else 'differ, and are'} counted as wrong.", f"- {c['cannot tell']} could not be checked. There is no English article, or it gives no clear date."]
         if c["to read"]:
             o.append(f"- {c['to read']} differ and have not been read yet.")
         if sure:
-            o += ["", f"Of the {sure} that could be checked, {c['wrong'] / sure:.0%} are wrong. With a sample this small the true rate could easily be a few points higher or lower."]
-        for x in s["rows"]:
-            n = read["rows"].get(x["id"], {}) if read["seed"] == s["seed"] else {}
-            if verdicts[x["id"]] == "wrong":
-                o.append(f"- Wrong: {x['name']}. {n.get('note', '')}")
+            o += ["", f"Of the {sure} that could be checked, {c['wrong'] / sure:.0%} are wrong.", ""]
+        o += [f"- {'Wrong' if verdicts[x['id']] == 'wrong' else 'Not clear'}: {x['name']}. {said[x['id']]['note']}" for x in s["rows"] if x["id"] in said and verdicts[x["id"]] != "agrees"]
+    o += ["", "Two cautions. A hundred is a small sample, so the true rate could be a few points higher or lower. And Wikidata takes many dates from Wikipedia, so the two are not fully separate: a mistake that both share would not show up here.",
+          "Birthplaces and capitals are not part of this check."]
 
     n, gone = missing(everybody())
     o += ["", "## Well-known things still missing", "", f"{n - len(gone)} of the {n} names on the test list are shown. The list is only used to test. Nothing is added from it.", ""]

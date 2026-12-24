@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "borders": "sh scripts/pipeline/run.sh",
     "facts:publish": ".cache/venv/bin/python scripts/wikidata/publish.py",
-    "facts:check": "node scripts/facts/check.mjs"
+    "facts:check": "node scripts/facts/check.mjs && node scripts/facts/check-people.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^4.7.1",

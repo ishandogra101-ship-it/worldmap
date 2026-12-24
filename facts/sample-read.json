@@ -1,0 +1,65 @@
+{
+ "seed": 2612,
+ "rows": {
+  "Q11684554": {
+   "verdict": "cannot tell",
+   "note": "The article contradicts itself: 1903 in the text, 1895 to 1976 in the box, 1953 in the category."
+  },
+  "Q3533564": {
+   "verdict": "wrong",
+   "note": "Shown as born in 1907. Wikipedia says 26 November 1906."
+  },
+  "Q66985416": {
+   "verdict": "agrees",
+   "note": "Born 30 March 1997, further down the article."
+  },
+  "Q6893106": {
+   "verdict": "agrees",
+   "note": "1942 to 29 April 2020, further down the article."
+  },
+  "Q3943077": {
+   "verdict": "cannot tell",
+   "note": "The article gives no birth date."
+  },
+  "Q7546540": {
+   "verdict": "agrees",
+   "note": "Born 26 October 1987, further down the article."
+  },
+  "Q2265796": {
+   "verdict": "agrees",
+   "note": "Prime minister 30 June to 26 August 2004."
+  },
+  "Q717115#4": {
+   "verdict": "agrees",
+   "note": "Fourth term, 7 July to 19 November 1595."
+  },
+  "Q358387": {
+   "verdict": "agrees",
+   "note": "6 December 1892 to 4 April 1893."
+  },
+  "Q17501186": {
+   "verdict": "wrong",
+   "note": "Shown as king from 965. Wikipedia says 972 to 982."
+  },
+  "Q2431198": {
+   "verdict": "wrong",
+   "note": "Shown as found in 2001. Wikipedia says 2007."
+  },
+  "Q141302852": {
+   "verdict": "agrees",
+   "note": "The 3rd century, and shown as about."
+  },
+  "Q31183905": {
+   "verdict": "agrees",
+   "note": "Listed as 1907 in the article on the organisation that fought it."
+  },
+  "Q139040147": {
+   "verdict": "agrees",
+   "note": "31 March to 7 April 1644."
+  },
+  "Q157958": {
+   "verdict": "wrong",
+   "note": "Shown as reigning 1336 to 1329 BC. Wikipedia says 1335 to 1333 BC or 1334 to 1332 BC. Scholars do not agree."
+  }
+ }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadCover, peopleIn, type Cover } from "../data/entities";
-import { seenFrom } from "../util";
+import { formatYearShort, seenFrom } from "../util";
 import { useAtlas, select, setYear } from "../app/store";
 import { Icon, eventIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
@@ -115,7 +115,7 @@ export default function Moment() {
                     >
                       <span className="mrow__icon"><Icon name={eventIcon(e.category)} size={13} /></span>
                       <span className="mrow__name">{e.name}</span>
-                      <span className="mrow__year tnum">{Math.abs(e.startYear)}</span>
+                      <span className="mrow__year tnum">{formatYearShort(e.startYear)}</span>
                     </button>
                   </li>
                 ))}

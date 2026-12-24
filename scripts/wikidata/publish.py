@@ -75,6 +75,9 @@ def point(c):
 
 KNOWN = 10          # Wikipedias; an event with no spot of its own is listed only from here up
 REGION = {"Q82794", "Q3502482", "Q1620908", "Q5107", "Q165"}   # geographic, cultural or historical region, continent, sea
+NATURE = {"Q34763", "Q46831", "Q4022", "Q33837", "Q12284", "Q160091"}   # peninsula, mountain range, river, archipelago, canal, plain
+WATER = {"Q37901", "Q204894", "Q39594", "Q165"}     # strait, marginal sea, bay, sea: the spot of a battle, but not of a war
+TOWN = {"Q515", "Q486972", "Q3957", "Q532", "Q1549591", "Q15661340", "Q839954", "Q148837", "Q133442"}   # city, settlement, town, village, big city, ancient city, dig site, Greek city, city-state
 OF_THEM = re.compile(r"^[A-Z][\w-]+(?: and \w+)* of ")   # "Murder of ...": an article on what happened to somebody
 
 
@@ -141,13 +144,27 @@ class World:
     def country(self, q):
         return any(s[0] in ("Q3624078", "Q6256", "Q3024240") for s in self.of.get(q, {}).get("c", {}).get("P31", []))
 
+    def water(self, q):
+        return any(s[0] in WATER for s in self.of.get(q, {}).get("c", {}).get("P31", []))
+
     def big(self, q):
         """Whether the middle of this place says nothing about where something happened."""
         c = self.of.get(q, {}).get("c", {})
         a = self.size(q)
-        if a is None and any(s[0] in REGION for s in c.get("P31", [])):
-            return True
+        kinds = {s[0] for s in c.get("P31", [])}
+        if a is None and not kinds & TOWN and (kinds & REGION or self.country(q) or kinds & NATURE and "P131" not in c):
+            return True     # a natural feature filed under no one district crosses many
         return a > TOO_BIG or a > 1000 and "P1906" in c if a is not None else "P36" in c or "P1906" in c or "P1313" in c
+
+    def inside(self, q, big):
+        """Whether one place lies in another, by up to three steps of what its record says it is part of."""
+        if q in links(self.of.get(big, {}).get("c", {}), "P36"):
+            return True
+        seen, step = set(), {q}
+        for _ in range(3):
+            step = {x for y in step for x in links(self.of.get(y, {}).get("c", {}), "P131", "P17", "P361", "P706")} - seen
+            seen |= step
+        return big in seen
 
     def place(self, q):
         r = self.of.get(q)
@@ -232,6 +249,11 @@ def alike(a, b):
     return any(x[:max(4, min(len(x), len(y)) - 3)] == y[:max(4, min(len(x), len(y)) - 3)] for x in a for y in b)
 
 
+def telling(n):
+    """What a name says beyond the form of government: Nigeria, for the Federal Military Government of Nigeria."""
+    return {x for x in plain(n).split() if x not in COMMON and x not in ("of", "the", "and", "islamic")}
+
+
 def founded(c):
     a = [y for y in (rules.years(s[0]) for s in c.get("P571", [])) if y]
     return min(y[0] for y in a) if a else None
@@ -251,6 +273,8 @@ def same_state(realm, s, at, year, held, w, atlas):
         return True
     if not rules.existed(s["c"], year):
         return False
+    if not ids and telling(s.get("n")) and any(telling(n) == telling(s.get("n")) for n in held):
+        return True     # drawn under a longer name that has no record of its own
     for h in ids:
         c = w.of.get(h, {}).get("c")
         old, new = founded(s["c"]), founded(c or {})
@@ -326,13 +350,20 @@ def where(r, w, kind):
     """(place, None), (None, reason), or something that cannot be pinned: ('wide', None) when it was too widespread,
     ('country', None) when the record names no more than the country."""
     c = r["c"]
-    named = [s[0] for k in ("P276", "P189", "P1427") for s in c.get(k, []) if re.match(r"^Q\d+$", str(s[0]))]
-    vast = lambda q: w.big(q) or kind in ("war", "revolution") and w.country(q)
+    # an object is pinned where it was found, not in the museum that has it now
+    found = kind == "discovery" and "P189" in c
+    named = [s[0] for k in (("P189",) if found else ("P276", "P189", "P1427")) for s in c.get(k, []) if re.match(r"^Q\d+$", str(s[0]))]
+    vast = lambda q: w.big(q) or kind in ("war", "revolution") and (w.country(q) or w.water(q))
     small = [q for q in named if not vast(q) and w.place(q)]
     large = [q for q in named if vast(q)]
     own = point(c)
+    if found and own and "P276" in c:
+        own = None
     # the middle of a war between several countries, or one of many places when the rest are not known here
     if kind == "war" and own and not named and len({s[0] for s in c.get("P17", [])}) > 1 or not own and len(small) == 1 and any(q not in w.of for q in named):
+        return "wide", None
+    # one town among several lands does not stand for them all, unless it lies in them: the Holocaust is not Shanghai
+    if len(small) == 1 and not own and kind not in ("battle", "siege") and not all(w.inside(small[0], q) for q in large):
         return "wide", None
     if own and not (large and not small):
         return dict(at=own, place=w.of.get(small[0], {}).get("n") if len(small) == 1 else None), None
@@ -456,14 +487,15 @@ def main():
                 doubt = {"disputed": True} if any(s[0] == "Q21070568" for s in c["P31"]) else {}
                 people.append(dict(base(r, portraits, hidden), kind="figure", **life, **doubt, lng=p["at"][0], lat=p["at"][1], place=p["name"], placeRole=p["role"]))
             elif r["q"] in roots:
-                t, why = rules.when(c)
+                kind = next(k for q, k in KINDS if q in roots[r["q"]])
+                # an object is dated by when it was found, not by when it was made
+                t, why = rules.when({"P585": c["P575"]} if kind == "discovery" and "P575" in c else c)
                 if not t:
                     no(why, r)
                     continue
                 if t["startYear"] > LAST or t["endYear"] < -3000:
                     no("outside the years of the map", r)
                     continue
-                kind = next(k for q, k in KINDS if q in roots[r["q"]])
                 if kind == "ancient city" and t["startYear"] > 1500:
                     no("filed as an ancient city, but founded after 1500", r)
                     continue

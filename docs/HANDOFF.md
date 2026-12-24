@@ -55,8 +55,10 @@ then run `publish.py`. A ruler is shown at the capital of the middle of the
 reign, and only when the border map has that state there. `facts/people-report.json`
 counts every refusal, and `docs/report.md` puts it in plain words.
 
-`scripts/wikidata/prove.mjs` compares 100 random records with Wikipedia. Read
-the ones it marks "to read" and write what you found in `facts/sample-read.json`.
+`scripts/wikidata/prove.mjs` compares 100 random records with Wikipedia, and with
+`rulers` after the seed, 50 reigns and 50 events. Read the ones it marks "to read"
+and write what you found in `facts/sample-read.json`. Then run `scripts/pipeline/prove.py`.
+Use a new seed after every new import, and choose it before looking.
 
 Peoples need their names looked up first. The `Look up peoples` Action does that
 and commits `facts/peoples/` whenever `peoples_names.py` changes. Then run
@@ -87,6 +89,11 @@ and commits `facts/peoples/` whenever `peoples_names.py` changes. Then run
 - 24 entries of the old hand list `facts/border-fixes.json` are still applied, the
   ones marked `"keep": true`, because no source settles them. `old_fixes.py` tests
   the rest; `docs/borders-report.md` lists every entry the rules do not cover.
+- A ruler needs a capital the map agrees with, so rulers of states too small to be
+  drawn are not at their capitals: modern popes in the Vatican, the princes of Monaco.
+  They still show at their birthplaces. Gibraltar is drawn as part of Spain.
+- Nobody is shown without a recorded birth and death date and a town. That leaves out
+  Khufu, Attila, Sargon of Akkad, Spartacus and Laozi. `docs/report.md` lists the reasons.
 - Western Australia is blank in the mid 1800s, though Britain claimed it.
 - Borders show control, not claims. `src/data/disputed.ts` adds the sentence
   shown for places in dispute today.
