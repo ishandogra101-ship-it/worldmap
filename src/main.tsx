@@ -2,15 +2,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { Catch } from "./hud/Trouble";
-import { startAtTheMiddle } from "./hud/Opening";
+import { startWithAPair } from "./hud/Opening";
 import { TRY } from "./sky/try";
 import { store } from "./app/store";
 import { loadManifest, nearestSnapshot } from "./data/snapshots";
 import { loadSnapshot } from "./map/borders";
 import "./index.css";
 
-// nothing asked for in the link: begin in the middle of a story
-if (!TRY && window.location.hash.length < 2) startAtTheMiddle();
+// nothing asked for in the link: begin with two strangers
+if (window.location.hash.length < 2) startWithAPair();
 
 // the borders need not wait for the globe to be ready
 void loadManifest().then((m) => loadSnapshot(nearestSnapshot(m, store.get().year).file)).catch(() => {});

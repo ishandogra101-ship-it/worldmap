@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { yearToFrac, fracToYear, buildTicks } from "./timeScale";
-import { store, useAtlas, handleYear, moveHandle, setCompareYear } from "../app/store";
+import { store, useAtlas, setCompareYear, setYear } from "../app/store";
 import { play } from "./play";
 import { AGES, ageOf } from "../look/ages";
 import { MIN_YEAR, MAX_YEAR, formatYear } from "../util";
 
 export default function Timeline() {
-  const year = useAtlas(handleYear);
-  const game = useAtlas((s) => s.game);
+  const year = useAtlas((s) => s.year);
   const playing = useAtlas((s) => s.playing);
   const followed = useAtlas((s) => s.followed);
   const compareYear = useAtlas((s) => s.compareYear);
@@ -40,7 +39,7 @@ export default function Timeline() {
     const r = el.getBoundingClientRect();
     const y = fracToYear((clientX - r.left) / r.width);
     if (grabbed.current === "b") setCompareYear(y);
-    else moveHandle(y);
+    else setYear(y);
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -70,7 +69,7 @@ export default function Timeline() {
 
   const onWheel = (e: React.WheelEvent) => {
     const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
-    moveHandle(fracToYear(yearToFrac(handleYear(store.get())) + delta * 0.00035));
+    setYear(fracToYear(yearToFrac(store.get().year) + delta * 0.00035));
   };
 
   // everything that floats above the timeline is placed from its real height
@@ -93,7 +92,7 @@ export default function Timeline() {
         ref={trackRef}
         role="slider"
         tabIndex={0}
-        aria-label={game && !game.done ? "Your guess" : "Year"}
+        aria-label="Year"
         aria-valuemin={MIN_YEAR}
         aria-valuemax={MAX_YEAR}
         aria-valuenow={year}
@@ -117,11 +116,6 @@ export default function Timeline() {
             );
           })}
         </div>
-
-        {game && !game.done && [
-          [0, Math.max(0, ...game.guesses.filter((g) => g < game.year).map(yearToFrac))],
-          [Math.min(1, ...game.guesses.filter((g) => g > game.year).map(yearToFrac)), 1],
-        ].map(([a, b], i) => b > a && <div key={i} className="tl-out" style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }} />)}
 
         {followed && (
           <div

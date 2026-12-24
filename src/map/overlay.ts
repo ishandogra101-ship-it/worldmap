@@ -91,7 +91,7 @@ const markSize = (e: Entity) => (e.kind === "event" ? 22 : e.kind === "city" ? 9
 export const onMap = (lat: number) => Math.max(-85, Math.min(85, lat));
 
 /** What lies on top of the map. A label half under one of these reads as cut off. */
-const COVERS = ".top__name, .top__nav, .timeline, .year, .mstrip, .sheet, .meet, .story, .zoomer, .tale, .game, .here, .boot";
+const COVERS = ".top__name, .top__nav, .timeline, .year, .mstrip, .sheet, .meet, .story, .zoomer, .tale, .here, .boot";
 interface Box { l: number; t: number; r: number; b: number }
 
 export interface OverlayCallbacks {

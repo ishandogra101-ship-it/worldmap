@@ -134,14 +134,31 @@ function Window() {
           {AGES.map((a) => <p key={a.id}>{a.name}: <A href={a.sky.link}>{a.sky.what}</A>. {a.sky.by}.</p>)}
         </Section>
 
-        <Section title="Stories, sounds and the puzzle">
+        <Section title="Stories and sounds">
           <p>
             Every stop in a story links to the Wikipedia articles its facts come from, and every picture says who made it.
             The sounds are real recordings of today, by Joseph Sardin (<A href="https://bigsoundbank.com">BigSoundBank</A>, CC0).
             Town names in &ldquo;What was here?&rdquo; come from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
           </p>
           <p>
-            Your favourites, your puzzle days and the countries you have opened are kept in this browser only. Nobody else sees them.
+            Your favourites, your rounds of Same Sky, your birth year and the countries you have opened are kept in this browser only. Nobody else sees them.
+          </p>
+        </Section>
+
+        <Section title="Same Sky">
+          <p>
+            Every day has one round, the same for everybody. The 365 pairs were chosen by a script with fixed rules. Both people
+            must be widely known, with a portrait, a birthplace and exact dates of birth and death in Wikidata, and the
+            Wikipedia article must give the same years. They come from different parts of the world and did different things,
+            or their lives met only briefly. Everybody shared at least five years. Nobody comes back within six months.
+          </p>
+          <p>
+            Some people are left out on purpose: anyone known mainly for mass killing, anyone whose dates are in doubt, and
+            Muhammad and his family. How often each article is read, from Wikimedia, tells us who is widely known.
+          </p>
+          <p>
+            Old dates follow the calendar of their time. No line in the game changes if the other calendar is used.
+            The large portraits are from Wikimedia Commons, each credited on its own screen and in the list below.
           </p>
         </Section>
 

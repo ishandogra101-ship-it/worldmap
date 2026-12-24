@@ -10,7 +10,7 @@ export default function Said() {
 /** Says the new year out loud to a screen reader, once it stands still. */
 export function Spoken() {
   const year = useAtlas((s) => s.year), other = useAtlas((s) => s.compareYear);
-  const quiet = useAtlas((s) => s.playing || s.story !== null || s.opening || (s.game !== null && !s.game.done));
+  const quiet = useAtlas((s) => s.playing || s.story !== null || s.opening || s.sky !== null);
   const [text, setText] = useState("");
   useEffect(() => {
     if (quiet) return;

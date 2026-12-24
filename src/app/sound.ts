@@ -1,7 +1,7 @@
 import { ageOf } from "../look/ages";
 import { asset } from "../util";
 import { recall, watchMem } from "./kept";
-import { lookYear, store } from "./store";
+import { store } from "./store";
 
 /**
  * A quiet real recording for each age, off until somebody asks for it.
@@ -31,14 +31,14 @@ function hush(n: NonNullable<typeof now>, s: number) {
 async function tune() {
   const on = recall().sound && !document.hidden;
   if (!on) { if (now) { hush(now, 0.6); now = null; } return; }
-  const id = ageOf(lookYear(store.get())).id;
+  const id = ageOf(store.get().year).id;
   if (now?.id === id) return;
   ctx ??= new AudioContext();
   if (ctx.state === "suspended") void ctx.resume();
   if (!loaded.has(id)) loaded.set(id, fetch(asset(`sound/${id}.mp3`)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => ctx!.decodeAudioData(b)));
   let buffer: AudioBuffer;
   try { buffer = await loaded.get(id)!; } catch { loaded.delete(id); return; }
-  if (!recall().sound || document.hidden || ageOf(lookYear(store.get())).id !== id || now?.id === id) return;
+  if (!recall().sound || document.hidden || ageOf(store.get().year).id !== id || now?.id === id) return;
   const src = ctx.createBufferSource(), gain = ctx.createGain();
   src.buffer = buffer; src.loop = true;
   // an mp3 carries a little silence at both ends
@@ -56,7 +56,7 @@ export function startSound(): () => void {
   let wait = 0;
   const later = () => { window.clearTimeout(wait); wait = window.setTimeout(() => void tune(), 250); };
   const stop = [
-    store.subscribe(() => { const a = ageOf(lookYear(store.get())).id; if (a !== id) { id = a; later(); } }),
+    store.subscribe(() => { const a = ageOf(store.get().year).id; if (a !== id) { id = a; later(); } }),
     watchMem(() => void tune()),
   ];
   // a browser stays silent until the page is touched

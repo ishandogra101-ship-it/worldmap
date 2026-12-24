@@ -1,41 +1,50 @@
-import { useEffect } from "react";
-import { setYear, startStory, store, useAtlas } from "../app/store";
-import { STORIES } from "../data/stories";
+import { openPage, setYear, store, useAtlas } from "../app/store";
+import { formatYear } from "../util";
+import { between } from "../map/frame";
 import TownBox from "../here/TownBox";
 import { useMyPlace } from "../here/go";
-import { today } from "../game/day";
+import Marks from "../sky/Marks";
+import Meet, { big, focus } from "../sky/Meet";
+import { openSky, stands, useBoth } from "../sky/SameSky";
+import { dayNo } from "../sky/day";
+import type { Puzzle } from "../sky/lives";
+import { TRY } from "../sky/try";
+import PAIRS from "../sky/openers.json";
 
-/** A different way in each day: the middle of one of our stories. */
-export function openingStory() {
-  const list = STORIES.filter((s) => s.open);
-  return list[today() % list.length];
-}
+/** Another pair every day. Never the pair of a round of the game. */
+const pair = () => (PAIRS as unknown as Puzzle[])[TRY ? 0 : (dayNo() - 1) % PAIRS.length];
 
-export function startAtTheMiddle(): void {
-  const o = openingStory()?.open;
-  if (!o) return;
-  setYear(o.year);
+export function startWithAPair(): void {
+  setYear(pair().year);
   store.set({ opening: true });
 }
 
-/** The first screen: one line of a story, one button, and "What was here?" for your own town. */
+/** Where the globe stands when the app opens. */
+export const openingView = () => between(stands(pair().shown), [pair().stranger.lng, pair().stranger.lat]);
+
+const leave = () => store.set({ opening: false });
+
+/** The first screen: two people you would not think of together, and what that did to each other's time. */
 export default function Opening() {
-  const on = useAtlas((s) => s.opening);
-  const year = useAtlas((s) => s.year);
-  const s = openingStory(), o = s?.open;
-  // dragging the year or playing is also a way in
-  useEffect(() => { if (on && o && year !== o.year) store.set({ opening: false }); }, [on, o, year]);
-  if (!on || !o) return null;
+  const on = useAtlas((s) => s.opening), year = useAtlas((s) => s.year), away = useAtlas((s) => s.selection !== null || s.page !== null || s.story !== null || s.sky !== null || s.playing || s.compareYear !== null);
+  const z = pair(), show = on && !away && year === z.year;
+  useBoth(show ? stands(z.shown) : null, show ? [z.stranger.lng, z.stranger.lat] : null, `${show}`);
+  if (!show) return null;
   return (
-    <div className="opening">
-      <p className="opening__line">{o.line}</p>
-      <button className="btn opening__go" onClick={() => { startStory(s.id); if (o.stop) store.set({ story: { id: s.id, index: o.stop } }); }}>{o.button}</button>
-      <div className="opening__here">
-        <h2>What was here?</h2>
-        <p>Your town, and everyone who held it.</p>
-        <TownBox />
-        <button className="year__all" onClick={useMyPlace}>Use my location</button>
-      </div>
-    </div>
+    <>
+      <Marks light={[z.stranger.lng, z.stranger.lat]} shown={{ at: stands(z.shown), name: z.shown.name, face: big(z.shown.id), focus: focus(z.shown) }} guesses={NOBODY} over />
+      <Meet z={z} place="open">
+        <div className="meet__foot">
+          <button className="btn" onClick={() => openSky()}>Play {TRY ? "" : "today's "}Same Sky</button>
+          <button className="btn btn--quiet" onClick={() => { leave(); openPage("year"); }}>Explore {formatYear(z.year)}</button>
+          <div className="opening__here">
+            <h2>What was here?</h2>
+            <TownBox />
+            <button className="year__all" onClick={useMyPlace}>Use my location</button>
+          </div>
+        </div>
+      </Meet>
+    </>
   );
 }
+const NOBODY: never[] = [];

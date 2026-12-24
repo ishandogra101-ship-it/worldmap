@@ -301,16 +301,6 @@ ul { list-style: none; padding: 0 }
 .here__list .is-on { background: var(--gold); color: var(--on-gold) }
 .here__list .is-on :is(span, small, b) { color: inherit }
 
-/* the first screen */
-.opening__line { margin-top: 12px; font: 400 clamp(26px, 2.6vw, 38px)/1.04 var(--big); text-wrap: balance; text-shadow: 0 0 5px rgb(var(--night)), 0 2px 14px rgba(var(--night), .95) }
-.opening__go { margin-top: 14px; min-height: 54px; padding: 8px 26px; font-size: 20px }
-.opening__here { margin-top: 26px }
-.opening__here h2 { font-size: 24px }
-.opening__here p { color: var(--soft) }
-.opening .town { margin-top: 8px; width: min(320px, 100%) }
-.opening .town__list { inset: auto 0 calc(100% + 4px) }
-.opening .year__all { padding: 0 }
-
 /* playing */
 .year__call { min-height: 3.3em; margin-top: 12px; font: 400 clamp(20px, 1.9vw, 27px)/1.1 var(--big); text-wrap: balance; text-shadow: 0 0 5px rgb(var(--night)), 0 2px 14px rgba(var(--night), .95) }
 .speed { display: flex; margin-left: 6px }
@@ -319,15 +309,6 @@ ul { list-style: none; padding: 0 }
 .pairs { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 700 }
 .pairs select { min-height: 44px; max-width: 250px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--blue); color: #fff }
 
-/* the puzzle */
-.year--guess p { font-weight: 700; font-size: 19px }
-.tl-out { position: absolute; z-index: 1; top: 12px; height: 34px; background: rgba(var(--night), .78) }
-.game__go { width: 100%; min-height: 58px; margin-top: 16px; font: 400 24px/1 var(--big) }
-.game__go:disabled { opacity: .5 }
-.game__trail { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 5px }
-.game__trail li { display: flex; gap: 14px; align-items: baseline; padding: 9px 14px; border-radius: 6px; background: #2a4bc0 }
-.game__trail b { font: 400 21px/1 var(--big); min-width: 92px }
-.game__trail .heat1 { background: #8a5a00 } .game__trail .heat2 { background: #b02a14 } .game__trail .heat3 { background: #12723f }
 
 .said { position: absolute; z-index: 80; inset: auto 0 calc(var(--line) + 24px); display: grid; justify-items: center; pointer-events: none }
 .said span { padding: 12px 20px; border-radius: 6px; background: var(--ink); color: #1a1030; font-weight: 700; animation: rise .25s both }
@@ -443,7 +424,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .year__news { font-size: 24px; margin-top: 6px }
   .year__row { margin-top: 6px }
   .zoomer { background: none; box-shadow: none; right: 12px; top: calc(6px + env(safe-area-inset-top)); bottom: auto } .zoomer button:not(.zoomer__home) { display: none } .zoomer__home { min-height: 44px; background: var(--deep); border-radius: 6px }
-  .app:has(.sheet, .story, .opening, .game) .zoomer { display: none }
+  .app:has(.sheet, .story, .meet) .zoomer { display: none }
   .shade { background: linear-gradient(rgba(var(--night), .85), rgba(var(--night), 0) 90px), linear-gradient(0deg, rgba(var(--night), .98) 200px, rgba(var(--night), .8) 250px, rgba(var(--night), 0) 380px) }
   .ov-label--t0 { font-size: 19px } .ov-label--t1 { font-size: 16px } .ov-label--t2 { font-size: 14px } .ov-label--people { font-size: 14px }
   .ov-marker__name { font-size: 13px; max-width: 124px }
@@ -457,14 +438,12 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .sheet__scroll { padding: 58px 20px 34px }
   .nav--wide { display: none }
   .hero { margin: -58px -20px 14px; min-height: 240px } .hero--face { min-height: 270px } .hero figcaption { padding: 80px 20px 10px } .hero .sheet__title { font-size: 34px }
-  .opening__line { font-size: 25px; margin-top: 6px } .opening__here { margin-top: 12px } .opening__here p { display: none } .opening .town { width: 100% } .opening__go { width: 100%; margin-top: 10px; min-height: 48px }
   .year__call { min-height: 2.3em; margin-top: 6px; font-size: 20px }
   .sheet__title { font-size: 32px }
   .story { height: 56dvh; top: auto }
   .story .hero { flex-basis: 150px }
   .story__words { padding: 8px 20px 6px } .story__caption { font-size: 20px } .story__fact { font-size: 17px; margin-top: 8px }
   .app:has(.sheet, .story) .timeline, .app:has(.sheet, .story) .year { visibility: hidden }
-  .app:has(.game) .timeline { visibility: visible; bottom: calc(52dvh + 58px) }
   .cmp__tag { display: none }
   .cmp__seam { top: 56px; bottom: 236px }
   .app:has(.cmp) .zoomer { display: none }
@@ -495,7 +474,6 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .sheet { right: 0; top: 0; bottom: 0; border-radius: 0; z-index: 25 }
   .story { right: 0; top: 0; bottom: 0; border-radius: 0; z-index: 25 }
   .story .hero { flex-basis: 110px } .story__words { padding: 6px 18px } .story__fact { font-size: 16px; margin-top: 6px }
-  .opening { max-width: 40vw } .opening__line { font-size: 20px; margin-top: 2px } .opening__go { min-height: 44px; margin-top: 6px; font-size: 17px } .opening__here { margin-top: 8px } .opening__here p, .opening__here .year__all { display: none } .opening__here h2 { font-size: 17px } .opening .town { margin-top: 4px } .opening .town input { height: 44px }
   .year__call { min-height: 0; font-size: 18px; margin-top: 4px }
   .nav--wide { display: none }
   .app:has(.sheet, .story) .timeline { right: var(--side) }
@@ -520,7 +498,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
 }
 
 /* ---------- Same Sky ---------- */
-.app:has(.same, .meet) :is(.top__nav, .zoomer, .timeline), .app:has(.meet) .top__name { display: none }
+.app:has(.same, .meet--end) :is(.top__nav, .zoomer, .timeline), .app:has(.meet--end) .top__name, .app:has(.meet--open) .zoomer { display: none }
 .app:has(.same) .sheet { bottom: var(--gap) }
 .same--on .same__who { grid-template-columns: 58px 1fr; margin-bottom: 12px; align-items: center } .same--on .same__pic { width: 58px; height: 66px } .same--on .page__title { font-size: 29px; margin-bottom: 3px } .same--on .same__ask { display: none }
 .year--sky { max-width: 330px; bottom: calc(var(--gap) + 6px) }
@@ -539,7 +517,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
 .same__list li[aria-selected=true] { background: var(--gold) }
 .same__list b { display: block; font-size: 19px; line-height: 1.1 } .same__list small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px }
 .same__list .same__none { display: block; padding: 14px 10px; cursor: default }
-.tinyface { position: relative; display: block; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: rgba(var(--night), .16) } .tinyface img { width: 100%; height: 100%; object-fit: cover }
+.tinyface { position: relative; display: block; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: rgba(var(--night), .16) } .tinyface img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .tinyface i { position: absolute; inset: 0; display: grid; place-items: center; font: 400 1.15em/1 var(--big); opacity: .8 } button .tinyface, .chain .tinyface { background: rgba(255, 246, 220, .14) }
 .same__left { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 18px }
 .stars { display: inline-flex; gap: 3px; vertical-align: -5px } .stars svg { width: 24px; fill: var(--gold); transition: fill .4s, scale .4s } .stars .is-spent { fill: rgba(var(--night), .5); scale: .8 }
 .same__give { margin-top: 18px; padding: 0 }
@@ -552,6 +530,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
 .lives__band { position: absolute; top: 26px; bottom: 0; background: rgba(159, 180, 245, .2); pointer-events: none }
 .lives__row, .lives ol { position: relative }
 .bar { position: absolute; top: 3px; height: 14px; min-width: 4px; border-radius: 2px; background: #9fb4f5; transform-origin: 0 50%; animation: grow .7s cubic-bezier(.2, .8, .3, 1) both }
+.bar--off { left: 0; top: 1px; width: 15px; height: 18px; border-radius: 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); animation: fade .7s both } .bar--after { left: auto; right: 0; rotate: 180deg }
 .bar--shown { background: var(--gold) } .bar--both { background: #fff; animation-delay: .35s } .bar--unknown { background: linear-gradient(90deg, #ff6a4d 30%, rgba(255, 106, 77, 0)) }
 @keyframes grow { from { transform: scaleX(0) } }
 .hints { list-style: none; margin: 5px 0 0; padding: 0; font-size: 18px; line-height: 1.3; position: relative } .hints svg { width: 21px; margin-right: 5px; vertical-align: -4px; fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
@@ -595,14 +574,44 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
 .meet__foot { display: flex; gap: 12px; align-items: center; margin-top: 16px; animation: fade .6s 3.1s both } .meet__foot p { margin: 0 auto 0 0; font-weight: 700; font-size: 20px } .meet__foot .stars { margin-left: 8px }
 .meet__from { margin: 10px 0 0; font-size: 14px; color: var(--soft); animation: fade .6s 3.1s both } .meet__copy { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 5px; font: 18px/1.3 var(--text) }
 
+.meet__run { margin-left: 16px; color: var(--gold) }
+.meet__more { display: flex; justify-content: space-between; align-items: center; gap: 4px 20px; flex-wrap: wrap; font-weight: 700; animation: fade .6s 3.1s both } .meet__more .year__all { padding: 0 }
+.meet--end .meet__from { margin-top: 2px }
+
+/* the first screen: the same two people, with the ways in */
+.meet--open { z-index: 8; bottom: var(--line); grid-template-columns: minmax(0, 27%) 1fr minmax(0, 27%) }
+.meet--open::before { bottom: calc(-1 * var(--line)) }
+.meet--open :is(.meet__one, .meet__two) { animation-delay: .1s } .meet--open .meet__line { margin-bottom: 12px; font-size: clamp(30px, 4.3vw, 66px); animation-delay: .5s }
+.meet--open .meet__lives { height: 76px } .meet--open .meet__bar { height: 28px; font-size: 16px } .meet--open .meet__bar--one { animation-delay: .5s } .meet--open .meet__bar--two { animation-delay: .8s } .meet--open .meet__both { animation-delay: 1.3s }
+.meet--open :is(.meet__foot, .meet__from) { animation: none } .meet--open .meet__from { margin-top: 6px; font-size: 13px }
+.meet--open .meet__end { padding: 8px 34px 4px } .meet--open .btn { min-height: 54px; font-size: 20px } .meet--open .meet__foot { margin-top: 14px }
+.opening__here { display: flex; align-items: center; gap: 12px; margin-left: auto } .opening__here h2 { font-size: 21px; white-space: nowrap } .opening__here .town { width: 230px; margin: 0 } .opening__here .town__list { inset: auto 0 calc(100% + 4px) }
+
+.meet--open figure::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 96px; background: linear-gradient(rgba(var(--night), .82), rgba(var(--night), .5) 55%, transparent) }
+
+/* the strangest neighbour */
+.odd { margin: 22px 0 6px } .odd--wait { min-height: 150px } .odd .page__h { margin: 0 0 8px }
+.odd button { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; width: 100%; text-align: left } .odd .tinyface { width: 84px; height: 84px; border: 3px solid var(--gold) }
+.odd button b { display: block; font: 400 25px/1.02 var(--big) } .odd button span span { font-size: 17px; line-height: 1.2; color: var(--soft) } .odd button:hover b { color: var(--gold) }
+.odd p { margin-top: 10px; font-size: 19px; line-height: 1.3 }
+
+/* how far are you from ... */
+.far .page__title { text-wrap: balance } .far__born { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-weight: 700; font-size: 19px }
+.far__born input { width: 116px; min-height: 56px; border: 0; border-radius: 6px; background: var(--ink); color: rgb(var(--night)); font: 400 30px/1 var(--big); text-align: center } .far__born input::placeholder { color: rgba(var(--night), .38) }
+.here__try [aria-pressed=true] { color: var(--gold) }
+.chain { margin-top: 24px; scroll-margin-top: 58px } .chain__title { font: 400 34px/1 var(--big); color: var(--gold); text-wrap: balance } .chain ol { list-style: none; margin: 14px 0 20px; padding: 0 }
+.chain__say { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; width: 100%; padding-top: 12px; text-align: left } .chain__say p { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline } .chain__say b { font-size: 20px; line-height: 1.1 } .chain__say span { white-space: nowrap; font-variant-numeric: tabular-nums } .chain__say small { grid-column: 1 / -1; font-size: 16px; color: var(--soft) }
+button.chain__say:hover b { color: var(--gold) } .chain__you { display: grid; place-items: center; background: var(--gold) !important; color: rgb(var(--night)); font-weight: 800; font-size: 16px }
+.bar--goal { background: #ff7a5c }
+
 /* only the round, to be tried */
 [data-try] :is(.top__nav, .timeline) { visibility: hidden !important }
-[data-try] :is(.tbtn, .btn--next, .sheet__actions) { display: none }
+[data-try] :is(.tbtn, .btn--next, .sheet__actions, .opening__here, .odd) { display: none }
 [data-try] .sheet:has(.same) .sheet__tool--x { display: none }
 
 @media (max-width: 1100px) { .meet__both small { display: none } .meet { grid-template-columns: minmax(0, 27%) 1fr minmax(0, 27%) } .meet figcaption { padding-inline: 20px } }
 @media (max-width: 720px) {
-  .year--sky { visibility: visible !important; top: 58px; bottom: auto; max-width: 74vw } .year--sky .year__big { font-size: 46px } .year--sky p { display: none }
+  .year--sky { visibility: visible !important; top: 12px; bottom: auto; left: auto; right: 16px; max-width: 40vw } .year--sky .year__big { font-size: 46px } .year--sky p { display: none }
   .same__who { grid-template-columns: 84px 1fr; margin-top: -34px } .same__pic { width: 84px; height: 104px } .same__who .page__title { font-size: 29px; margin-bottom: 4px } .same__ask { font-size: 20px }
   .app:has(.same) .sheet { height: 60dvh; bottom: 0 } .same--on .same__who p { display: none }
   .meet { grid-template: "one two" 37dvh "map map" minmax(0, 1fr) "end end" auto / 1fr 1fr }
@@ -611,6 +620,9 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .meet figcaption { padding: 50px 14px 4px } .meet figcaption b { font-size: 25px } .meet figcaption span { font-size: 15px }
   .meet__end { padding: 6px 14px 14px } .meet__line { font-size: 31px; margin-bottom: 12px }
   .meet__lives { height: 84px } .meet__bar { height: 30px; font-size: 14px; padding: 0 6px } .meet__both small { display: none }
+  .meet--open { bottom: 0; padding-bottom: 66px; grid-template: "one two" 31dvh "map map" minmax(0, 1fr) "end end" auto / 1fr 1fr } .app:has(.meet--open) .timeline { display: none }
+  .meet--open::before { bottom: 0; height: 60% } .meet--open .meet__end { padding: 4px 14px 0 } .meet--open .meet__line { font-size: 29px } .meet--open .meet__lives { height: 68px } .meet--open .btn { min-height: 50px; font-size: 18px } .meet--open .meet__from { font-size: 12px }
+  .opening__here { flex-basis: 100%; margin: 4px 0 0 } .opening__here h2 { font-size: 18px } .opening__here .town { flex: 1; width: auto } .opening__here .year__all { display: none }
   .meet__foot { flex-wrap: wrap; gap: 8px } .meet__foot p { flex-basis: 100% } .meet__foot .btn { flex: 1; padding: 0 10px } .meet__from { font-size: 13px; line-height: 1.25 }
 }
 @media (max-height: 500px) and (min-width: 501px) {
@@ -619,5 +631,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .same__who { margin-top: -26px; grid-template-columns: 84px 1fr } .same__pic { width: 84px; height: 100px }
   .meet { grid-template-columns: 24% 1fr 24% } .meet__window { margin: 6px 0 } .meet__end { padding: 4px 16px 6px } .meet__line { font-size: 28px; margin-bottom: 8px }
   .meet__lives { height: 64px } .meet__bar { height: 23px; font-size: 14px } .meet__foot { margin-top: 8px } .meet__foot .btn { min-height: 44px } .meet__from { margin-top: 2px; font-size: 12px }
+  .meet--open { grid-template-columns: 23% 1fr 23% } .meet--open .meet__end { padding: 2px 16px 0 } .meet--open .meet__line { font-size: 26px; margin-bottom: 6px } .meet--open .meet__lives { height: 54px } .meet--open .meet__bar { height: 20px; font-size: 13px } .meet--open .btn { min-height: 44px; font-size: 16px } .meet--open .meet__foot { margin-top: 6px } .meet--open .meet__from { display: none }
+  .opening__here h2 { font-size: 16px } .opening__here .town { width: 150px } .opening__here .town input { height: 44px } .opening__here .year__all { display: none } .meet__more { font-size: 14px }
   .meet figcaption { padding: 40px 16px 2px } .meet figcaption b { font-size: 24px } .meet figcaption span { font-size: 15px }
 }

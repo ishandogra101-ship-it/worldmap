@@ -1,6 +1,7 @@
-import first from "./first.json";
-
-/** The one-round version that is handed out to be tried: the game, and nothing else. */
+/** A cut-down copy that is handed out to be tried. It carries the maps of a few years only. */
 export const TRY = import.meta.env.VITE_TRY === "sky";
-/** the only year it carries a map for */
-export const TRY_YEAR = first.year;
+const YEARS: number[] = String(import.meta.env.VITE_TRY_YEARS ?? "").split(",").filter(Boolean).map(Number);
+/** how many rounds the copy carries */
+export const TRY_ROUNDS = 7;
+/** the nearest year it has a map for */
+export const tryYear = (y: number) => YEARS.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), YEARS[0] ?? y);

@@ -14,6 +14,7 @@ import { arcFor, type Arc } from "../data/arcs";
 import Sheet from "./Sheet";
 import Picture from "./Picture";
 import { nextAfter, worth } from "./next";
+import Neighbour from "../sky/Neighbour";
 import { mayPicture, useLead } from "../data/picture";
 import { goHere } from "../here/go";
 import { isCultureArea, peopleKind } from "../map/kinds";
@@ -676,6 +677,8 @@ function EntityView({ e, entities, polities }: {
         )}
         <button className="btn btn--quiet" onClick={() => { setYear(isPoint ? e.startYear : midYear(e)); mapController.frameEntity(e); }}>Show on the map</button>
       </div>
+
+      {(e.kind === "ruler" || e.kind === "figure") && <Neighbour e={e} />}
 
       {e.wide && <p className="sheet__fine">{e.wide === "country" ? "The source names only the country, so this has no mark on the map." : "Spread over too large an area to mark at one spot."}</p>}
       {e.place && (

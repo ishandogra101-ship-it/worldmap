@@ -7,13 +7,13 @@ import { between, homeZoom, onGlobe, padding } from "./frame";
 import { ageOf } from "../look/ages";
 import { GroundPainter, heavyGroundIfNeeded, peoplesUnder, siteUnder } from "./ground";
 import { storyById } from "../data/stories";
-import { openingStory } from "../hud/Opening";
+import { openingView } from "../hud/Opening";
 import { pickAt } from "./pick";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
 import { OverlayEngine, onMap } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
-import { store, select, lookYear } from "../app/store";
+import { store, select } from "../app/store";
 import { peopleKind } from "./kinds";
 import { goHere } from "../here/go";
 import { Fader } from "./fade";
@@ -110,15 +110,15 @@ export default function HistoricalMap() {
 
   useEffect(() => {
     if (!ref.current) return;
-    const s = store.get(), o = s.opening ? openingStory()?.open : undefined;
+    const s = store.get(), o = s.opening ? openingView() : undefined;
 
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
         container: ref.current,
         style: baseStyle(s.year),
-        center: o ? [o.lng, o.lat] : START,
-        zoom: o ? Math.max(homeZoom(o.lat), Math.min(o.zoom ?? 3, homeZoom(o.lat) + 1)) : homeZoom(START[1]),
+        center: o ? o.center : START,
+        zoom: o ? o.zoom : homeZoom(START[1]),
         minZoom: 0,
         maxZoom: 9,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -166,7 +166,7 @@ export default function HistoricalMap() {
     let clicks = 0;
     map.on("click", (ev) => {
       const click = ++clicks;
-      if (store.get().game || store.get().sky) return;
+      if (store.get().sky) return;
       if (!onGlobe(map, ev.point)) { select(null); return; }
       if (store.get().page === "here") { void goHere(ev.lngLat.lng, ev.lngLat.lat); return; }
       pickAt(map, ev, store.get().year, shownSnapshot.current ?? store.get().year, () => click === clicks);
@@ -182,7 +182,7 @@ export default function HistoricalMap() {
       if (store.get().compareYear === null) store.set({ hover: null });
     };
     map.on("mousemove", (ev) => {
-      if (store.get().sky || store.get().game && !store.get().game!.done) return;
+      if (store.get().sky) return;
       if (!map.getLayer("polity-fill")) return;
       if (!onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
       const site = siteUnder(map, ev.point);
@@ -306,7 +306,7 @@ export default function HistoricalMap() {
       const sel = store.get().selection;
       showChosen(map, { group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
     };
-    const sideOf = (x: typeof s) => (x.sky ? "sky" : x.selection || x.page ? "sheet" : x.story ? "story" : x.game ? "game" : "");
+    const sideOf = (x: typeof s) => (x.sky ? "sky" : x.selection || x.page ? "sheet" : x.story ? "story" : "");
     let side = sideOf(s);
     let lastAttempt = s.attempt;
     let lastCover = "";
@@ -342,12 +342,12 @@ export default function HistoricalMap() {
       const told = st.story ? `${st.story.id}${st.story.index}` : st.opening ? "open" : "";
       if (told !== lastTold) {
         lastTold = told;
-        const stop = st.story ? storyById(st.story.id)?.stops[st.story.index] : st.opening ? openingStory()?.open : undefined;
-        if (st.compareYear === null) overlay.setLabelsOnly(!!stop);
+        const stop = st.story ? storyById(st.story.id)?.stops[st.story.index] : undefined;
+        if (st.compareYear === null) overlay.setLabelsOnly(!!stop || st.opening);
         overlay.setPin(stop ? { name: stop.place ?? "", lng: stop.lng, lat: stop.lat } : null);
       }
-      const age = ageOf(lookYear(st));
-      if (age !== lastAge) { lastAge = age; showAge(map, lookYear(st)); }
+      const age = ageOf(st.year);
+      if (age !== lastAge) { lastAge = age; showAge(map, st.year); }
       if (sideOf(st) !== side) { side = sideOf(st); mapController.makeRoom(); }
     });
 

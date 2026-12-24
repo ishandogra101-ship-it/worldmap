@@ -1,7 +1,8 @@
-/** What this browser remembers: favourites, places opened, puzzles played. Nothing leaves the device. */
+/** What this browser remembers: favourites, places opened, rounds of Same Sky. Nothing leaves the device. */
 import { useEffect, useReducer } from "react";
 import type { Selection } from "../types";
-import { store } from "./store";
+import { store, type Clue } from "./store";
+import type { Done } from "../sky/day";
 import { loadToday, countryAt } from "../here/today";
 
 export interface Saved { link: string; name: string; year: number; note: string }
@@ -9,10 +10,12 @@ interface Mem {
   saved: Saved[];
   /** countries of today whose ground has been opened */
   seen: string[];
-  /** day -> guesses it took, or 0 for a miss */
-  days: Record<number, number>;
-  /** today's guesses, in case the page is closed half way */
-  tries?: { day: number; list: number[] };
+  /** Same Sky: round -> how it went */
+  sky: Record<number, Done>;
+  /** the round being played, in case the page is closed half way */
+  now?: { no: number; guesses: string[]; clues: Clue[] };
+  /** the year the reader was born, if they typed it */
+  birth?: number;
   /** stories read to the end */
   told?: string[];
   letters: boolean;
@@ -20,7 +23,7 @@ interface Mem {
 }
 
 const KEY = "once-upon-earth";
-const none: Mem = { saved: [], seen: [], days: {}, letters: true, sound: false };
+const none: Mem = { saved: [], seen: [], sky: {}, letters: true, sound: false };
 let mem: Mem = none;
 try { mem = { ...none, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* private window: remember until it closes */ }
 

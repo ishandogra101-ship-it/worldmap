@@ -1,12 +1,12 @@
 """What the "Same Sky" game needs, from the same Wikidata records as the map.
 
     samesky.py                     public/data/lives.json: everybody a player can name as a guess
-    samesky.py Q83672 Q935 FILE    one round: the person shown, the stranger, the year on the map and the clues
+    samesky.py rounds              public/data/sky: the 365 rounds that pairs.py chose, a file each, with clues and portraits
 
 A life here is always birth to death. A reign is never used.
 """
 import json, math, re, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,7 +51,10 @@ def places():
 def birthplace(c, of):
     sts = [s for s in c.get("P19", []) if s[0] in of]
     best = [s for s in sts if s[1]] or sts
-    return of[best[0][0]] if best else None
+    if best:
+        return of[best[0][0]]
+    # a house with no position of its own, but the record says which town it is in
+    return next((of[t] for s in c.get("P19", []) if len(s) > 3 for k in ("P276", "P131") for t in s[3].get(k, []) if t in of), None)
 
 
 def people():
@@ -76,8 +79,12 @@ def people():
 
 def pool():
     out = []
+    import pairs
+    facts, no = json.loads((ROOT / ".cache/sky/facts.json").read_text()), pairs.refused()
     for r, e, b, d, at, about in people():
-        out.append((r["f"], [r["q"], e["name"], clean(e.get("description")), b, d, at[0], at[1], at[2], int(about), int("portrait" in e)]))
+        what = clean(e.get("description"))
+        out.append((r["f"], [r["q"], e["name"], what, b, d, at[0], at[1], at[2], int(about), int("portrait" in e),
+                             "ruler" if e.get("kind") == "ruler" else pairs.field(what, facts["did"].get(r["q"], [])) or "", int(pairs.unwelcome(r["q"], e["name"], what, facts, no))]))
     out.sort(key=lambda x: (-x[0], x[1][0]))
     (DATA / "lives.json").write_text(json.dumps([x for _, x in out], ensure_ascii=False, separators=(",", ":")))
     print(len(out), "people to guess from,", (DATA / "lives.json").stat().st_size // 1024, "KB")
@@ -89,33 +96,83 @@ def far(a, b):
     return 12742 * math.asin(math.sqrt(h))
 
 
-def age(born, then):
-    return then[0] - born[0] - (1 if born[0] < 0 < then[0] else 0) - (then[1:] < born[1:])
+
+PLAIN = re.compile(r"\b(Battle|War|Siege|Revolution|Treaty|Congress of|Fall of|Sack of|Expedition|expedition|Independence|Declaration|Olympics|Exposition|Exhibition|World's Fair|eruption|earthquake|[Ff]ire|Great|March|Uprising|Rebellion|Mutiny|Partition|Conquest|Peace|flight|Apollo|Sputnik|Vostok|[Vv]oyage|Berlin Wall|Plague|epidemic|pandemic|Purchase|Tea Party|Gunpowder Plot|[Ff]lood|Schism|Diet of|Union|Edict|Constitution|World Cup|circumnavigation|Gold Rush|Defenestration|Armada|Bastille|Titanic|Penicillin|Rosetta Stone|Normandy landings|Paris Commune|Woodstock|Venus de Milo|Chernobyl)\b")
+GRIM = re.compile(r"(?i)massacre|bombing|attack|shooting|genocide|terror|riot|murder|assassinat|execution|crush|hijack|crash|kidnap|suicide|pogrom|offensive|Operation|Blue Star|death of|funeral|coronation|wedding|\bAct\b|^(?:Prelude|Aftermath)")
 
 
-def one(shown, stranger, where):
-    got = {}
-    for r, e, b, d, at, about in people():
-        if r["q"] in (shown, stranger):
-            got[r["q"]] = dict(id=r["q"], name=e["name"], what=clean(e.get("description")), born=day(r["c"], "P569"), died=day(r["c"], "P570"), lng=at[0], lat=at[1], place=at[2],
-                               wp=e.get("wp", e["name"]), seat=[e["lng"], e["lat"], e.get("place")] if e.get("kind") == "ruler" else None)
-    a, b = got[shown], got[stranger]
-    assert a["born"] and a["died"] and b["born"] and b["died"], "a full date is missing"
-    lo, hi = max(a["born"][0], b["born"][0]), min(a["died"][0], b["died"][0])
-    assert hi - lo >= 5, "fewer than five shared years"
-    year = (lo + hi) // 2
-    # something of one or two years that the stranger was old enough to notice: well known, and less so the further away
-    ev = [e for f in [DATA / "events.json", *sorted((DATA / "time").glob("[0-9]*.json"))] for e in json.loads(f.read_text())
-          if e.get("kind") == "event" and "lng" in e and e["endYear"] - e["startYear"] <= 1 and b["born"][0] + 6 <= e["startYear"] < b["died"][0]
-          and not e.get("approx") and not e.get("vague") and far((e["lng"], e["lat"]), (b["lng"], b["lat"])) < 1000]
-    ev = sorted({e["id"]: e for e in ev}.values(), key=lambda e: far((e["lng"], e["lat"]), (b["lng"], b["lat"])) / 20 - e["prominence"])[:6]
-    print("events:", [(e["name"], e["startYear"], e["prominence"]) for e in ev])
-    first, last = sorted((a, b), key=lambda p: p["died"])
-    b["field"] = re.sub(r"^(?:[A-Z][\w-]+ )+(?=[a-z])", "", b["what"]).capitalize()      # without the nationality, which the light already gives
-    line = [last["name"], age(last["born"], first["died"]), first["name"]]
-    Path(where).write_text(json.dumps(dict(year=year, shown=a, stranger=b, event=[ev[0]["name"], ev[0]["startYear"], ev[0].get("wp", ev[0]["name"])], line=line), ensure_ascii=False, indent=1) + "\n")
-    print(Path(where).read_text())
+def events():
+    seen = {}
+    for f in [DATA / "events.json", *sorted((DATA / "time").glob("[0-9]*.json"))]:
+        for e in json.loads(f.read_text()):
+            if e.get("kind") == "event" and "lng" in e and "wide" not in e and e["endYear"] - e["startYear"] <= 1 and e["prominence"] >= 45 and not e.get("approx") and not e.get("vague") and e.get("wp") != 0 and PLAIN.search(e["name"]) and not GRIM.search(e["name"]) and not (e["startYear"] >= 1960 and re.search(r"\bWar\b|Battle|Siege", e["name"])):
+                seen.setdefault(e["id"], e)
+    return list(seen.values())
+
+
+def lived_through(b, all_, told):
+    """Something the stranger was old enough to notice: well known, and less so the further away or the oftener used. Never something named after them."""
+    own = [w for w in re.findall(r"\w+", b["name"]) if len(w) > 3]
+    best = max((e for e in all_ if gap(b["born"][0], e["startYear"]) >= 8 and e["startYear"] < b["died"][0] and not any(w in e["name"] for w in own)),
+               key=lambda e: e["prominence"] - far((e["lng"], e["lat"]), (b["lng"], b["lat"])) / 90 - 7 * told[e["id"]])
+    told[best["id"]] += 1
+    return [best["name"], best["startYear"], best.get("wp", best["name"])]
+
+
+def gap(a, b):
+    return b - a - (1 if a < 0 < b else 0)
+
+
+def what_field(p, pairs):
+    """'Mathematician and physicist', if the description says no more than that; else the wide field."""
+    if p["field"] == "ruler":
+        return "Ruled a country"
+    t = re.sub(r"^(?:the |an? )?(?:[A-Z][\w-]+[ ,/]+(?:and )?)*(?:born |naturali[sz]ed )?(?=[a-z])", "", p["what"])
+    t = re.split(r",? (?:who|known|best|of|in|from|during|that|which|noted|famous|widely)\b", t)[0].strip(" ,;")
+    ok = t and not re.search(r"[A-Z\d]", t) and len(t) < 60 and all(w in pairs.FIELD_OF or w[:-1] in pairs.FIELD_OF or w in "and civil rights human political theoretical social military film stage folk religious spiritual opera classical jazz association comic short story romantic landscape portrait modern rock pop television nuclear natural fashion leader independence anti-colonial nationalist".split() for w in re.findall(r"[a-z-]+", t))
+    return (t if ok else pairs.SAY[p["field"]]).capitalize()
+
+
+def rounds():
+    """One small file for each round, so that nobody downloads tomorrow's answer, and the pairs that open the app."""
+    import pairs
+    from PIL import Image
+    chosen, pics = json.loads((ROOT / "facts/same-sky.json").read_text()), json.loads((ROOT / ".cache/sky/pics.json").read_text())
+    faces = json.loads((ROOT / "facts/same-sky-pictures.json").read_text())["faces"]
+    by, happened, told = {p["q"]: p for p in pairs.load()}, events(), Counter()
+    used = {r[k] for r in chosen["rounds"] + chosen["openers"] for k in ("shown", "stranger")}
+    meet = ROOT / "public/meet"
+    meet.mkdir(exist_ok=True)
+    for f in meet.glob("*.webp"):
+        if f.stem not in used: f.unlink()
+    for q in used:
+        out = meet / f"{q}.webp"
+        if not out.exists() or out.stat().st_mtime < (ROOT / ".cache/sky/pics" / q).stat().st_mtime:
+            im = Image.open(ROOT / ".cache/sky/pics" / q).convert("RGB")
+            if im.height > im.width * 1.6: im = im.crop((0, 0, im.width, int(im.width * 1.6)))
+            im.thumbnail((500, 760)); im.save(out, quality=80, method=6)
+
+    def known(q, stranger=False):
+        p, i = by[q], pics[q]
+        return dict(id=q, name=p["name"], what=p["what"], born=p["born"], died=p["died"], lng=p["lng"], lat=p["lat"], place=p["place"], wp=p["wp"], pic=[i["by"], i["licence"], i["link"]],
+                    **({"face": faces[q]} if q in faces else {}), **({"field": what_field(p, pairs)} if stranger else {}))
+
+    def made(r, game=True):
+        a, b = known(r["shown"]), known(r["stranger"], game)
+        first, last = sorted((a, b), key=lambda p: p["died"])
+        return dict(year=r["year"], shown=a, stranger=b, line=[last["name"], pairs.days(last["born"], first["died"]), first["name"]], **({"event": lived_through(by[r["stranger"]], happened, told)} if game else {}))
+    out = DATA / "sky"
+    out.mkdir(exist_ok=True)
+    for i, r in enumerate(chosen["rounds"], 1):
+        (out / f"{i}.json").write_text(json.dumps(made(r), ensure_ascii=False, separators=(",", ":")))
+    (ROOT / "src/sky/openers.json").write_text("[\n" + ",\n".join(json.dumps(made(r, False), ensure_ascii=False, separators=(",", ":")) for r in chosen["openers"]) + "\n]\n")
+    page = ROOT / "CREDITS.md"
+    text = page.read_text()
+    lines = sorted(f"- **{by[q]['name']}**: {pics[q]['by']}, {pics[q]['licence']}. [Wikimedia Commons]({pics[q]['link'].replace('(', '%28').replace(')', '%29')})" for q in used)
+    text = re.sub(r"## The (?:two )?large portraits in Same Sky.*?(?=## Portraits \()", lambda _: f"## The large portraits in Same Sky ({len(lines)})\n\nEach one links to its page, with the maker and the licence. Cut to fit a frame, otherwise unchanged.\n\n" + "\n".join(lines) + "\n\n", text, flags=re.S)
+    page.write_text(text)
+    print(len(chosen["rounds"]), "rounds,", len(chosen["openers"]), "opening pairs,", len(used), "portraits,", sum(f.stat().st_size for f in meet.glob("*")) // 1_000_000, "MB")
 
 
 if __name__ == "__main__":
-    one(*sys.argv[1:4]) if len(sys.argv) == 4 else pool()
+    rounds() if sys.argv[1:] == ["rounds"] else pool()

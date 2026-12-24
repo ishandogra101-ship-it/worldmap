@@ -57,7 +57,7 @@ function Spot() {
   }, [here.running, here.at, list, speed]);
 
   useEffect(() => {
-    rows.current?.children[here.at]?.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" });
+    rows.current?.children[here.at]?.scrollIntoView({ block: "center", behavior: still() ? "auto" : "smooth" });
   }, [here.at, list]);
 
   if (!list) return <div className="page"><h2 className="page__title">{here.name}</h2><p className="page__lead">Looking through 5,000 years</p></div>;

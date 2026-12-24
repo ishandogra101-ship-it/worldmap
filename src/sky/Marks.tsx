@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import maplibregl from "maplibre-gl";
 import type { Feature } from "geojson";
 import { mapController } from "../map/HistoricalMap";
-import { portrait } from "../data/faces";
 import type { Life } from "./lives";
 
 type At = [number, number];
@@ -34,7 +33,7 @@ function el(cls: string, html = ""): HTMLElement {
 }
 
 /** What the round puts on the globe: the light, the person shown, each guess and the way from it to the light. */
-export default function Marks({ light, shown, guesses, over }: { light: At; shown: { at: At; name: string; face: string }; guesses: Life[]; over: boolean }) {
+export default function Marks({ light, shown, guesses, over }: { light: At; shown: { at: At; name: string; face: string; focus: string }; guesses: Life[]; over: boolean }) {
   useEffect(() => {
     const map = mapController.map;
     if (!map) return;
@@ -45,9 +44,8 @@ export default function Marks({ light, shown, guesses, over }: { light: At; show
     pin(star, light);
     if (over) pin(el("light light--found light--two", "<i></i>"), shown.at);
     else {
-      const f = el("skyface"), im = document.createElement("img"), p = portrait(shown.face);
-      im.src = p.src; im.alt = shown.name; Object.assign(im.style, p.style);
-      const box = el("skyface__in");
+      const f = el("skyface"), im = document.createElement("img"), box = el("skyface__in");
+      im.src = shown.face; im.alt = shown.name; im.style.objectPosition = shown.focus;
       box.append(im);
       f.append(box);
       pin(f, shown.at);
@@ -80,6 +78,6 @@ export default function Marks({ light, shown, guesses, over }: { light: At; show
       pins.forEach((p) => p.remove());
       (map.getSource("sky-way") as maplibregl.GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: [] });
     };
-  }, [guesses, over]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [guesses, over, light[0], light[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

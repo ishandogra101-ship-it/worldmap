@@ -45,7 +45,7 @@ export function hash(): string {
   if (s.compareYear !== null) put("and", s.compareYear);
   if (s.here) { put("here", s.here.name); put("spot", [round(s.here.lat, 3), round(s.here.lng, 3)].join(",")); }
   else if (s.page && s.page !== "saved") put("page", s.page);
-  if (s.game) return "#puzzle";
+  if (s.sky) return "#same-sky";
   return `#${q.join("&")}`;
 }
 
@@ -84,7 +84,7 @@ export function startLinks(): () => void {
     if (k) {
       applying = true;
       const { at, ...rest } = k;
-      store.set({ ...rest, playing: false, followed: null, call: null, opening: false, commandOpen: false, aboutOpen: false, game: null });
+      store.set({ ...rest, playing: false, followed: null, call: null, opening: false, commandOpen: false, aboutOpen: false, sky: null });
       last = key(store.get());
       applying = false;
       if (at) mapController.flyTo(at[0], at[1], at[2]);
@@ -115,12 +115,12 @@ export async function open(text: string): Promise<boolean> {
   if (q.get("town") && spot) select({ kind: "place", name: q.get("town")!, region: "", people: 0, lng: spot[1], lat: spot[0] });
   else if (q.get("state")) await openState(q.get("state")!, spot).catch(() => {});
   else if (q.get("who")) { const e = await person(q.get("who")!, year, at); if (e) select({ kind: "entity", entity: e }); }
-  else if (["year", "stories", "here", "more"].includes(q.get("page") ?? "")) store.set({ page: q.get("page") as Page });
+  else if (["year", "stories", "here", "more", "far"].includes(q.get("page") ?? "")) store.set({ page: q.get("page") as Page });
   look();
   return true;
 }
 
-async function person(id: string, year: number, at: number[] | null): Promise<Entity | null> {
+export async function person(id: string, year: number, at: number[] | null): Promise<Entity | null> {
   for (let n = 0; n < 40; n++) {
     const e = store.get().entities.find((x) => x.id === id);
     if (e) return e;

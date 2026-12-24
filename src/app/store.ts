@@ -1,20 +1,19 @@
-import { TRY, TRY_YEAR } from "../sky/try";
+import { TRY, tryYear } from "../sky/try";
+import type { Puzzle } from "../sky/lives";
 import { useEffect, useReducer, useRef } from "react";
 import type { Holder } from "../here/spot";
 import type { Entity, LayerId, PolitySummary, Selection, HoverInfo } from "../types";
 
 /** year: everything known for the year on screen; here: who held one spot; saved: what you kept and where you have been */
-export type Page = "year" | "stories" | "here" | "saved" | "more";
+export type Page = "year" | "stories" | "here" | "saved" | "more" | "far";
 export type Speed = "slow" | "normal" | "fast";
 /** One spot through all of time. `at` is the holder on screen, and `running` steps through them. */
 export interface Here { lng: number; lat: number; name: string; holders: Holder[] | null; at: number; running: boolean }
 /** A line said while history plays. */
 export interface Call { year: number; text: string; lng?: number; lat?: number }
-/** The puzzle of the day, while it is being played. Everything else that gives the year away is hidden. */
-export interface Game { day: number; year: number; guesses: number[]; done: boolean; /** where the timeline handle stands */ pick: number }
 /** Same Sky: one person shown, one to be named. */
 export type Clue = "field" | "event" | "face" | "initials";
-export interface SkyRound { guesses: string[]; clues: Clue[]; /** over: the stranger is known, one way or the other */ over: boolean; won: boolean }
+export interface SkyRound { no: number; /** null until it has come */ z: Puzzle | null; lost?: boolean; guesses: string[]; clues: Clue[]; /** over: the stranger is known, one way or the other */ over: boolean; won: boolean }
 export interface Followed { label: string; from: number; to: number; who?: Entity }
 /** What has gone wrong; hud/Trouble.tsx says it in words. */
 export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
@@ -38,7 +37,6 @@ export interface AtlasState {
   speed: Speed;
   call: Call | null;
   here: Here | null;
-  game: Game | null;
   /** a round of Same Sky */
   sky: SkyRound | null;
   /** the first screen, until anything is pressed */
@@ -77,7 +75,6 @@ const initial: AtlasState = {
   speed: "normal",
   call: null,
   here: null,
-  game: null,
   sky: null,
   opening: false,
   said: null,
@@ -116,8 +113,6 @@ class AtlasStore {
 }
 
 export const store = new AtlasStore();
-/** The year that decides sky and colours. While the puzzle hides the year, so must they. */
-export const lookYear = (s: AtlasState) => (s.game && !s.game.done ? 1700 : s.year);
 
 /**
  * Subscribe to a slice. Components only re-render when their own slice changes,
@@ -162,18 +157,10 @@ export const MIN_YEAR = -3000;
 export const MAX_YEAR = 2024;
 
 export function setYear(year: number): void {
-  if (TRY) year = TRY_YEAR;
+  if (TRY) year = tryYear(year);
   // There was no year 0: 1 BCE is followed by 1 CE.
   const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || (store.get().year < 0 ? 1 : -1);
   store.set({ year: clamped });
-}
-
-/** The timeline moves the year, or your guess while the puzzle is on. */
-export const handleYear = (s: AtlasState) => (s.game && !s.game.done ? s.game.pick : s.year);
-export function moveHandle(year: number): void {
-  const g = store.get().game;
-  if (g && !g.done) store.set({ game: { ...g, pick: Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || 1 } });
-  else setYear(year);
 }
 
 /** Playing leaves a story: its card would go on talking about a year long gone. */

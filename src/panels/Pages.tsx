@@ -13,7 +13,9 @@ import HerePage from "../here/HerePage";
 import { loadToday, type Today } from "../here/today";
 import { remember, toggleSaved, useMem } from "../app/kept";
 import { open as openLink, share } from "../app/link";
-import { openGame, streak } from "../game/Game";
+import { openSky } from "../sky/SameSky";
+import { streak } from "../sky/day";
+import Far from "../sky/Far";
 import { startCompare } from "../hud/Top";
 
 export default function Pages() {
@@ -25,6 +27,7 @@ export default function Pages() {
   if (page === "stories") return <Sheet id="stories" label="Stories" onClose={close}><StoriesPage /></Sheet>;
   if (page === "here") return <Sheet id="here" label="What was here?" onClose={() => store.set({ page: null, here: null })} keep={here ? { name: `${here.name}, who held it`, note: "" } : undefined}><HerePage /></Sheet>;
   if (page === "saved") return <Sheet id="saved" label="Yours" onClose={close}><SavedPage /></Sheet>;
+  if (page === "far") return <Sheet id="far" label="How far are you?" onClose={close}><Far /></Sheet>;
   return <Sheet id="more" label="More" onClose={close}><MorePage /></Sheet>;
 }
 
@@ -123,10 +126,10 @@ function StoriesPage() {
 
 /** What you kept, and how much of the world you have opened. */
 function SavedPage() {
-  const { saved, seen, days } = useMem();
+  const { saved, seen, sky } = useMem();
   const [today, setToday] = useState<Today | null>(null);
   useEffect(() => { void loadToday().then(setToday).catch(() => {}); }, []);
-  const solved = Object.values(days).filter(Boolean).length, run = streak(days);
+  const solved = Object.values(sky).filter((d) => d.guesses).length, run = streak(sky);
   return (
     <div className="page">
       <h2 className="page__title">Yours</h2>
@@ -139,7 +142,7 @@ function SavedPage() {
           <p className="page__lead"><b>{seen.length}</b> of {today.length} countries and territories. {seen.length === 0 ? "Open anything on the map to start." : "Open something on new ground to colour it in."}</p>
         </>
       )}
-      {solved > 0 && <p className="page__lead">{solved} {solved === 1 ? "puzzle" : "puzzles"} solved{run > 1 ? `, ${run} days in a row` : ""}.</p>}
+      {solved > 0 && <p className="page__lead">{solved} {solved === 1 ? "stranger" : "strangers"} named{run > 1 ? `, ${run} days in a row` : ""}.</p>}
       <h3 className="page__h">Favourites</h3>
       {saved.length === 0 && <p>Nothing yet. Press the heart on any panel to keep it here.</p>}
       {saved.map((x) => (
@@ -165,7 +168,8 @@ function MorePage() {
     <div className="page">
       <h2 className="page__title">More</h2>
       <div className="more__ways">
-        <button onClick={() => openGame()}><b>Puzzle of the day</b><span>A map with its year hidden</span></button>
+        <button onClick={() => openSky()}><b>Same Sky</b><span>A new stranger to name every day</span></button>
+        <button onClick={() => openPage("far")}><b>How far are you from Newton?</b><span>From your birth year to anyone in history, life by life</span></button>
         <button onClick={startCompare}><b>Compare two years</b><span>Side by side, with a slider</span></button>
         <button onClick={() => openPage("saved")}><b>Yours</b><span>Favourites, and where you have been</span></button>
         <button onClick={() => void share()}><b>Share this view</b><span>A link to what is on your screen</span></button>

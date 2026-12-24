@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { comparePair, handleYear, openPage, PAIRS, select, store, toggleCompare, togglePlay, unfollow, useAtlas } from "../app/store";
+import { comparePair, openPage, PAIRS, select, store, toggleCompare, togglePlay, unfollow, useAtlas } from "../app/store";
 import { Icon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
 import { stepToChange } from "../timeline/changes";
 import { TRY } from "../sky/try";
 import { openSky, SkyYear } from "../sky/SameSky";
-import Opening from "./Opening";
 import { formatYear, spanText, yearNumber } from "../util";
 import type { Entity } from "../types";
 
@@ -28,10 +27,8 @@ export default function Year() {
   const speed = useAtlas((s) => s.speed);
   const opening = useAtlas((s) => s.opening);
   const sky = useAtlas((s) => s.sky);
-  const guessing = useAtlas((s) => s.game !== null && !s.game.done);
-  const pick = useAtlas(handleYear);
-  if (guessing) return <div className="year year--guess"><p>Your guess</p><div className="year__big">{yearNumber(pick)}{pick < 1000 && <small>{pick < 0 ? "BCE" : "CE"}</small>}</div></div>;
 
+  if (opening) return null;
   if (sky) return <SkyYear r={sky} />;
 
   return (
@@ -42,23 +39,22 @@ export default function Year() {
         <div className="year__big year__big--two">{formatYear(year)}<span>and</span>{formatYear(other)}</div>
       )}
       {playing && <p className="year__call" aria-live="polite">{call?.text}</p>}
-      {opening && <Opening />}
-      {news && !busy && !opening && (
+      {news && !busy && (
         <button className="year__news" onClick={() => { select({ kind: "entity", entity: news }); mapController.frameEntity(news); }}>
           <span>{news.name}</span>
           {news.startYear !== news.endYear && <small>{spanText(news)}</small>}
         </button>
       )}
       {other !== null && <Pairs />}
-      {!opening && <div className="year__row">
+      <div className="year__row">
         <button className="tbtn" onClick={() => stepToChange(-1)} aria-label="Last time the map changed" title="Last time the map changed"><Icon name="stepBack" size={18} /></button>
         <button className="tbtn tbtn--play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play through time"}><Icon name={playing ? "pause" : "play"} size={20} /></button>
         <button className="tbtn" onClick={() => stepToChange(1)} aria-label="Next time the map changes" title="Next time the map changes"><Icon name="stepForward" size={18} /></button>
         {playing ? <div className="speed" role="group" aria-label="Speed">{(["slow", "normal", "fast"] as const).map((v) => <button key={v} aria-pressed={v === speed} onClick={() => store.set({ speed: v })}>{v[0].toUpperCase() + v.slice(1)}</button>)}</div>
           : other !== null ? <button className="year__all" onClick={toggleCompare}>Leave compare</button>
           : followed ? <button className="year__all" onClick={unfollow}>Stop playing {followed.label}</button>
-          : <>{TRY && <button className="year__all" onClick={openSky}>Play the round again</button>}<button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button></>}
-      </div>}
+          : <>{TRY && <button className="year__all" onClick={() => openSky()}>Play the round again</button>}<button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button></>}
+      </div>
     </div>
   );
 }
