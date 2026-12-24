@@ -80,7 +80,11 @@ async function kinds(roots) {
 const batches = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 const values = (list) => list.map((q) => `wd:${q}`).join(" ");
 
-if (part === "births") await sweep(["P569"], edges(2026));
+if (part === "births") {
+  await sweep(["P569"], edges(2026));
+  // people some historians doubt ever lived, such as Mahavira, are filed under a kind of their own
+  await halving("disputed", ["Q21070568"], async (l) => (await sparql(`SELECT DISTINCT ?x WHERE { ?x p:P31/ps:P31 wd:${l[0]} ; wikibase:sitelinks ?s . FILTER(?s >= 5) }`)).map(([q]) => ({ q })));
+}
 if (part === "deaths") await sweep(["P1317", "P570"], edges(2027));
 
 if (part === "rulers") {
@@ -113,8 +117,13 @@ if (part === "events") {
   });
   const list = [...all.keys()].sort();
   for (const [i, b] of batches(list, 40).entries()) {
-    await halving(`kind ${b[0]} ${b.length}`, b, async (l) => (await sparql(`SELECT ?x ?k WHERE { VALUES ?k { ${values(l)} } ?x wdt:P31 ?k . }`)).filter(([q]) => /^Q\d+$/.test(q)).map(([q, k]) => ({ q, roots: all.get(k) })));
+    await halving(`any kind ${b[0]} ${b.length}`, b, async (l) => (await sparql(`SELECT ?x ?k WHERE { VALUES ?k { ${values(l)} } ?x p:P31 ?st . ?st ps:P31 ?k ; wikibase:rank ?r . FILTER(?r != wikibase:DeprecatedRank) }`)).filter(([q]) => /^Q\d+$/.test(q)).map(([q, k]) => ({ q, roots: all.get(k) })));
     if (i % 25 === 0) console.log(`  ${i * 40}/${list.length}, ${n} found`);
+  }
+  // turning points of other kinds are only taken when 5 Wikipedias or more write about them
+  const more = await kinds({ Q518554: "partition", Q18603729: "dissolution of an administrative territorial entity", Q273120: "protest", Q381072: "crisis", Q900406: "reform" });
+  for (const b of batches([...more.keys()].sort(), 40)) {
+    await halving(`turning point ${b[0]} ${b.length}`, b, async (l) => (await sparql(`SELECT DISTINCT ?x ?k WHERE { VALUES ?k { ${values(l)} } ?x p:P31 ?st . ?st ps:P31 ?k ; wikibase:rank ?r . FILTER(?r != wikibase:DeprecatedRank) ?x wikibase:sitelinks ?s . FILTER(?s >= 5) }`)).filter(([q]) => /^Q\d+$/.test(q)).map(([q, k]) => ({ q, roots: more.get(k) })));
   }
   // things that were discovered somewhere on a known date; the floor keeps out hundreds of thousands of asteroids
   await halving("discoveries", ["x"], async () => (await sparql("SELECT DISTINCT ?x WHERE { ?x wdt:P189 ?where ; wdt:P575 ?when ; wikibase:sitelinks ?s . FILTER(?s >= 5) }")).map(([q]) => ({ q, roots: ["P575"] })));

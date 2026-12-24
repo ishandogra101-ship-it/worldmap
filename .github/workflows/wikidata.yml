@@ -105,7 +105,7 @@ jobs:
         with: { pattern: read-*, path: .cache/wikidata/read, merge-multiple: true }
       - run: node scripts/wikidata/read.mjs linked
       - if: always()
-        run: mkdir -p .cache/linked && cp .cache/wikidata/read/linked.jsonl .cache/wikidata/read/family.jsonl .cache/linked/ || true
+        run: mkdir -p .cache/linked && cp .cache/wikidata/read/linked.jsonl .cache/wikidata/read/family.jsonl .cache/wikidata/read/citizen.jsonl .cache/linked/ || true
       - if: always()
         uses: actions/cache/save@v4
         with:

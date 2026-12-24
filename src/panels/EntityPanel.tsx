@@ -610,10 +610,11 @@ function EntityView({ e, entities, polities }: {
       {e.wide && <p className="sheet__fine">Spread over too large an area to mark at one spot.</p>}
       {e.place && (
         <p className="sheet__fine">
-          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "seat" ? `Shown at ${e.place}.` : `At ${e.place}.`}
+          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no single birthplace. Shown at the place of death, ${e.place}.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
         </p>
       )}
 
+      {e.disputed && <p className="sheet__fine">Historians disagree about whether this person lived.</p>}
       {e.description && <p className="sheet__prose">{e.description}</p>}
       {e.kind === "city" && e.pops && <CityFacts e={e} />}
       <Wiki title={e.wp} />

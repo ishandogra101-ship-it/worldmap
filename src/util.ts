@@ -111,7 +111,7 @@ export function spanYears(a: number, b: number): string {
 /** The dates of a record as a sentence fragment, saying only what is known. */
 export function spanText(e: {
   kind: string; startYear: number; endYear: number;
-  ongoing?: boolean; approx?: boolean; vague?: boolean; continuing?: boolean; placeRole?: string;
+  ongoing?: boolean; approx?: boolean; vague?: boolean; continuing?: boolean; open?: boolean; placeRole?: string;
 }): string {
   if (e.vague) {
     const c = (y: number) => {
@@ -123,6 +123,7 @@ export function spanText(e: {
   }
   const y = (n: number) => (n < 0 ? `${-n} BCE` : n < 1000 ? `${n} CE` : String(n));
   const about = e.approx ? "about " : "";
+  if (e.open) return `began ${about}${y(e.startYear)}, no end recorded`;
   if (e.kind === "city" && e.continuing) return `since ${about}${y(e.startYear)}`;
   if (e.ongoing) return e.kind === "figure" ? `born ${about}${y(e.startYear)}` : `since ${about}${y(e.startYear)}`;
   if (e.startYear === e.endYear) return `${about}${y(e.startYear)}`;

@@ -17,7 +17,13 @@ export interface Entity {
   vague?: boolean;
   /** what the coordinates mean, so a birthplace is never read as a residence */
   place?: string;
-  placeRole?: "born" | "seat";
+  placeRole?: "born" | "died" | "seat";
+  /** the record names several capitals and does not say which was used when */
+  oneOf?: boolean;
+  /** some historians doubt this person lived */
+  disputed?: boolean;
+  /** it began in startYear, and no end is recorded */
+  open?: boolean;
   office?: string;
   /** English Wikipedia article title */
   wp?: string;

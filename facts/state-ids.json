@@ -71,6 +71,8 @@
 "All-Palestine Government": [
 "Q2051582"
 ],
+"Allied-occupied Berlin": [],
+"Allied-occupied Constantinople": [],
 "Almohad Caliphate": [
 "Q199688"
 ],
@@ -82,6 +84,9 @@
 ],
 "Ambrosian Republic": [
 "Q746443"
+],
+"American occupation zone in Germany": [
+"Q55304"
 ],
 "Angevin Empire": [
 "Q538677"
@@ -119,6 +124,9 @@
 ],
 "Antigua and Barbuda": [
 "Q781"
+],
+"Antigua-Barbuda-Montserrat Colony": [
+"Q61996551"
 ],
 "Anurādhapura": [
 "Q5724"
@@ -444,6 +452,7 @@
 "Q5148517"
 ],
 "British Guiana": [
+"Q1796551",
 "Q918126"
 ],
 "British Honduras": [
@@ -454,6 +463,9 @@
 ],
 "British Kenya": [
 "Q2538511"
+],
+"British Mauritius": [
+"Q12053604"
 ],
 "British Military Administration": [
 "Q60776353"
@@ -479,7 +491,11 @@
 "British Raj": [
 "Q129286"
 ],
+"British Seychelles": [],
 "British Solomon Islands": [
+"Q13410267"
+],
+"British Solomon Islands Protectorate": [
 "Q13410267"
 ],
 "British Somaliland": [
@@ -491,9 +507,22 @@
 "British Weihaiwei": [
 "Q15939896"
 ],
+"British West Africa": [],
+"British Western Pacific Territories": [
+"Q1545934"
+],
+"British Windward Islands": [
+"Q2660774"
+],
 "British concession of Hankou": [],
 "British concession of Tianjin": [
 "Q10940330"
+],
+"British occupation of Saint Lucia": [
+"Q15238409"
+],
+"British occupation zone in Germany": [
+"Q55306"
 ],
 "Brunei": [
 "Q921"
@@ -729,6 +758,9 @@
 "Colony of Aden": [
 "Q49910"
 ],
+"Colony of Barbados": [
+"Q244"
+],
 "Colony of Basutoland": [
 "Q2340665"
 ],
@@ -744,6 +776,12 @@
 ],
 "Colony of Gabon": [
 "Q39072717"
+],
+"Colony of Georgia": [
+"Q785035"
+],
+"Colony of Grenada": [
+"Q769"
 ],
 "Colony of Jamaica": [
 "Q2526023"
@@ -769,8 +807,14 @@
 "Colony of Niger": [
 "Q5148520"
 ],
+"Colony of North Carolina": [
+"Q2334526"
+],
 "Colony of Queensland": [
 "Q28401203"
+],
+"Colony of Saint Lucia": [
+"Q15238409"
 ],
 "Colony of Sierra Leone": [
 "Q30059027"
@@ -778,8 +822,17 @@
 "Colony of Singapore": [
 "Q4373718"
 ],
+"Colony of South Carolina": [
+"Q2513167"
+],
+"Colony of St Vincent and the Grenadines": [
+"Q757"
+],
 "Colony of Tasmania": [
 "Q5148519"
+],
+"Colony of Tobago": [
+"Q185111"
 ],
 "Colony of Trinidad": [
 "Q116288296"
@@ -804,6 +857,12 @@
 ],
 "Colony of the Rio de Oro": [
 "Q929147"
+],
+"Colony of the Turks and Caicos Islands": [
+"Q18221"
+],
+"Columbia District": [
+"Q2980922"
 ],
 "Columbian Viceroyalty": [
 "Q3820210"
@@ -1024,6 +1083,9 @@
 "Crown Colony of Malta": [
 "Q6744657"
 ],
+"Crown Colony of New Zealand": [
+"Q5148518"
+],
 "Crown Colony of Newfoundland": [
 "Q2984260"
 ],
@@ -1037,9 +1099,7 @@
 "Q217196",
 "Q29"
 ],
-"Cuba": [
-"Q14905932"
-],
+"Cuba": [],
 "Cuban Nationalists": [
 "Q11256"
 ],
@@ -1873,6 +1933,9 @@
 "French occupation of Malta": [
 "Q2984282"
 ],
+"French occupation zone in Germany": [
+"Q55309"
+],
 "French protectorate in Morocco": [
 "Q907234"
 ],
@@ -2113,9 +2176,6 @@
 "Guadeloupe": [],
 "Guatemala": [
 "Q774"
-],
-"Guayaquil Junta": [
-"Q5334383"
 ],
 "Guinea": [
 "Q1006"
@@ -3901,6 +3961,7 @@
 "Q107499350"
 ],
 "New Caledonia": [
+"Q2201031",
 "Q33788"
 ],
 "New Caledonia and Dependencies": [],
@@ -4006,6 +4067,12 @@
 ],
 "North-Eastern Rhodesia": [
 "Q2753015"
+],
+"North-West Territories": [
+"Q2007"
+],
+"North-Western Rhodesia": [
+"Q2400545"
 ],
 "Northern Fujiwara": [
 "Q1050942"
@@ -4575,9 +4642,30 @@
 "Protectorate of the Western Regions": [
 "Q911440"
 ],
+"Province of Carolina": [
+"Q1044394"
+],
+"Province of Georgia": [
+"Q785035"
+],
+"Province of Lower Canada": [
+"Q1134180"
+],
 "Province of Mozambique": [],
 "Province of New York": [
 "Q769668"
+],
+"Province of North Carolina": [
+"Q2334526"
+],
+"Province of Quebec": [
+"Q251668"
+],
+"Province of South Carolina": [
+"Q2513167"
+],
+"Province of Upper Canada": [
+"Q795427"
 ],
 "Provisional Municipality of Venice": [
 "Q86673759"
@@ -4666,6 +4754,9 @@
 ],
 "Rattanakosin Kingdom": [
 "Q1155700"
+],
+"Red River Colony": [
+"Q2032545"
 ],
 "Regency of Algiers": [
 "Q3045696"
@@ -4758,7 +4849,6 @@
 "Q3087763"
 ],
 "Republic of El Salvador": [
-"Q190025",
 "Q792"
 ],
 "Republic of Entre Ríos": [
@@ -5010,7 +5100,6 @@
 "Q316860"
 ],
 "Roman Empire": [
-"Q17167",
 "Q2277"
 ],
 "Roman Kingdom": [
@@ -5039,6 +5128,9 @@
 "Q872644"
 ],
 "Rumania": [],
+"Rupert's Land": [
+"Q738395"
+],
 "Russian Empire": [
 "Q34266"
 ],
@@ -5097,6 +5189,7 @@
 "Q204989"
 ],
 "Saint Lucia": [
+"Q15238409",
 "Q760"
 ],
 "Saint Vincent": [
@@ -5407,6 +5500,9 @@
 ],
 "Soviet Civil Administration": [
 "Q15242873"
+],
+"Soviet occupation zone in Germany": [
+"Q55300"
 ],
 "Spain": [
 "Q29"
@@ -6042,6 +6138,9 @@
 "United Principalities of Moldavia and Wallachia": [
 "Q958291"
 ],
+"United Province of Canada": [
+"Q1121436"
+],
 "United Provinces of Central America": [
 "Q190025"
 ],
@@ -6053,9 +6152,6 @@
 ],
 "United States Protectorate over Cuba": [
 "Q7891201"
-],
-"United States Provisional Government of Cuba": [
-"Q3374989"
 ],
 "United States of America": [
 "Q30"
@@ -6181,6 +6277,7 @@
 "Wendat Nation": [
 "Q5946834"
 ],
+"West Berlin": [],
 "West Florida": [
 "Q1425202"
 ],

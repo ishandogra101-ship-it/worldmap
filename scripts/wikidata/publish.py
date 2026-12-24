@@ -18,18 +18,19 @@ FOUND = ROOT / ".cache/wikidata/found"
 OUT = ROOT / "public/data"
 LAST = rules.LAST
 CUTS = [-3000, -500, 1, 500, 1000, 1300, 1500, 1600, 1700, 1800, 1850, 1900, 1925, 1950, 1975, 2000, LAST + 1]
+PERSON = {"Q5", "Q21070568"}     # a human, and a human whose existence is disputed
 WIKIS = 5            # a person who never ruled needs this many Wikipedias
-TOO_BIG = 25_000     # km2; the middle of anything larger is not where something happened
+TOO_BIG = 10_000     # km2; the middle of anything larger is not where something happened
 FIRST_PEOPLE, FIRST_EVENTS = 6000, 1500
 TOP, CELL = 2500, 2500   # records in a period's first file, and in one area file
 UNITS = {"Q712226": 1, "Q35852": .01, "Q25343": 1e-6, "Q232291": 2.589988, "Q81292": .00404686}
 # held no throne of their own, or not yet, or no longer
-NOT_RULING = re.compile(r"\b(elect|designate|emerit\w*|pretender|claimant|vice|deputy|spouse|consort|dowager|regent|regency|governor|viceroy|lieutenant|first lady|first gentleman|titular|honorary|candidate|heir|crown prince|mayor)\b|vice-", re.I)
+NOT_RULING = re.compile(r"\b(elect|designate|emerit\w*|pretender|claimant|vice|deputy|spouse|consort|dowager|regent|regency|governor|viceroy|lieutenant|first lady|first gentleman|titular|honorary|candidate|heir|crown prince|mayor|bank)\b|vice-", re.I)
 KINDS = [  # the first that fits names the kind; the order goes from exact to general
-    ("Q465299", "culture"), ("Q15661340", "ancient city"), ("Q2974842", "ancient city"), ("P575", "discovery"), ("Q752783", "exploration"), ("Q2401485", "exploration"),
-    ("Q131569", "treaty"), ("Q41397", "atrocity"), ("Q3199915", "atrocity"), ("Q3882219", "atrocity"), ("Q188055", "siege"), ("Q178561", "battle"),
+    ("Q465299", "culture"), ("Q15661340", "ancient city"), ("Q2974842", "lost city"), ("P575", "discovery"), ("Q752783", "exploration"), ("Q2401485", "exploration"),
+    ("Q518554", "event"), ("Q131569", "treaty"), ("Q41397", "atrocity"), ("Q3199915", "atrocity"), ("Q3882219", "atrocity"), ("Q188055", "siege"), ("Q178561", "battle"),
     ("Q10931", "revolution"), ("Q124734", "revolution"), ("Q45382", "revolution"), ("Q198", "war"), ("Q831663", "war"), ("Q7944", "disaster"), ("Q7692360", "disaster"),
-    ("Q168247", "disaster"), ("Q44512", "disaster"), ("Q8065", "disaster"), ("Q645883", "battle"), ("Q350604", "war"), ("Q3839081", "disaster"), ("Q13418847", "event")]
+    ("Q168247", "disaster"), ("Q44512", "disaster"), ("Q8065", "disaster"), ("Q645883", "battle"), ("Q350604", "war"), ("Q3839081", "disaster"), ("Q13418847", "event"), ("Q18603729", "event"), ("Q273120", "event"), ("Q381072", "event"), ("Q900406", "event")]
 
 refused = Counter()
 examples = defaultdict(list)
@@ -84,6 +85,12 @@ class World:
         for a, b in moved.items():
             if b in self.of:
                 self.of[a] = self.of[b]
+        self.heads = {q: {s[0] for k in ("P1906", "P1313") for s in r["c"].get(k, [])} for q, r in self.of.items()}
+        self.parts = defaultdict(list)
+        for q, r in self.of.items():
+            for x in {s[0] for k in ("P17", "P361") for s in r["c"].get(k, [])} - {q}:
+                if "P36" in r["c"]:
+                    self.parts[x].append(q)
 
     def size(self, q):
         a = first(self.of.get(q, {}).get("c", {}), "P2046")
@@ -93,11 +100,15 @@ class World:
         """Whether the middle of this place says nothing about where something happened."""
         c = self.of.get(q, {}).get("c", {})
         a = self.size(q)
-        return a > TOO_BIG if a is not None else "P36" in c or "P1906" in c or "P1313" in c
+        return a > TOO_BIG or a > 1000 and "P1906" in c if a is not None else "P36" in c or "P1906" in c or "P1313" in c
 
     def place(self, q):
         r = self.of.get(q)
         at = r and point(r["c"])
+        if r and not at:     # a house or a quarter with no position of its own: the town it is in
+            up = {s[0] for k in ("P276", "P131") for s in r["c"].get(k, [])}
+            r = self.of.get(up.pop()) if len(up) == 1 else None
+            at = r and not self.big(r["q"]) and point(r["c"])
         return dict(at=at, name=r.get("n")) if at else None
 
 
@@ -106,6 +117,23 @@ def base(r, portraits, hidden, i=0):
     if r["q"] not in hidden:
         out.update(portraits.get(r["q"], {}))
     return {k: v for k, v in out.items() if v is not None}
+
+
+CLUB = re.compile(r"presiden|chair|minister|leader|head|secretary|premier|chancellor", re.I)   # bare titles that companies and clubs use too
+SOVEREIGN = {"Q116", "Q1097498", "Q48352", "Q2285706"}   # monarch, ruler, head of state, head of government
+
+
+def domain(office, o, q, w):
+    """The states an office ruled. The country it merely sits in is not enough: a chief
+    minister of Madhya Pradesh did not rule from New Delhi."""
+    named = [x for k in ("P1001", "P642") for x in q.get(k, [])] or [s[0] for s in o["c"].get("P1001", [])]
+    if named:
+        return named
+    if len((o.get("n") or "").split()) == 1 and CLUB.search(o["n"]) or office in SOVEREIGN:
+        return []           # "president" or "head of government", with only the country it was in
+    country = q.get("P17", []) or [s[0] for s in o["c"].get("P17", [])]
+    kind = {s[0] for s in o["c"].get("P279", [])}
+    return [x for x in country if kind & SOVEREIGN or office in w.heads.get(x, ())]
 
 
 def reigns(r, w, offices, heads):
@@ -117,10 +145,10 @@ def reigns(r, w, offices, heads):
         o = w.of.get(office)
         if office not in offices or not o or NOT_RULING.search(o.get("n") or ""):
             continue
-        realms = [x for k in ("P1001", "P642", "P17") for x in q.get(k, [])] or [s[0] for k in ("P1001", "P17") for s in o["c"].get(k, [])]
-        out.append(dict(office=o.get("n"), realms=[x for x in realms if re.match(r"^Q\d+$", str(x))], a=q.get("P580"), b=q.get("P582")))
+        realms = domain(office, o, q, w)
+        out.append(dict(office=re.sub(r"^list of .*", "ruler", o.get("n") or "ruler"), generic=len((o.get("n") or "").split()) == 1 and not CLUB.search(o.get("n") or ""), fame=o.get("f", 0) if "P1001" in o["c"] or "P17" in o["c"] else 0, realms=[x for x in realms if re.match(r"^Q\d+$", str(x))], a=q.get("P580"), b=q.get("P582")))
     for h in heads:
-        out.append(dict(office=h["what"], realms=[h["headOf"]], a=[h["from"]], b=[h["to"]] if h.get("to") else None, listed=True))
+        out.append(dict(office=h["what"], fame=0, realms=[h["headOf"]], a=[h["from"]], b=[h["to"]] if h.get("to") else None, listed=True))
     good = []
     for t in out:
         a, b = rules.years(t["a"][0]) if t["a"] else None, rules.years(t["b"][0]) if t["b"] else None
@@ -138,46 +166,112 @@ def reigns(r, w, offices, heads):
     return good
 
 
-def seat(t, w, atlas):
+def links(c, *ps):
+    return {s[0] for k in ps for s in c.get(k, [])}
+
+
+def near(p, q, km=30):
+    dx = (p[0] - q[0]) * math.cos(math.radians((p[1] + q[1]) / 2))
+    return math.hypot(dx, p[1] - q[1]) * 111.2 <= km
+
+
+COMMON = {"kingdom", "empire", "republic", "state", "states", "dynasty", "duchy", "county", "sultanate", "caliphate", "federal", "government", "military",
+          "democratic", "people", "north", "south", "east", "west", "northern", "southern", "eastern", "western", "great", "first", "second", "third", "fourth", "fifth", "union", "united", "socialist"}
+
+
+def alike(a, b):
+    """Sweden and the Swedish Empire: a telling word of each starts the same way."""
+    a, b = ([x for x in plain(n).split() if len(x) >= 4 and x not in COMMON] for n in (a, b))
+    return any(x[:max(4, min(len(x), len(y)) - 3)] == y[:max(4, min(len(x), len(y)) - 3)] for x in a for y in b)
+
+
+def founded(c):
+    a = [y for y in (rules.years(s[0]) for s in c.get("P571", [])) if y]
+    return min(y[0] for y in a) if a else None
+
+
+def same_state(realm, s, at, year, held, w, atlas):
+    """Whether the state the map draws at a capital is the one the office belongs to.
+
+    Either it is the same record or the same name. Or the drawn state's record names this one
+    as its country or its whole, or one names the other as what came before or after it, both
+    existed that year, and both had this capital that year: that is how France and the French
+    Fifth Republic agree. A region is not taken for the country it lies in. Where no such
+    link is recorded, alike names will do if this state is the older of the two.
+    """
+    ids, names = atlas.stands_for(held)
+    if realm in ids or plain(s.get("n")) in names:
+        return True
+    if not rules.existed(s["c"], year):
+        return False
+    for h in ids:
+        c = w.of.get(h, {}).get("c")
+        old, new = founded(s["c"]), founded(c or {})
+        phase = c and realm in links(c, "P17", "P361")
+        by_name = old is not None and (new is None or old <= new) and any(alike(s.get("n"), n) for n in held)
+        if c and (by_name or h in links(s["c"], "P1365", "P1366", "P460") or realm in links(c, "P17", "P361", "P1365", "P1366", "P460")) and rules.existed(c, year):
+            seats = [w.place(x) for x in rules.capitals_in(c, year)]
+            if any(p and near(p["at"], at) for p in seats) or phase and "P36" not in c:
+                return True
+    return False
+
+
+def seat(t, w, atlas, citizen):
     """The capital in the middle of the reign, if the map agrees whose it was. Else the reason."""
     why = "the office names no state"
     mid = t["startYear"] + rules.gap(t["startYear"], min(t["endYear"], LAST)) // 2
     mid = mid or 1
-    for realm in dict.fromkeys(t["realms"]):
-        s = w.of.get(realm)
-        if not s:
-            continue
-        cap = rules.capital_in(s["c"], mid)
-        p = cap and w.place(cap)
-        if not p:
+    realms = [x for x in dict.fromkeys(t["realms"]) if x in w.of]
+    # a civilisation with no capital of its own, such as Ancient Egypt, stands for its states of that year
+    for x in list(realms):
+        if "P36" not in w.of[x]["c"] and w.parts.get(x):
+            realms += [h for h in w.parts.get(x, []) if rules.existed(w.of[h]["c"], mid) and ("P571" in w.of[h]["c"] or any(rules.dated_capital(w.of[h]["c"], q) for q in rules.capitals_in(w.of[h]["c"], mid)))]
+            if t.get("only"):
+                realms += [h for h in citizen if h in w.of]
+    # a bare title such as "monarch" names no state: the ruler's own country
+    # and "Mauryan Emperor" names the Maurya empire without linking to it
+    if not any(rules.existed(w.of[x]["c"], mid) for x in realms) if t.get("generic") else not realms:
+        realms = [x for x in citizen if x in w.of and rules.existed(w.of[x]["c"], mid) and (t.get("generic") or alike(t["office"], w.of[x].get("n")))]
+    for realm in dict.fromkeys(realms):
+        s = w.of[realm]
+        caps = [(w.of[q].get("f", 0), w.place(q)) for q in rules.capitals_in(s["c"], mid) if w.place(q)
+                and (rules.dated_capital(s["c"], q) or rules.existed(dict(P571=w.of[q]["c"].get("P571", [])), mid))]
+        if not caps:
             if why == "the office names no state":
-                why = "no single capital recorded for that year"
+                why = "no capital recorded for that year"
             continue
-        held = atlas.holder(mid, p["at"])
-        if not held:
-            why = "the map has no state at the capital that year"
-            continue
-        ids, names = atlas.stands_for(held)
-        kin = {realm} | {x[0] for k in ("P1365", "P1366", "P460") for x in s["c"].get(k, []) if first(w.of.get(x[0], {}).get("c", {}), "P36") == cap}
-        if kin & ids or plain(s.get("n")) in names:
-            return dict(at=p["at"], place=p["name"], realm=held[0] if realm in atlas.ids.get(held[0], []) else s["n"], realmQ=realm), None
-        why = f"the map shows another state holding the capital"
-        t["clash"] = (s["n"], p["name"], mid, held[0])
+        good = []
+        for f, p in caps:
+            held = atlas.holder(mid, p["at"])
+            if not held:
+                why = "the map has no state at the capital that year"
+            elif same_state(realm, s, p["at"], mid, held, w, atlas):
+                good.append((f, p, held))
+            else:
+                why = "the map shows another state holding the capital"
+                t["clash"] = (s["n"], p["name"], mid, held[0])
+        if good:
+            f, p, held = max(good, key=lambda g: (g[0], g[1]["name"] or ""))
+            t.pop("clash", None)
+            return dict(at=p["at"], place=p["name"], realm=held[0] if realm in atlas.ids.get(held[0], []) else s["n"], drawn=held[0], realmQ=realm, **({"oneOf": True} if len(caps) > 1 else {})), None
     return None, why
 
 
-def one_seat(terms, atlas):
-    """Somebody with several thrones at once is shown in the largest state, not in every capital."""
-    terms.sort(key=lambda t: (-t["area"], t["startYear"]))
+def one_seat(terms, barred):
+    """Somebody with several thrones at once is shown once: in their own country, or else at the best known."""
+    terms.sort(key=lambda t: (not t["own"], -t["fame"], -t["area"], t["startYear"]))
     keep = []
     for t in terms:
         if any(t["startYear"] < k["endYear"] and k["startYear"] < t["endYear"] or (t["startYear"], t["endYear"]) == (k["startYear"], k["endYear"]) for k in keep):
+            continue
+        # their own throne could not be shown, so a lesser one abroad would mislead
+        if not t["own"] and any(t["startYear"] < k["endYear"] and k["startYear"] < t["endYear"] for k in barred):
             continue
         keep.append(t)
     return sorted(keep, key=lambda t: t["startYear"]), len(terms) - len(keep)
 
 
-def where(r, w):
+def where(r, w, kind):
     """(place, None), (None, reason), or ('wide', None) for something too widespread to pin."""
     c = r["c"]
     named = [s[0] for k in ("P276", "P189", "P1427") for s in c.get(k, []) if re.match(r"^Q\d+$", str(s[0]))]
@@ -191,7 +285,25 @@ def where(r, w):
         return dict(at=p["at"], place=p["name"]), None
     if large or len(small) > 1:
         return "wide", None
+    if "P17" in c:
+        # a revolution or a war can be a whole country's; a battle or a flood has a spot, and the record does not say which
+        return ("wide", None) if kind in ("war", "revolution", "event") else (None, "only the country is recorded")
     return None, "no place recorded"
+
+
+def home(r, w):
+    """Where to show somebody who never ruled: the birthplace, or else the place of death."""
+    why = None
+    for pid, role, what in (("P19", "born", "birthplace"), ("P20", "died", "place of death")):
+        sts = r["c"].get(pid, [])
+        got = [(s[0], s[1]) for s in sts if re.match(r"^Q\d+$", str(s[0])) and not w.big(s[0]) and w.place(s[0])]
+        got = [q for q, best in got if best] or [q for q, _ in got]
+        spots = [w.place(q) for q in dict.fromkeys(got)]
+        if spots and all(near(p["at"], spots[0]["at"]) for p in spots):
+            names = list(dict.fromkeys(p["name"] for p in spots if p["name"]))
+            return dict(spots[0], name=" or ".join(names[:2]), role=role), None
+        why = why or (f"sources give {what}s far apart" if spots else f"no {what} smaller than a country or province" if sts else f"no {what}")
+    return None, why + ", and no usable place of death"
 
 
 def main():
@@ -200,6 +312,7 @@ def main():
     WANTED.update({t: [] for t in must["people"] + must["events"]})
     portraits = json.loads((ROOT / "facts/portraits.json").read_text())
     hidden = {r["q"] for r in rows(READ / "family.jsonl")}
+    citizen = {r["q"]: r["c"] for r in rows(READ / "citizen.jsonl")}
     offices, heads = set(), defaultdict(list)
     for r in rows(FOUND / "rulers.jsonl"):
         if "offices" in r:
@@ -231,27 +344,31 @@ def main():
             if not r.get("n"):
                 no("no English name", r)
                 continue
-            if any(s[0] == "Q5" for s in c.get("P31", [])):
-                shown = []
-                for t in reigns(r, w, offices, heads.get(r["q"], [])):
+            if any(s[0] in PERSON for s in c.get("P31", [])):
+                shown, barred, land = [], [], citizen.get(r["q"], [])
+                terms = reigns(r, w, offices, heads.get(r["q"], []))
+                for t in terms:
+                    t["only"] = len({x["office"] for x in terms if "why" not in x}) == 1
                     if "why" in t:
                         no(t["why"], r)
                         continue
                     if t["startYear"] > LAST:
                         continue
-                    s, why = seat(t, w, atlas)
+                    s, why = seat(t, w, atlas, land)
                     if not s:
                         no(why, r)
+                        if set(t["realms"]) & set(land):
+                            barred.append(t)
                         if "clash" in t:
                             clashes.append((r["f"], r["n"], *t["clash"]))
                         continue
-                    t.update(s, area=area(s["realm"], max(t["startYear"], -3000)))
+                    t.update(s, own=s["realmQ"] in land, area=area(s["drawn"], max(t["startYear"], -3000)))
                     shown.append(t)
-                shown, extra = one_seat(shown, atlas)
-                refused["another throne held at the same time, shown at the largest"] += extra
+                shown, extra = one_seat(shown, barred)
+                refused["another throne held at the same time, shown at the best known"] += extra
                 for i, t in enumerate(shown):
                     people.append(dict(base(r, portraits, hidden, i), kind="ruler", category=t["realm"], office=t["office"], startYear=t["startYear"], endYear=min(t["endYear"], LAST),
-                                       **{k: True for k in ("ongoing", "approx", "vague") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat"))
+                                       **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat"))
                 if shown:
                     continue
                 if r["f"] < WIKIS:
@@ -261,14 +378,12 @@ def main():
                 if not life:
                     no(why, r)
                     continue
-                born = [s[0] for s in c.get("P19", []) if not w.big(s[0]) and w.place(s[0])]
-                pref = [s[0] for s in c.get("P19", []) if s[1] and s[0] in born]
-                born = pref or born
-                if len(set(born)) != 1:
-                    no("sources give several birthplaces" if born else "no birthplace smaller than a country or province" if c.get("P19") else "no birthplace", r)
+                p, why = home(r, w)
+                if not p:
+                    no(why, r)
                     continue
-                p = w.place(born[0])
-                people.append(dict(base(r, portraits, hidden), kind="figure", **life, lng=p["at"][0], lat=p["at"][1], place=p["name"], placeRole="born"))
+                doubt = {"disputed": True} if any(s[0] == "Q21070568" for s in c["P31"]) else {}
+                people.append(dict(base(r, portraits, hidden), kind="figure", **life, **doubt, lng=p["at"][0], lat=p["at"][1], place=p["name"], placeRole=p["role"]))
             elif r["q"] in roots:
                 t, why = rules.when(c)
                 if not t:
@@ -277,11 +392,14 @@ def main():
                 if t["startYear"] > LAST or t["endYear"] < -3000:
                     no("outside the years of the map", r)
                     continue
-                p, why = where(r, w)
+                kind = next(k for q, k in KINDS if q in roots[r["q"]])
+                if kind == "ancient city" and t["startYear"] > 1500:
+                    no("filed as an ancient city, but founded after 1500", r)
+                    continue
+                p, why = where(r, w, kind)
                 if not p:
                     no(why, r)
                     continue
-                kind = next(k for q, k in KINDS if q in roots[r["q"]])
                 e = dict(base(r, {}, hidden), kind="event", category=kind, **t)
                 e["endYear"] = min(e["endYear"], LAST)
                 e.update({"wide": True} if p == "wide" else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
@@ -309,7 +427,10 @@ def ohm_count():
 
 def rules_iso(t):
     """The query service counts 1 BCE as year 0; records count it as -1."""
-    y = int(re.match(r"^-?\d+", t)[0])
+    m = re.match(r"^-?\d+", t)
+    if not m:
+        return "?"      # recorded as not known
+    y = int(m[0])
     y = y if y > 0 else y - 1
     return f"{'+' if y > 0 else '-'}{abs(y):04d}-00-00"
 

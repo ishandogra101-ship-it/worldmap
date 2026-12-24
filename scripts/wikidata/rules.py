@@ -80,6 +80,8 @@ def life(c):
     if b[0] != "ok":
         return None, {"none": "no birth date", "unknown": "birth date not known", "wide": "birth date known only to within more than a century"}[b[0]]
     if d[0] == "none":
+        if gap(b[1], b[2]) > 9:
+            return None, "no death date, and birth not known to the decade"
         if gap(b[2], LAST) <= 100 and b[2] <= LAST and "P1317" not in c:
             return dict(startYear=b[1], endYear=LAST, ongoing=True, **how_sure(b[1:])), None
         return None, "no death date, and born too long ago to be alive"
@@ -107,12 +109,15 @@ def when(c):
             sure = how_sure(p[1:])
             return dict(startYear=p[1], endYear=p[2], **sure), None
     if a[0] == "ok":
-        return None, "a start but no end recorded"
+        if b[0] == "none":     # shown in the year it began, and the panel says the end is not recorded
+            return dict(startYear=a[1], endYear=a[2], open=True, **how_sure(a[1:])), None
+        return None, "a start, but the end is recorded as not known"
     return None, "no date" if a[0] == "none" else "date not known, or known only to within more than a century"
 
 
-def capital_in(c, year):
-    """The capital in that year. Dated statements decide; today's favourite does not."""
+def capitals_in(c, year):
+    """The capital in that year, as a list. Dated statements decide; today's favourite does not.
+    Several come back only when the record names several and dates none of them."""
     dated, plain = [], []
     for st in c.get("P36", []):
         q = st[3] if len(st) > 3 else {}
@@ -126,5 +131,16 @@ def capital_in(c, year):
         elif not (q.get("P580") or q.get("P582")):
             plain.append(st[0])
     if dated:
-        return max(dated)[1]     # in the year of a move, the new one
-    return plain[0] if len(set(plain)) == 1 else None
+        return [max(dated)[1]]     # in the year of a move, the new one
+    return list(dict.fromkeys(plain))
+
+
+def dated_capital(c, q):
+    return any(st[0] == q and len(st) > 3 and (st[3].get("P580") or st[3].get("P582")) for st in c.get("P36", []))
+
+
+def existed(c, year):
+    """False only when the record's own dates put the state outside that year."""
+    a = [y for y in (years(s[0]) for s in c.get("P571", [])) if y]
+    b = [y for y in (years(s[0]) for s in c.get("P576", [])) if y]
+    return not (a and min(y[0] for y in a) > year or b and max(y[1] for y in b) < year)

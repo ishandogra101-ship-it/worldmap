@@ -190,7 +190,20 @@ def zones(held, clio, wd, years_of, coarse, note):
                     out.append(dict(k, id=f"zone{len(out)}", name=wp or label, wp=wp, qid=q, whole=k["name"], f=a, t=b, geom=g, c=coarse(g), early=True, fix=3))
                     note["occupied zone shown under its own name"].append((wp or label, a, b, k["name"], round(float(km2(g)))))
                 break
-    return out
+    # where the occupiers ran two zones together, each zone that its record says still existed keeps its ground
+    done = []
+    for r in sorted(out, key=lambda r: r["f"]):
+        for z in [d for d in done if d["f"] <= r["f"] - 1 <= d["t"] and d["qid"] != r["qid"]]:
+            until = years_of(z["qid"])[1]
+            g = part(r["geom"], z["geom"]) if until is None or until >= r["t"] else None
+            if g is None or km2(g) < 100:
+                continue
+            done.append(dict(z, id=f"zone{len(out) + len(done)}", f=r["f"], t=r["t"], geom=g, c=coarse(g)))
+            note["zone kept apart, because its record says it still existed"].append((z["name"], r["f"], r["t"], r["name"], round(float(km2(g)))))
+            r["geom"] = polygons(shapely.difference(r["geom"], g))
+            r["c"] = coarse(r["geom"])
+        done.append(r)
+    return done
 
 
 def kept_fixes(before, cs, wd, coarse, note):
