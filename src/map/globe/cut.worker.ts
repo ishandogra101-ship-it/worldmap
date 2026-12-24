@@ -13,7 +13,7 @@ import Pbf from "pbf";
 import { borders } from "../sides";
 
 export type Ask =
-  | { k: "year"; url: string; year: number }
+  | { k: "year"; url: string; year: number; land: string }
   | { k: "peoples"; url: string; year: number }
   | { k: "coast"; url: string; z: number; tiles: [number, number][] }
   | { k: "lakes"; url: string };
@@ -74,10 +74,19 @@ function inYear(t: Topology, layer: string, year: number): FeatureCollection {
   return feature(t, { type: "GeometryCollection", geometries } as GeometryCollection) as FeatureCollection;
 }
 
-async function year(url: string, y: number): Promise<Cut> {
+/** Whether a spot is in the sea, from the picture of how far every spot is from the coast: 128 is the coast itself. */
+let sea: Promise<(x: number, y: number) => boolean> | null = null;
+const seaOf = (url: string) => (sea ??= (async () => {
+  const w = 2048, h = 1024, g = new OffscreenCanvas(w, h).getContext("2d")!;
+  g.drawImage(await createImageBitmap(await (await fetch(url)).blob()), 0, 0, w, h);
+  const all = g.getImageData(0, 0, w, h).data, at = new Uint8Array(w * h).map((_, i) => all[i * 4]);
+  return (x: number, y: number) => at[Math.max(0, Math.min(h - 1, Math.floor(((90 - y) / 180) * h))) * w + (((Math.floor(((x + 180) / 360) * w) % w) + w) % w)] < 128;
+})().catch(() => () => false)); // an old browser cannot read pictures here: then a few beaches keep a line
+
+async function year(url: string, y: number, land: string): Promise<Cut> {
   const t = (await json(url)) as Topology, fc = inYear(t, "b", y), heap = new Heap(), ids = new Map<string, number>();
   for (const f of fc.features) f.properties = { ...f.properties, __group: String(f.properties?.SUBJECTO || f.properties?.NAME || "").trim() };
-  for (const { line, kind } of borders(fc, inYear(t, "l", y))) heap.line(line, kind);
+  for (const { line, kind } of borders(fc, inYear(t, "l", y), await seaOf(land))) heap.line(line, kind);
   for (const f of fc.features) {
     const g = f.properties!.__group as string;
     if (!g || !f.geometry) continue;
@@ -130,7 +139,7 @@ async function lakes(url: string): Promise<Cut> {
 self.onmessage = async (e: MessageEvent<Ask & { id: number }>) => {
   const a = e.data;
   try {
-    const cut = await (a.k === "year" ? year(a.url, a.year) : a.k === "peoples" ? peoples(a.url, a.year) : a.k === "coast" ? coast(a.url, a.z, a.tiles) : lakes(a.url));
+    const cut = await (a.k === "year" ? year(a.url, a.year, a.land) : a.k === "peoples" ? peoples(a.url, a.year) : a.k === "coast" ? coast(a.url, a.z, a.tiles) : lakes(a.url));
     (self as unknown as Worker).postMessage({ id: a.id, cut }, [cut.v.buffer, cut.i.buffer, cut.s.buffer]);
   } catch (err) {
     self.postMessage({ id: a.id, error: String(err) });

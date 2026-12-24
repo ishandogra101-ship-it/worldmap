@@ -108,7 +108,7 @@ function sides(list: Shape[], line: Position[]): [Shape | undefined, Shape | und
 /** rough: known only to within 25 km or so. sharp: from a source that draws it. inner: between two parts of one state. */
 export const ROUGH = 0, SHARP = 1, INNER = 2;
 
-type Seg = { a: Position; b: Position; kind: number; done?: true };
+type Seg = { a: Position; b: Position; kind: number; done?: true; /** a state on one side only */ lone?: boolean };
 const key = (p: Position) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
 const long = (l: Seg[]) => l.reduce((t, { a, b }) => t + Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]), 0);
 
@@ -144,7 +144,7 @@ function along(rough: Position[][]): (x: number, y: number) => boolean {
 function calm(segs: Seg[]): void {
   const at = new Map<string, Seg[]>();
   for (const s of segs) for (const k of [key(s.a), key(s.b)]) { const l = at.get(k); if (l) l.push(s); else at.set(k, [s]); }
-  for (const [kind, other, most] of [[ROUGH, SHARP, 0.09], [SHARP, ROUGH, 0.4]] as const) {
+  for (const [kind, other, most] of [[ROUGH, SHARP, 0.15], [SHARP, ROUGH, 0.8]] as const) {
     for (const s of segs) delete s.done;
     for (const first of segs) {
       if (first.done || first.kind !== kind) continue;
@@ -164,8 +164,44 @@ function calm(segs: Seg[]): void {
   }
 }
 
-/** The borders of a year with the kind of each. Splinters in `fc` are handed to the state around them on the way. */
-export function borders(fc: FeatureCollection, lines: FeatureCollection): { line: Position[]; kind: number }[] {
+/** How far off a state's own edge the sea may be for that edge to be its coast, in degrees. The sources draw coasts this roughly. */
+const SHORE = 0.24;
+
+/**
+ * Where a source's coast lies a little inland of the real one, the state seems
+ * to end just before the beach. That edge is no border: nobody else is there,
+ * only a strip of sand and then the sea. `side` is 1
+ * when the empty side is on the left of a to b, and -1 when it is on the right.
+ */
+function beach(a: Position, b: Position, side: number, sea: (x: number, y: number) => boolean): boolean {
+  const c = Math.max(0.2, Math.cos((a[1] * Math.PI) / 180)), dx = (b[0] - a[0]) * c, dy = b[1] - a[1], d = Math.hypot(dx, dy);
+  if (!d) return true;
+  const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+  for (let o = SHORE / 4; o <= SHORE; o += SHORE / 4) if (sea(x - ((dy / d) * o * side) / c, y + (dx / d) * o * side)) return true;
+  return false;
+}
+
+/** Ends that lead nowhere: what is left of an edge once its beaches are gone, if it is no longer than this. */
+const CRUMB = 0.3;
+function sweep(segs: Seg[]): Seg[] {
+  const at = new Map<string, Seg[]>(), gone = new Set<Seg>();
+  for (const s of segs) for (const k of [key(s.a), key(s.b)]) { const l = at.get(k); if (l) l.push(s); else at.set(k, [s]); }
+  const met = new Set<Seg>();
+  for (const first of segs) {
+    if (met.has(first)) continue;
+    const all = [first];
+    met.add(first);
+    for (let i = 0; i < all.length; i++) for (const k of [key(all[i].a), key(all[i].b)]) for (const q of at.get(k)!) if (!met.has(q)) { met.add(q); all.push(q); }
+    if (all.every((q) => q.lone) && long(all) < CRUMB) for (const q of all) gone.add(q);
+  }
+  return segs.filter((q) => !gone.has(q));
+}
+
+/**
+ * The borders of a year with the kind of each. Splinters in `fc` are handed to
+ * the state around them on the way. `sea` tells water from land.
+ */
+export function borders(fc: FeatureCollection, lines: FeatureCollection, sea: (x: number, y: number) => boolean = () => false): { line: Position[]; kind: number }[] {
   splinters(fc);
   const all = shapes(fc);
   // each splinter goes to the first real shape found just outside it
@@ -185,10 +221,11 @@ export function borders(fc: FeatureCollection, lines: FeatureCollection): { line
     for (const line of g.type === "LineString" ? [g.coordinates] : g.coordinates) {
       if (line.length < 2) continue;
       if (!Number(f.properties?.D)) { rough.push(line); continue; }
-      const [l, r] = sides(near(all, line), line), hide = (l && r && (l.f || r.f)) || (l && r && l.group === r.group && l.name === r.name);
+      const [l, r] = sides(near(all, line), line), hide = l && r && l.group === r.group && (l.f || r.f || l.name === r.name); // a splinter belongs to the land around it by now
       for (let i = 0; i + 1 < line.length; i++) {
         taken.add(both(line[i], line[i + 1]));
-        if (!hide) segs.push({ a: line[i], b: line[i + 1], kind: l && r && l.group === r.group ? INNER : Number(f.properties!.D) === 1 ? SHARP : ROUGH });
+        if (hide || (!l !== !r && beach(line[i], line[i + 1], l ? -1 : 1, sea))) continue;
+        segs.push({ a: line[i], b: line[i + 1], lone: !l || !r, kind: l && r && l.group === r.group ? INNER : Number(f.properties!.D) === 1 ? SHARP : ROUGH });
       }
     }
   }
@@ -198,13 +235,21 @@ export function borders(fc: FeatureCollection, lines: FeatureCollection): { line
     if (taken.has(k)) continue;
     const had = edges.get(k);
     if (had) had.by.push(q);
-    else if (on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) edges.set(k, { a, b, by: [q] });
+    else edges.set(k, { a, b, by: [q] });
   }
   for (const { a, b, by } of edges.values()) {
     const [p, q] = by;
+    // between two states it is a border whatever the file says; alone, only where the file has one
+    if (!q) {
+      const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+      if (sea(x, y) || !on(x, y)) continue;
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (beach(a, b, inside(x - ((b[1] - a[1]) / d) * STEP, y + ((b[0] - a[0]) / d) * STEP, p) ? -1 : 1, sea)) continue;
+    }
     if (q && p.group === q.group && (p.name === q.name || p.f || q.f)) continue;
-    segs.push({ a, b, kind: q && p.group === q.group ? INNER : ROUGH });
+    segs.push({ a, b, lone: !q, kind: q && p.group === q.group ? INNER : ROUGH });
   }
-  calm(segs);
-  return segs.map(({ a, b, kind }) => ({ line: [a, b], kind }));
+  const kept = sweep(segs);
+  calm(kept);
+  return kept.map(({ a, b, kind }) => ({ line: [a, b], kind }));
 }

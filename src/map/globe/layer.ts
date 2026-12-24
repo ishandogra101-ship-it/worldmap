@@ -126,7 +126,7 @@ export class GlobeLayer implements CustomLayerInterface {
   private async fetch(a: Asked, fine: boolean): Promise<void> {
     const [file, y] = a.file.split("#");
     try {
-      const c = await cut({ k: "year", url: absolute(fine ? `data/${file}`.replace(".json", "_detail.json") : `data/${file}`), year: Number(y) });
+      const c = await cut({ k: "year", url: absolute(fine ? `data/${file}`.replace(".json", "_detail.json") : `data/${file}`), year: Number(y), land: absolute("data/look/land.webp") });
       if (this.asked !== a || this.gone || (this.fine && !fine)) return;
       this.soon(() => {
         if (this.asked !== a) return;

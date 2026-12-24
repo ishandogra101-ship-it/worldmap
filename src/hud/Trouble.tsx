@@ -4,7 +4,7 @@ import { store, useAtlas, type Fault } from "../app/store";
 const SAY: Record<Fault, { title: string; body: string; full?: boolean }> = {
   "no-map": {
     title: "This browser can't draw the map",
-    body: "The map needs WebGL, which is missing or turned off here. Try Chrome, Edge, Firefox or Safari, or update this browser. If it worked before, restart the browser.",
+    body: "The map needs WebGL2, which is missing or turned off here. Try Chrome, Edge, Firefox or Safari, or update this browser. If it worked before, restart the browser.",
     full: true,
   },
   lost: { title: "The map stopped drawing", body: "This can happen when a device runs low on memory. Try again to bring it back.", full: true },

@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { page, states, until, url } from "./browser.mjs";
+import { atRest, open, page, states, until, url } from "./browser.mjs";
 
 test("a link opened in a background tab shows its countries once the tab is looked at", { timeout: 60_000 }, async () => {
   // a browser draws nothing for a tab nobody can see: every asked-for frame waits
@@ -28,13 +28,10 @@ test("a link opened in a background tab shows its countries once the tab is look
   await p.context().close();
 });
 
-test("a late picture of the old year never stays on top of the new one", { timeout: 60_000 }, async () => {
-  const p = await page();
-  await p.goto(`${url}#year=1700&at=20,78,3`);
-  await until(() => states(p), (l) => l.length > 0);
-  await p.evaluate(() => new Promise((done) => { if (window.__map.loaded()) done(); else window.__map.once("idle", done); }));
-  await p.waitForTimeout(500);
-  // a busy machine: the frame the fade waits for comes half a second late
+test("on a busy machine the old year never stays on the globe under the new one", { timeout: 60_000 }, async () => {
+  const p = await open("#year=1700&at=20,78,3");
+  await atRest(p);
+  // every frame of the map waits for half a second
   await p.evaluate(() => {
     const m = window.__map, redraw = m._render.bind(m);
     let late = true;
@@ -42,9 +39,8 @@ test("a late picture of the old year never stays on top of the new one", { timeo
     m._render = (t) => (late ? m : redraw(t));
     window.__atlasSetYear(1900);
   });
-  await until(() => states(p), (l) => !l.includes("Mughal Empire"));
-  await p.waitForTimeout(2500);
-  const left = await p.evaluate(() => Number(getComputedStyle(document.querySelector(".map__fade")).opacity));
-  assert.equal(left, 0, "the old map is still lying on top");
+  const got = await atRest(p);
+  assert.deepEqual(new Set(Object.values(got)), new Set([1900]), JSON.stringify(got));
+  assert.ok(!(await states(p)).includes("Mughal Empire"), "the states of 1700 are still there");
   await p.context().close();
 });

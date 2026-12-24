@@ -132,6 +132,8 @@ export default function HistoricalMap() {
         dragRotate: false,
         pitchWithRotate: false,
         maxPitch: 0,
+        // the globe is drawn with WebGL2; without it we say so, instead of showing an empty ball
+        canvasContextAttributes: { contextType: "webgl2" },
         // the arrow keys belong to time. App.tsx turns the globe with shift
         keyboard: false,
       });
