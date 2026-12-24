@@ -46,11 +46,14 @@ function Spot() {
   useEffect(() => {
     if (!here.running || !list) return;
     if (store.get().year !== list[here.at].from) showHolder(here.at, true);
-    const t = window.setTimeout(() => {
+    let t = 0, gone = false;
+    const on = () => {
       if (here.at + 1 < list.length) showHolder(here.at + 1, true);
       else store.set((s) => ({ here: s.here && { ...s.here, running: false } }));
-    }, PACE[speed] * (list[here.at].what === "blank" ? 0.6 : 1));
-    return () => window.clearTimeout(t);
+    };
+    // a holder's time on screen starts when their map is there to see
+    void mapController.caughtUp().then(() => { if (!gone) t = window.setTimeout(on, PACE[speed] * (list[here.at].what === "blank" ? 0.6 : 1)); });
+    return () => { gone = true; window.clearTimeout(t); };
   }, [here.running, here.at, list, speed]);
 
   useEffect(() => {

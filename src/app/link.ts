@@ -103,6 +103,7 @@ export async function open(text: string): Promise<boolean> {
   const year = Number(q.get("year"));
   if (!q.get("year") || !Number.isInteger(year)) return false;
   setYear(year);
+  store.set({ opening: false });
   const at = pair(q.get("at")), spot = pair(q.get("spot"));
   const look = () => { if (at) mapController.flyTo(at[1], at[0], at[2] ?? 4); };
   look();

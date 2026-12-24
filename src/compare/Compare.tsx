@@ -192,8 +192,14 @@ function Split() {
       shown.current = snap.year;
       const drawn = await loadSnapshot(snap.file);
       painter.show(snap.file, drawn);
-      host.style.opacity = "1";
       overlay.setPolities(drawn.polities);
+      // the first time, wait for the borders: bare land would look like a year with nobody in it
+      const since = performance.now();
+      const reveal = () => {
+        if (map.isSourceLoaded("borders") || performance.now() - since > 4000) { host.style.opacity = "1"; return; }
+        window.setTimeout(reveal, 60);
+      };
+      reveal();
     };
 
     const light = () => {

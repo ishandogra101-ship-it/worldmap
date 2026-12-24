@@ -58,6 +58,20 @@ export const mapController = {
     const to: [number, number] = [lng, far ? Math.max(-35, Math.min(42, lat)) : onMap(lat)];
     m.easeTo({ center: to, ...(far ? { zoom: homeZoom(to[1]) } : {}), duration: still() ? 0 : ms, essential: true });
   },
+  /** the year whose borders were last handed to the map */
+  drawn: null as number | null,
+  /** Resolves once the year on screen is really on the map. Gives up after four seconds. */
+  caughtUp(): Promise<void> {
+    const since = performance.now();
+    return new Promise((done) => {
+      const look = () => {
+        const m = this.map;
+        if ((this.drawn === store.get().year && m?.getSource("borders") && m.isSourceLoaded("borders")) || performance.now() - since > 4000) done();
+        else window.setTimeout(look, 60);
+      };
+      look();
+    });
+  },
   /** A panel opened or closed: move the globe to the middle of what is left. */
   makeRoom() {
     const m = this.map, asked = this.moves;
@@ -243,7 +257,9 @@ export default function HistoricalMap() {
         if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on[k as keyof typeof LAYER_IDS] ? "visible" : "none");
       }
     };
-    let loadSeq = 0;
+    let loadSeq = 0, drawnSeq = 0, drawnAt = 0;
+    // while the years run, a slow phone still shows the maps it manages to load on the way
+    const tooLate = (seq: number) => seq !== loadSeq && (seq < drawnSeq || performance.now() - drawnAt < 600);
     const applyYear = async (year: number) => {
       const seq = ++loadSeq;
       try {
@@ -261,16 +277,19 @@ export default function HistoricalMap() {
       if (seq !== loadSeq) return;
       const snap = nearestSnapshot(manifest, year);
       if (snap.year === shownSnapshot.current) {
+        mapController.drawn = year;
         store.set({ snapshotYear: snap.year, loadingMap: false });
         return;
       }
       const drawn = await loadSnapshot(snap.file);
       const { polities } = drawn;
-      if (seq !== loadSeq) return;
+      if (tooLate(seq)) return;
       if (shownSnapshot.current !== null && !still()) await fader.hold();
-      if (seq !== loadSeq) return;
+      if (tooLate(seq)) return;
+      drawnSeq = seq; drawnAt = performance.now();
       shownSnapshot.current = snap.year;
       painter.show(snap.file, drawn);
+      mapController.drawn = year;
       fader.release();
       overlay.setPolities(polities);
       store.set({ snapshotYear: snap.year, polities, loadingMap: false });
