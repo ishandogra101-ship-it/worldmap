@@ -25,6 +25,13 @@ async function json<T>(path: string, none: T): Promise<T> {
   }
 }
 
+/** The period files leave out what is the same for most records; publish.py's pack() says what. */
+type Packed = Omit<Entity, "kind" | "wp"> & { kind?: Entity["kind"]; wp?: string | 0 };
+function unpack(e: Packed): Entity {
+  const kind = e.kind ?? "figure";
+  return { ...e, kind, wp: e.wp === 0 ? undefined : e.wp ?? e.name, placeRole: e.placeRole ?? (kind === "figure" ? "born" : undefined) };
+}
+
 /** A bare id is enough to point at the Wikidata page it came from. */
 function ready(e: Entity): Entity {
   const m = /^(.+?),\s+\d+(?:st|nd|rd|th)\s+(?:Duke|Earl|Baron|Marquess|Viscount|Count|Baronet)\b/.exec(e.name);
@@ -55,9 +62,9 @@ const periods = () => (index ??= json<Period[]>("data/time/index.json", []).then
 function file(key: string): Promise<Entity[]> {
   let p = files.get(key);
   if (!p) {
-    p = json<Entity[] | null>(`data/time/${key}.json`, null).then((l) => {
+    p = json<Packed[] | null>(`data/time/${key}.json`, null).then((l) => {
       if (!l) files.delete(key); // a lost connection: ask again next time
-      return (l ?? []).map(ready);
+      return (l ?? []).map((e) => ready(unpack(e)));
     });
     files.set(key, p);
   }
@@ -112,7 +119,7 @@ export async function findNames(query: string, limit = 30): Promise<NameRow[]> {
   const words = plain(query).split(" ").filter(Boolean);
   const lead = words.filter((w) => w.length >= 2).sort((a, b) => b.length - a.length)[0];
   if (!lead) return [];
-  const key = lead.slice(0, 2);
+  const key = lead.slice(0, 3);
   let p = shards.get(key);
   if (!p) { p = json<NameRow[]>(`data/names/${key}.json`, []); shards.set(key, p); void p.then((l) => { if (!l.length) shards.delete(key); }); }
   const out: NameRow[] = [];

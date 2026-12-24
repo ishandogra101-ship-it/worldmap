@@ -16,7 +16,7 @@ shows who controlled what in that year, with the people and events recorded for 
 - **Capitals and independence dates since 1816:** checked against the Gleditsch and Ward list of
   independent states.
 - **People and events:** [Wikidata](https://www.wikidata.org). A record with no usable date or
-  place is left out.
+  place is left out, with the reason counted in [`docs/report.md`](docs/report.md).
 - **Introductions in the panels:** Wikipedia, loaded live and linked.
 
 The rule is to leave a blank rather than guess. `npm run build` fails if the map disagrees with
@@ -36,13 +36,12 @@ npm run build      # checks the facts, then builds to dist/
 
 ```bash
 npm run borders          # rebuild every border from the sources
-npm run facts:import     # read Wikidata
-npm run facts:publish    # decide what may be shown
+npm run facts:publish    # decide which people and events may be shown
 npm run facts:check      # fail on anything false
 ```
 
-The import can also be run from the Actions tab ("Import people and events"). It commits to the
-branch you start it on and does not deploy.
+People and events are read from Wikidata by the "Find people and events" Action. It takes several
+hours, saves as it goes, and does not deploy. `docs/HANDOFF.md` says how to use what it brings back.
 
 ## Licence and credits
 

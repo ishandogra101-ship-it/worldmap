@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "borders": "sh scripts/pipeline/run.sh",
-    "facts:import": "node scripts/facts/import.mjs",
-    "facts:publish": "node scripts/facts/publish.mjs",
+    "facts:publish": ".cache/venv/bin/python scripts/wikidata/publish.py",
     "facts:check": "node scripts/facts/check.mjs"
   },
   "dependencies": {

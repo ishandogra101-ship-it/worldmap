@@ -15,7 +15,7 @@ const UA = "worldmap-history-atlas/1.0 (https://github.com/ishandogra101-ship-it
 const seed = Number(process.argv[2] ?? 1);
 const dir = path.join(ROOT, "public/data/time");
 const all = new Map();
-for (const f of readdirSync(dir)) if (/^\d+(-\d+)?\.json$/.test(f)) for (const e of JSON.parse(readFileSync(path.join(dir, f), "utf8"))) all.set(e.id, e);
+for (const f of readdirSync(dir)) if (/^\d+(-\d+)?\.json$/.test(f)) for (const e of JSON.parse(readFileSync(path.join(dir, f), "utf8"))) all.set(e.id, { ...e, kind: e.kind ?? "figure", wp: e.wp === 0 ? undefined : e.wp ?? e.name });
 const list = [...all.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
 
 let s = seed >>> 0;

@@ -48,9 +48,16 @@ export default function About() {
 
         <Section title="People and events">
           <p>
-            Dates, places and reigns come from <A href="https://www.wikidata.org">Wikidata</A>. If a date is
-            missing there, the person is left out. We do not estimate it. The short introductions are from
-            Wikipedia (CC BY-SA 4.0) and link to the full article. Portraits are from Wikimedia Commons.
+            Dates, places and reigns come from <A href="https://www.wikidata.org">Wikidata</A> (CC0). If a
+            date is missing there, the person is left out. We do not estimate it. The short introductions are
+            from Wikipedia (CC BY-SA 4.0) and link to the full article. Portraits are from Wikimedia Commons.
+            We show none of Muhammad or his family.
+          </p>
+          <p>
+            A ruler stands at the capital used in the middle of the reign, and only if the border map has the
+            same state there. Someone who held several thrones at once is shown at one of them. Everyone else
+            stands at their birthplace, or where they died if no single birthplace is known. People who never
+            ruled need a Wikipedia article in at least five languages.
           </p>
           <p>
             Better-known people appear first when you are zoomed out. That is measured by how many languages

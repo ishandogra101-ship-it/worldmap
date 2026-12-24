@@ -7,7 +7,7 @@ public/data/people.json, events.json   the best known of all periods, loaded fir
 public/data/time/                      everything, by period and then by area
 public/data/names/                     every name, for search
 """
-import json, math, re, shutil, sys
+import html, json, math, re, shutil, sys
 from collections import Counter, defaultdict
 import numpy as np
 import rules
@@ -17,10 +17,10 @@ READ = ROOT / ".cache/wikidata/read"
 FOUND = ROOT / ".cache/wikidata/found"
 OUT = ROOT / "public/data"
 LAST = rules.LAST
-CUTS = [-3000, -500, 1, 500, 1000, 1300, 1500, 1600, 1700, 1800, 1850, 1900, 1925, 1950, 1975, 2000, LAST + 1]
+CUTS = [-3000, -500, 1, 500, 1000, 1300, 1500, 1600, 1700, 1800, 1850, 1900, 1950, 2000, LAST + 1]
 PERSON = {"Q5", "Q21070568"}     # a human, and a human whose existence is disputed
 WIKIS = 5            # a person who never ruled needs this many Wikipedias
-TOO_BIG = 10_000     # km2; the middle of anything larger is not where something happened
+TOO_BIG = 25_000     # km2; the middle of anything larger is not where something happened
 FIRST_PEOPLE, FIRST_EVENTS = 6000, 1500
 TOP, CELL = 2500, 2500   # records in a period's first file, and in one area file
 UNITS = {"Q712226": 1, "Q35852": .01, "Q25343": 1e-6, "Q232291": 2.589988, "Q81292": .00404686}
@@ -309,7 +309,8 @@ def home(r, w):
 def main():
     w, atlas = World(), Atlas()
     must = json.loads((ROOT / "facts/must-have.json").read_text())
-    WANTED.update({t: [] for t in must["people"] + must["events"]})
+    renamed = json.loads((ROOT / "facts/renamed.json").read_text()) if (ROOT / "facts/renamed.json").exists() else {}
+    WANTED.update({renamed.get(t, t): [] for t in must["people"] + must["events"]})
     portraits = json.loads((ROOT / "facts/portraits.json").read_text())
     hidden = {r["q"] for r in rows(READ / "family.jsonl")}
     citizen = {r["q"]: r["c"] for r in rows(READ / "citizen.jsonl")}
@@ -330,7 +331,7 @@ def main():
     def area(name, y):
         return next((x[2] for x in extent.get(name, []) if x[0] <= y <= x[1]), 0)
 
-    people, events, clashes, seen = [], [], [], set()
+    people, events, clashes, seen, names = [], [], [], set(), {}
     for f in sorted(READ.glob("[0-9]*.jsonl")):
         for r in rows(f):
             if "c" not in r or r["q"] in seen:
@@ -338,6 +339,8 @@ def main():
                     refused["fewer than 5 Wikipedias, and never ruled"] += 1
                 continue
             seen.add(r["q"])
+            if r["q"] in portraits:
+                names[r["q"]] = r.get("n")
             if r.get("w") in WANTED:
                 WANTED[r["w"]].append("found")
             c = r["c"]
@@ -405,6 +408,8 @@ def main():
                 e.update({"wide": True} if p == "wide" else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
                 events.append(e)
     write(people, events)
+    if hidden:
+        credits(portraits, hidden, names)
     clashes.sort(reverse=True)
     have = {e.get("wp") for e in people + events}
     wanted = {t: "; ".join(dict.fromkeys(x for x in v if x != "found")) or ("found, but nothing said why it is not shown" if v else "the search did not find it") for t, v in WANTED.items() if t not in have}
@@ -425,6 +430,19 @@ def ohm_count():
     return len(s["ohm"]) + len(s["refused"])
 
 
+def credits(portraits, hidden, names):
+    """No portrait of Muhammad or his family is kept, and every one that is kept is credited."""
+    keep = {q: p for q, p in portraits.items() if q not in hidden}
+    for q in set(portraits) - set(keep):
+        for f in (ROOT / "public").rglob(portraits[q]["portrait"].split("/")[-1]):
+            f.unlink()
+    (ROOT / "facts/portraits.json").write_text(json.dumps(keep, ensure_ascii=False))
+    page = ROOT / "CREDITS.md"
+    head = page.read_text().split("## Portraits (")[0]
+    lines = sorted(f"- **{names.get(q, q)}**: {html.unescape(p['portraitCredit'])}" for q, p in keep.items())
+    page.write_text(head + f"## Portraits ({len(keep)})\n\nFrom Wikimedia Commons. Only images whose licence reads as public domain or\nCreative Commons are used. Everybody else has an icon.\n\n" + "\n".join(lines) + "\n")
+
+
 def rules_iso(t):
     """The query service counts 1 BCE as year 0; records count it as -1."""
     m = re.match(r"^-?\d+", t)
@@ -433,6 +451,20 @@ def rules_iso(t):
     y = int(m[0])
     y = y if y > 0 else y - 1
     return f"{'+' if y > 0 else '-'}{abs(y):04d}-00-00"
+
+
+def pack(e):
+    """Leaves out what the app can fill in: most records are people shown at their birthplace, under the name of their article."""
+    e = dict(e)
+    if e.get("wp") == e["name"]:
+        del e["wp"]
+    elif "wp" not in e:
+        e["wp"] = 0
+    if e["kind"] == "figure":
+        del e["kind"]
+        if e["placeRole"] == "born":
+            del e["placeRole"]
+    return e
 
 
 def write(people, events):
@@ -448,7 +480,7 @@ def write(people, events):
         live = sorted((e for e in people + events if e["startYear"] < z and e["endYear"] >= a), key=rank)
         wide = [e for e in live if "wide" in e]
         pins = [e for e in live if "wide" not in e]
-        dump(OUT / f"time/{n}.json", pins[:TOP] + wide)
+        dump(OUT / f"time/{n}.json", [pack(e) for e in pins[:TOP] + wide])
         for e in pins[:TOP] + wide:
             names[e["id"]].append((n, 0))
         cells = []
@@ -463,7 +495,7 @@ def write(people, events):
                 return
             k = len(cells) + 1
             cells.append([round(v, 3) for v in (x0, y0, x1, y1)])
-            dump(OUT / f"time/{n}-{k}.json", rs)
+            dump(OUT / f"time/{n}-{k}.json", [pack(e) for e in rs])
             for e in rs:
                 names[e["id"]].append((n, k))
         split(pins[TOP:], -180, -90, 180.001, 90.001)
@@ -478,15 +510,15 @@ def write(people, events):
         steps[max(ordinal(p["endYear"]), -1) + 1] -= 1
     dump(OUT / "time/cover.json", dict(total=len(people) + len(events), since1800=sum(e["startYear"] >= 1800 for e in people + events), first=-3000,
                                        grid=[[x, y, n] for (x, y), n in sorted(grid.items())], people=np.cumsum(steps)[:-1].tolist()))
-    # search: a file for every two letters a word can start with
+    # search: a file for every three letters a word can start with, and the best known for every two
     shards = defaultdict(dict)
     for e in people + events:
         row = [e["name"], "rfe"[("ruler", "figure", "event").index(e["kind"])], e["startYear"], e["endYear"], e["prominence"], e["id"], *names[e["id"]][0]] if names[e["id"]] else None
         for word in set(plain(e["name"]).split()) if row else ():
             if len(word) >= 2:
-                shards[word[:2]][e["id"]] = row
+                shards[word[:2]][e["id"]] = shards[word[:3]][e["id"]] = row
     for k, v in shards.items():
-        dump(OUT / f"names/{k}.json", sorted(v.values(), key=lambda x: -x[4]))
+        dump(OUT / f"names/{k}.json", sorted(v.values(), key=lambda x: -x[4])[:500 if len(k) == 2 else None])
 
 
 if __name__ == "__main__":

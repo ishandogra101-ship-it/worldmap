@@ -17,7 +17,8 @@ for (const f of readdirSync(path.join(DATA, "time"))) {
   const m = /^(\d+)(?:-(\d+))?\.json$/.exec(f);
   if (!m) continue;
   const p = index[+m[1]], box = m[2] ? p.cells[+m[2] - 1] : null, here = new Set();
-  for (const e of read(`time/${f}`)) {
+  for (const packed of read(`time/${f}`)) {
+    const e = { kind: "figure", ...packed };     // the period files leave that out
     if (here.has(e.id)) fail(`${e.name} (${e.id}) appears twice in one file`); here.add(e.id);
     if (e.startYear > p.to || e.endYear < p.from) fail(`${e.name} (${e.id}) is filed under the wrong years`);
     if (box && !(e.lng >= box[0] && e.lng <= box[2] && e.lat >= box[1] && e.lat <= box[3])) fail(`${e.name} (${e.id}) is filed under the wrong area`);
