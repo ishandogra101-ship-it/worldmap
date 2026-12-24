@@ -24,7 +24,7 @@ def everybody():
     got = {}
     for f in (DATA / "time").glob("[0-9]*.json"):
         for e in json.loads(f.read_text()):
-            got[e["id"]] = e
+            got[e["id"]] = dict(e, wp=e.get("wp", e["name"]))     # publish.py leaves the title out when it is the name
     return got
 
 
@@ -61,10 +61,10 @@ def main():
           f"| Outlines of peoples | {sum(map(len, pe.values())):,} | {sum(len(pe.get(k, [])) for k in good):,} | {sum(len(v) for k, v in pe.items() if k not in good):,} |",
           f"| Radiocarbon samples | {sites.get('samples', 0):,} | {sites.get('used', 0):,} | {sites.get('samples', 0) - sites.get('used', 0):,} |",
           f"| Older outlines from OpenHistoricalMap | {r['ohm_shapes']:,} | {r['ohm_shapes'] - ohm:,} | {ohm:,} |", "",
-          f"The {r['people_shown']:,} people shown include {r['ruler_people']:,} rulers, who have {r['rulers']:,} reigns between them. Of the {r['events']:,} events, {r['pinned']:,} are pinned to a place. The other {r['events'] - r['pinned']:,} spread over too large an area, so they are in the lists and in search only.", "",
+          f"The {r['people_shown']:,} people shown include {r['ruler_people']:,} rulers, who have {r['rulers']:,} reigns between them. Of the {r['events']:,} events, {r['pinned']:,} are pinned to a place. The other {r['events'] - r['pinned']:,} spread over too large an area, or their source names only the country, so they are in the lists and in search only.", "",
           "Why people and events were refused. Someone with several offices can be counted more than once.", "", "| Reason | Times | Best known |", "|---|---|---|"]
     for k, n in r["refused"].items():
-        o.append(f"| {k} | {n:,} | {', '.join(x[0] for x in r['examples'].get(k, [])[:5])} |")
+        o.append(f"| {k} | {n:,} | {', '.join(list(dict.fromkeys(x[0] for x in r['examples'].get(k, [])))[:5])} |")
 
     o += ["", "## Where two sources disagree", ""]
     d = [x for x in b.get("disagree", [])]
@@ -76,6 +76,10 @@ def main():
         if (n, s) not in seen and len(seen) < 30:
             seen.add((n, s))
             o.append(f"| {n} | {s} | {c} | {when(y)} | {h} |")
+
+    if r.get("below"):
+        o += ["", "Offices refused because the state's own record does not list them, or anything like them, as its head:", ""]
+        o.append("; ".join(f"{office} in {state} ({n})" for office, state, n in r["below"][:25]) + ".")
 
     s = load("facts/sample.json")
     if s:

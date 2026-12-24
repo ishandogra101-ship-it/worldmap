@@ -36,7 +36,7 @@ export interface Entity {
    */
   prominence: number;
   /** too widespread for one spot, like a world war: listed and searchable, never pinned */
-  wide?: boolean;
+  wide?: boolean | "country";
   portrait?: string;
   portraitCredit?: string;
   description?: string;

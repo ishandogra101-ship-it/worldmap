@@ -73,6 +73,7 @@ def point(c):
     return [round(p[0], 3), round(p[1], 3)] if ok else None
 
 
+KNOWN = 10          # Wikipedias; an event with no spot of its own is listed only from here up
 REGION = {"Q82794", "Q3502482", "Q1620908", "Q5107", "Q165"}   # geographic, cultural or historical region, continent, sea
 OF_THEM = re.compile(r"^[A-Z][\w-]+(?: and \w+)* of ")   # "Murder of ...": an article on what happened to somebody
 
@@ -322,7 +323,8 @@ def one_seat(terms, barred):
 
 
 def where(r, w, kind):
-    """(place, None), (None, reason), or ('wide', None) for something too widespread to pin."""
+    """(place, None), (None, reason), or something that cannot be pinned: ('wide', None) when it was too widespread,
+    ('country', None) when the record names no more than the country."""
     c = r["c"]
     named = [s[0] for k in ("P276", "P189", "P1427") for s in c.get(k, []) if re.match(r"^Q\d+$", str(s[0]))]
     vast = lambda q: w.big(q) or kind in ("war", "revolution") and w.country(q)
@@ -340,8 +342,11 @@ def where(r, w, kind):
     if large or len(small) > 1:
         return "wide", None
     if "P17" in c:
-        # a revolution or a war can be a whole country's; a battle or a flood has a spot, and the record does not say which
-        return ("wide", None) if kind in ("war", "revolution", "event") else (None, "only the country is recorded")
+        # a revolution or a war can be a whole country's; a battle or a flood has a spot, and the record does not say
+        # which. The well-known ones are listed without a pin, and the panel says why.
+        if kind in ("war", "revolution", "event"):
+            return "wide", None
+        return ("country", None) if r["f"] >= KNOWN else (None, f"only the country is recorded, and fewer than {KNOWN} Wikipedias")
     return None, "no place recorded"
 
 
@@ -471,7 +476,7 @@ def main():
                     continue
                 e = dict(base(r, {}, hidden), kind="event", category=kind, **t)
                 e["endYear"] = min(e["endYear"], LAST)
-                e.update({"wide": True} if p == "wide" else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
+                e.update({"wide": p == "wide" or p} if isinstance(p, str) else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
                 events.append(e)
     people = without_guests(people, thrones)
     write(people, events)
