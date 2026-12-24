@@ -182,16 +182,18 @@ function Split() {
     const painter = new BorderPainter(map);
     heavyGroundIfNeeded(map);
     const ground = new GroundPainter(map);
+    let asked = 0;
     const applyYear = async (year: number) => {
+      const mine = ++asked;
       overlay.setYear(year);
       showAge(map, year);
       void ground.show(year);
       const manifest = await loadManifest();
       const snap = nearestSnapshot(manifest, year);
       if (snap.year === shown.current) return;
-      shown.current = snap.year;
       const drawn = await loadSnapshot(snap.file);
-      painter.show(snap.file, drawn);
+      if (mine !== asked || !painter.show(snap.file, drawn)) return;
+      shown.current = snap.year;
       overlay.setPolities(drawn.polities);
       // the first time, wait for the borders: bare land would look like a year with nobody in it
       const since = performance.now();

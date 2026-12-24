@@ -293,9 +293,10 @@ export default function HistoricalMap() {
       if (tooLate(seq)) return;
       if (shownSnapshot.current !== null && !still()) await fader.hold();
       if (tooLate(seq)) return;
+      // a map that is not ready takes nothing; its "load" asks for the year again
+      if (!painter.show(snap.file, drawn)) { fader.release(); return; }
       drawnSeq = seq; drawnAt = performance.now();
       shownSnapshot.current = snap.year;
-      painter.show(snap.file, drawn);
       mapController.drawn = year;
       fader.release();
       overlay.setPolities(polities);

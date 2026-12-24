@@ -26,8 +26,7 @@ export class Fader {
     this.last = now;
     if (quick || this.map.isMoving()) { this.drop(); return Promise.resolve(); }
     return new Promise((done) => {
-      const give = window.setTimeout(done, 120); // a hidden tab draws nothing
-      this.map.once("render", () => {
+      const copy = () => {
         const from = this.map.getCanvas(), c = this.copy;
         if (c.width !== from.width || c.height !== from.height) { c.width = from.width; c.height = from.height; }
         const g = c.getContext("2d");
@@ -38,7 +37,11 @@ export class Fader {
         this.held = true;
         window.clearTimeout(give);
         done();
-      });
+      };
+      // A hidden tab draws nothing, and a busy one draws late. By then the new year may be up,
+      // so a copy that comes after we stopped waiting must not be made at all.
+      const give = window.setTimeout(() => { this.map.off("render", copy); done(); }, 120);
+      this.map.once("render", copy);
       this.map.triggerRepaint();
     });
   }

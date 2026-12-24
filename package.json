@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "npm run facts:check && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "preview": "vite preview",
     "borders": "sh scripts/pipeline/run.sh",
     "facts:publish": ".cache/venv/bin/python scripts/wikidata/publish.py",

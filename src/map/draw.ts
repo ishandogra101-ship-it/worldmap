@@ -18,20 +18,27 @@ export class BorderPainter {
     map.on("zoomend", () => this.refine());
   }
 
-  show(file: string, light: Drawn): void {
+  /**
+   * Whether the year is now on the map. A map in a background tab has not even
+   * read its own style, and there is nothing yet to put the borders on: then
+   * the caller must not take the year as drawn, and ask again once it loads.
+   */
+  show(file: string, light: Drawn): boolean {
     this.file = file;
     this.light = light;
-    this.put(light, false);
-    this.refine();
+    const on = this.put(light, false);
+    if (on) this.refine();
+    return on;
   }
 
-  private put(d: Drawn, fine: boolean): void {
+  private put(d: Drawn, fine: boolean): boolean {
     const b = this.map.getSource("borders") as maplibregl.GeoJSONSource | undefined;
     const l = this.map.getSource("lines") as maplibregl.GeoJSONSource | undefined;
-    if (!b || !l) return;
+    if (!b || !l) return false;
     b.setData(d.fc as GeoJSON.FeatureCollection);
     l.setData(d.lines as GeoJSON.FeatureCollection);
     this.fine = fine;
+    return true;
   }
 
   private refine(): void {
