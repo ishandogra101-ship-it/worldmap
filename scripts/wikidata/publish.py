@@ -80,6 +80,8 @@ OF_THEM = re.compile(r"^[A-Z][\w-]+(?: and \w+)* of ")   # "Murder of ...": an a
 def called(r, person=False):
     """The Wikipedia title where there is one: far more people watch it, so it is spelled better and seldom vandalised."""
     title, own = re.sub(r" \([^)]*\)$", "", r.get("w") or ""), r.get("n")
+    if own and person and own[0].islower():     # "disappearance of ..." filed as the person
+        own = OF_THEM.sub("", own[0].upper() + own[1:])
     if not title or own and person and OF_THEM.match(title) and set(plain(own).split()) <= set(plain(title).split()):
         return own
     return title
@@ -546,6 +548,11 @@ def pack(e):
     return e
 
 
+def seen_from(e):
+    """Somebody known only by the place they died is shown there in that year alone."""
+    return e["endYear"] if e.get("placeRole") == "died" else e["startYear"]
+
+
 def write(people, events):
     for d in ("time", "names"):
         shutil.rmtree(OUT / d, ignore_errors=True)
@@ -556,7 +563,7 @@ def write(people, events):
     dump(OUT / "events.json", sorted((e for e in events if "wide" not in e), key=rank)[:FIRST_EVENTS])
     index, names = [], defaultdict(list)
     for n, (a, z) in enumerate(zip(CUTS, CUTS[1:])):
-        live = sorted((e for e in people + events if e["startYear"] < z and e["endYear"] >= a), key=rank)
+        live = sorted((e for e in people + events if seen_from(e) < z and e["endYear"] >= a), key=rank)
         wide = [e for e in live if "wide" in e]
         pins = [e for e in live if "wide" not in e]
         dump(OUT / f"time/{n}.json", [pack(e) for e in pins[:TOP] + wide])
@@ -585,7 +592,7 @@ def write(people, events):
     ordinal = lambda y: (y - 1 if y > 0 else y) + 3000
     steps = np.zeros(ordinal(LAST) + 2, dtype=int)
     for p in people:
-        steps[max(ordinal(p["startYear"]), 0)] += 1
+        steps[max(ordinal(seen_from(p)), 0)] += 1
         steps[max(ordinal(p["endYear"]), -1) + 1] -= 1
     dump(OUT / "time/cover.json", dict(total=len(people) + len(events), since1800=sum(e["startYear"] >= 1800 for e in people + events), first=-3000,
                                        grid=[[x, y, n] for (x, y), n in sorted(grid.items())], people=np.cumsum(steps)[:-1].tolist()))

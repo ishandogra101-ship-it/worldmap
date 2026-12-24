@@ -63,8 +63,8 @@ export default function MomentStrip() {
         <span className="mstrip__year tnum">{formatYear(moment.startYear)}</span>
         <span className="mstrip__title">{moment.name}</span>
       </span>
-      <button className="mstrip__go" onClick={open}>
-        See this moment
+      <button className="mstrip__go" onClick={open} aria-label="See this moment">
+        <span>See this moment</span>
         <Icon name="arrow" size={13} />
       </button>
       <button

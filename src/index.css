@@ -304,7 +304,7 @@
 .mstrip {
   position: absolute; left: 50%; bottom: 190px; transform: translateX(-50%);
   z-index: 7; display: flex; align-items: center; gap: 12px;
-  max-width: min(660px, calc(100% - 32px));
+  width: max-content; max-width: min(660px, calc(100% - 32px));
   padding: 8px 10px 8px 12px; border-radius: var(--r2);
   background: var(--surface-hi); backdrop-filter: blur(10px);
   border: 1px solid var(--border-hi); box-shadow: var(--shadow-lg);

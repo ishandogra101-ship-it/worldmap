@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadCover, peopleIn, type Cover } from "../data/entities";
+import { seenFrom } from "../util";
 import { useAtlas, select, setYear } from "../app/store";
 import { Icon, eventIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
@@ -23,7 +24,7 @@ export default function Moment() {
   const realms = useMemo(() => polities.filter((p) => p.tier === 0).slice(0, 5), [polities]);
 
   const { rulers, figures, events } = useMemo(() => {
-    const active = entities.filter((e) => e.startYear <= year && year <= e.endYear);
+    const active = entities.filter((e) => seenFrom(e) <= year && year <= e.endYear);
     return {
       rulers: active.filter((e) => e.kind === "ruler").sort((a, b) => b.prominence - a.prominence).slice(0, 4),
       figures: active.filter((e) => e.kind === "figure").sort((a, b) => b.prominence - a.prominence).slice(0, 4),

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { store, useAtlas, toggleTheme, toggleLayer, setYear, select, toggleCompare, startStory } from "../app/store";
+import { midYear } from "../util";
 import { STORIES } from "../data/stories";
 import { Icon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
@@ -49,7 +50,7 @@ export default function Hud() {
     if (!pick) return;
     const mid = pick.kind === "event" && pick.startYear === pick.endYear
       ? pick.startYear
-      : Math.round((pick.startYear + pick.endYear) / 2);
+      : midYear(pick);
     store.set({ playing: false });
     setYear(mid);
     select({ kind: "entity", entity: pick });

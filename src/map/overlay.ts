@@ -1,7 +1,7 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, eventIcon, figureIcon } from "../design/icons";
-import { asset, spanText } from "../util";
+import { asset, seenFrom, spanText } from "../util";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
 import { stateUnder } from "./mapStyle";
@@ -117,7 +117,7 @@ function indexByDecade(entities: Entity[]): Map<number, Entity[]> {
   for (const e of entities) {
     if (e.wide) continue;
     const pad = e.kind === "event" && e.startYear === e.endYear ? EVENT_WINDOW : 0;
-    const from = Math.floor((e.startYear - pad) / 10);
+    const from = Math.floor((seenFrom(e) - pad) / 10);
     const to = Math.floor((e.endYear + pad) / 10);
     // a record with a nonsense span would otherwise be inserted into thousands
     // of buckets; the importer drops those, and this is the second line
@@ -153,7 +153,7 @@ function activeAt(e: Entity, year: number): boolean {
   if (e.kind === "event" && e.startYear === e.endYear) {
     return Math.abs(year - e.startYear) <= EVENT_WINDOW;
   }
-  return e.startYear <= year && year <= e.endYear;
+  return seenFrom(e) <= year && year <= e.endYear;
 }
 
 export class OverlayEngine {
@@ -724,7 +724,7 @@ export class OverlayEngine {
 
     const label = document.createElement("span");
     label.className = "ov-marker__name";
-    label.textContent = e.kind === "event" ? `${e.name}, ${Math.abs(e.startYear)}` : e.name;
+    label.textContent = e.kind === "event" && !e.name.includes(String(Math.abs(e.startYear))) ? `${e.name}, ${Math.abs(e.startYear)}` : e.name;
     el.appendChild(label);
 
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectEntity(e); });

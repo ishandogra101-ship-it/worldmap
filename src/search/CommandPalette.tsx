@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store, useAtlas, setYear, select } from "../app/store";
+import { midYear } from "../util";
 import { findNames, entityOf, type NameRow } from "../data/entities";
 import { search, GROUP_LABEL, type SearchResult, type ResultKind } from "./searchIndex";
 import { mapController } from "../map/HistoricalMap";
@@ -71,7 +72,7 @@ export default function CommandPalette() {
       setYear(
         r.entity.kind === "event"
           ? r.entity.startYear
-          : Math.round((r.entity.startYear + r.entity.endYear) / 2),
+          : midYear(r.entity),
       );
       select({ kind: "entity", entity: r.entity });
       mapController.frameEntity(r.entity);

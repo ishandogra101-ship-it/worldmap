@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
-import { formatYear, asset, roughDistance, spanText, spanYears } from "../util";
+import { formatYear, asset, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
 import type { Entity, PeopleInfo, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
 import { regionOf, type Region } from "../data/regions";
 import { beforeAndAfter, entitiesWithin, type HeldBy } from "../map/pointLookup";
@@ -68,7 +68,7 @@ function elsewhereAt(
   const best = new Map<Region, Entity>();
   for (const e of entities) {
     if (e.kind === "city" || e.wide) continue;
-    if (e.startYear > year || year > e.endYear) continue;
+    if (seenFrom(e) > year || year > e.endYear) continue;
     const r = regionOf(e.lng, e.lat);
     if (r === home || r === "Elsewhere") continue;
     const cur = best.get(r);
@@ -330,7 +330,7 @@ function PolityView({ p, entities, polities, year }: {
   }, [entities, p.name, p.snapshotYear]);
 
   const here = within ?? [];
-  const livingNow = (e: Entity) => e.startYear <= year && year <= e.endYear;
+  const livingNow = (e: Entity) => seenFrom(e) <= year && year <= e.endYear;
 
   /**
    * Standing inside a territory is not ruling it, and the panel used to say it
@@ -610,7 +610,7 @@ function EntityView({ e, entities, polities }: {
       {e.wide && <p className="sheet__fine">Spread over too large an area to mark at one spot.</p>}
       {e.place && (
         <p className="sheet__fine">
-          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no single birthplace. Shown at the place of death, ${e.place}.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
+          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no single birthplace. Shown at the place of death, ${e.place}, in the year they died.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
         </p>
       )}
 
@@ -623,7 +623,7 @@ function EntityView({ e, entities, polities }: {
         <button
           className="btn"
           onClick={() => {
-            const mid = isPoint ? e.startYear : Math.round((e.startYear + e.endYear) / 2);
+            const mid = isPoint ? e.startYear : midYear(e);
             setYear(mid);
             mapController.frameEntity(e);
           }}
@@ -636,7 +636,7 @@ function EntityView({ e, entities, polities }: {
             className="btn btn--quiet"
             onClick={() => {
               follow(e.name, e.startYear, e.endYear);
-              setYear(e.startYear);
+              setYear(seenFrom(e));
             }}
           >
             <Icon name="follow" size={14} />
@@ -913,7 +913,7 @@ function EntityRow({ e, muted, region }: { e: Entity; muted?: boolean; region?: 
       className={`erow ${muted ? "is-muted" : ""}`}
       onClick={() => {
         select({ kind: "entity", entity: e });
-        const mid = isPoint ? e.startYear : Math.round((e.startYear + e.endYear) / 2);
+        const mid = isPoint ? e.startYear : midYear(e);
         setYear(mid);
         if (store.get().zoom < 3) mapController.frameEntity(e);
       }}

@@ -108,6 +108,10 @@ export function spanYears(a: number, b: number): string {
   return a === b ? formatYear(a) : `${formatYear(a)} to ${formatYear(b)}`;
 }
 
+/** Somebody known only by the place they died was not standing there all their life. */
+export const seenFrom = (e: { startYear: number; endYear: number; placeRole?: string }) => (e.placeRole === "died" ? e.endYear : e.startYear);
+export const midYear = (e: { startYear: number; endYear: number; placeRole?: string }) => Math.round((seenFrom(e) + e.endYear) / 2);
+
 /** The dates of a record as a sentence fragment, saying only what is known. */
 export function spanText(e: {
   kind: string; startYear: number; endYear: number;
