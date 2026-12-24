@@ -3,7 +3,7 @@ import { openPage, select, setYear, startStory, store, toggleLayer, useAtlas } f
 import { loadCover, peopleIn, type Cover } from "../data/entities";
 import { picOf, STORIES } from "../data/stories";
 import { mapController } from "../map/HistoricalMap";
-import { formatYear, seenFrom, spanText } from "../util";
+import { aliveIn, formatYear, lifeText, seenFrom, spanText } from "../util";
 import type { Entity, LayerId, PolitySummary } from "../types";
 import { SOUNDS } from "../app/sound";
 import { ageOf } from "../look/ages";
@@ -51,10 +51,13 @@ function YearPage() {
   const states = useMemo(() => [...polities].sort((a, b) => b.area - a.area), [polities]);
   const { rulers, people, events } = useMemo(() => {
     const best = (l: Entity[]) => l.sort((a, b) => b.prominence - a.prominence);
-    const alive = entities.filter((e) => seenFrom(e) <= year && year <= e.endYear);
+    const there = entities.filter((e) => seenFrom(e) <= year && year <= e.endYear);
+    const ruling = there.filter((e) => e.kind === "ruler"), base = (e: Entity) => e.id.split("#")[0], seen = new Set(ruling.map(base));
+    // alive: the figures, and those who had not ruled yet or no longer did
+    const others = entities.filter((e) => e.kind === "ruler" && aliveIn(e, year) && !seen.has(base(e)) && !!seen.add(base(e)));
     return {
-      rulers: best(alive.filter((e) => e.kind === "ruler")),
-      people: best(alive.filter((e) => e.kind === "figure")),
+      rulers: best(ruling),
+      people: best([...there.filter((e) => e.kind === "figure"), ...others]),
       events: entities.filter((e) => e.kind === "event" && Math.abs(e.startYear - year) <= 10)
         .sort((a, b) => Math.abs(a.startYear - year) - Math.abs(b.startYear - year) || b.prominence - a.prominence),
     };
@@ -69,7 +72,7 @@ function YearPage() {
         <button key={p.group} className="erow" onClick={() => openState(p)}><i className="chip" style={{ background: p.color }} /><span className="erow__name">{p.name}</span></button>
       )} />
       <List title="In power" items={rulers} row={(e) => <PersonRow key={e.id} e={e} />} />
-      <List title="Alive" items={people} row={(e) => <PersonRow key={e.id} e={e} />} />
+      <List title="Alive" items={people} row={(e) => <PersonRow key={e.id} e={e} life />} />
       <List title="Within ten years" items={events} row={(e) => <PersonRow key={e.id} e={e} />} />
       <h3 className="page__h">What the map shows</h3>
       <ul className="key">
@@ -83,8 +86,8 @@ function YearPage() {
   );
 }
 
-function PersonRow({ e }: { e: Entity }) {
-  return <button className="erow" onClick={() => openEntity(e)}><span className="erow__name">{e.name}</span><span className="erow__years">{spanText(e)}</span></button>;
+function PersonRow({ e, life }: { e: Entity; /** a ruler who is not in power is shown by birth and death */ life?: boolean }) {
+  return <button className="erow" onClick={() => openEntity(e)}><span className="erow__name">{e.name}</span><span className="erow__years">{(life && lifeText(e)) || spanText(e)}</span></button>;
 }
 
 /** The first few, and the rest when asked for. */

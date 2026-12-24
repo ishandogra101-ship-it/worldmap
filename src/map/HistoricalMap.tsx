@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { baseStyle, LAYER_IDS, NO_MATCH, showAge, showChosen, stateUnder } from "./mapStyle";
-import { homeZoom, onGlobe, padding } from "./frame";
+import { between, homeZoom, onGlobe, padding } from "./frame";
 import { ageOf } from "../look/ages";
 import { GroundPainter, heavyGroundIfNeeded, peoplesUnder, siteUnder } from "./ground";
 import { storyById } from "../data/stories";
@@ -71,6 +71,13 @@ export const mapController = {
       };
       look();
     });
+  },
+  /** Both ends of a pair, in the free part of the screen. */
+  frameBoth(a: [number, number], b: [number, number], ms = 1800): void {
+    const m = this.map;
+    if (!m) return;
+    this.moves++;
+    settled(() => m.easeTo({ ...between(a, b), padding: padding(), duration: still() ? 0 : ms, essential: true }));
   },
   /** A panel opened or closed: move the globe to the middle of what is left. */
   makeRoom() {
@@ -159,7 +166,7 @@ export default function HistoricalMap() {
     let clicks = 0;
     map.on("click", (ev) => {
       const click = ++clicks;
-      if (store.get().game) return;
+      if (store.get().game || store.get().sky) return;
       if (!onGlobe(map, ev.point)) { select(null); return; }
       if (store.get().page === "here") { void goHere(ev.lngLat.lng, ev.lngLat.lat); return; }
       pickAt(map, ev, store.get().year, shownSnapshot.current ?? store.get().year, () => click === clicks);
@@ -175,7 +182,7 @@ export default function HistoricalMap() {
       if (store.get().compareYear === null) store.set({ hover: null });
     };
     map.on("mousemove", (ev) => {
-      if (store.get().game && !store.get().game!.done) return;
+      if (store.get().sky || store.get().game && !store.get().game!.done) return;
       if (!map.getLayer("polity-fill")) return;
       if (!onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
       const site = siteUnder(map, ev.point);
@@ -299,7 +306,7 @@ export default function HistoricalMap() {
       const sel = store.get().selection;
       showChosen(map, { group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
     };
-    const sideOf = (x: typeof s) => (x.selection || x.page ? "sheet" : x.story ? "story" : x.game ? "game" : "");
+    const sideOf = (x: typeof s) => (x.sky ? "sky" : x.selection || x.page ? "sheet" : x.story ? "story" : x.game ? "game" : "");
     let side = sideOf(s);
     let lastAttempt = s.attempt;
     let lastCover = "";

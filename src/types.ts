@@ -9,6 +9,12 @@ export interface Entity {
   category?: string;
   startYear: number;
   endYear: number;
+  /** rulers only, because their startYear and endYear are a reign: the years they lived, where the record gives them */
+  born?: number;
+  died?: number;
+  living?: boolean;
+  lifeApprox?: boolean;
+  lifeVague?: boolean;
   /** not over yet: still alive, or still in office */
   ongoing?: boolean;
   /** the sources agree only roughly, so the dates are printed with "about" */

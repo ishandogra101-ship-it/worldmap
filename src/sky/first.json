@@ -1,0 +1,58 @@
+{
+ "year": 1654,
+ "shown": {
+  "id": "Q83672",
+  "name": "Shah Jahan",
+  "what": "the fifth Mughal Emperor from 1628 to 1658",
+  "born": [
+   1592,
+   1,
+   15
+  ],
+  "died": [
+   1666,
+   1,
+   22
+  ],
+  "lng": 74.31,
+  "lat": 31.59,
+  "place": "Lahore Fort",
+  "wp": "Shah Jahan",
+  "seat": [
+   77.217,
+   28.667,
+   "Delhi"
+  ]
+ },
+ "stranger": {
+  "id": "Q935",
+  "name": "Isaac Newton",
+  "what": "English mathematician and physicist",
+  "born": [
+   1642,
+   12,
+   25
+  ],
+  "died": [
+   1727,
+   3,
+   20
+  ],
+  "lng": -0.631,
+  "lat": 52.809,
+  "place": "Woolsthorpe Manor",
+  "wp": "Isaac Newton",
+  "seat": null,
+  "field": "Mathematician and physicist"
+ },
+ "event": [
+  "Great Plague of London",
+  1665,
+  "Great Plague of London"
+ ],
+ "line": [
+  "Isaac Newton",
+  23,
+  "Shah Jahan"
+ ]
+}

@@ -95,6 +95,33 @@ def life(c):
     return dict(startYear=b[1], endYear=min(d[2], LAST), **sure), None
 
 
+def lived(c, terms=()):
+    """(born, died or still living, and how sure that is, None) for somebody shown by a reign, or ({}, reason).
+
+    Each year is left out when the record does not give it. When the life cannot hold the
+    reigns the same record gives, one of the two is wrong and nothing says which, so the
+    life is left out.
+    """
+    b, d = date(c, "P569"), date(c, "P570")
+    # known only as "20th century", a birth is too loose to say that somebody still lives
+    alive = d[0] == "none" and b[0] == "ok" and gap(b[1], LAST) <= 100
+    b, d = (x if x[0] == "ok" else None for x in (b, d))
+    if not b and not d:
+        return {}, "no birth or death date for a ruler"
+    if b and d and (gap(b[1], d[2]) < 0 or gap(b[2], d[1]) > OLDEST):
+        return {}, "a ruler's birth and death dates do not fit one life"
+    if any(b and gap(b[1], t["endYear"]) < 0 or b and not t.get("vague") and gap(b[1], t["startYear"]) < -1 or d and not t.get("ongoing") and gap(t["startYear"], d[2]) < 0
+           or d and not t.get("vague") and gap(t["endYear"], d[2]) < -1 for t in terms):
+        return {}, "a ruler's life and reign do not fit each other"
+    out = dict(**({"born": b[1]} if b else {}), **({"died": min(d[2], LAST)} if d and d[1] <= LAST else {}))
+    if alive or d and d[1] > LAST:
+        out["living"] = True
+    sure = how_sure(*(x[1:] for x in (b, d) if x))
+    if sure:
+        out["lifeVague" if sure.get("vague") else "lifeApprox"] = True
+    return out, None
+
+
 def when(c):
     """When something happened. Start and end come before a single point in time."""
     a, b = date(c, "P580"), date(c, "P582")

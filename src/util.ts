@@ -85,6 +85,28 @@ export function spanYears(a: number, b: number): string {
 export const seenFrom = (e: { startYear: number; endYear: number; placeRole?: string }) => (e.placeRole === "died" ? e.endYear : e.startYear);
 export const midYear = (e: { startYear: number; endYear: number; placeRole?: string }) => Math.round((seenFrom(e) + e.endYear) / 2);
 
+interface Alive { kind: string; startYear: number; endYear: number; placeRole?: string; ongoing?: boolean; born?: number; died?: number; living?: boolean; lifeApprox?: boolean; lifeVague?: boolean }
+/**
+ * The years somebody was certainly alive, for every question of who lived at the
+ * same time as whom. A ruler's own dates are a reign; where the birth or the
+ * death is unknown, the reign is all that is certain.
+ */
+export function lifeOf(e: Alive): { from: number; to: number } {
+  if (e.kind !== "ruler") return { from: e.startYear, to: e.endYear };
+  if (e.lifeVague) return { from: e.startYear, to: e.endYear };
+  return { from: e.born ?? e.startYear, to: e.died ?? (e.living ? MAX_YEAR : e.endYear) };
+}
+export const aliveIn = (e: Alive, year: number) => { const l = lifeOf(e); return l.from <= year && year <= l.to; };
+
+/** A ruler's birth and death in words, or nothing if neither is known. */
+export function lifeText(e: Alive): string | null {
+  if (e.kind !== "ruler" || (e.born === undefined && e.died === undefined)) return null;
+  const sure = { kind: "figure", approx: e.lifeApprox, vague: e.lifeVague };
+  if (e.born !== undefined && e.died !== undefined) return spanText({ ...sure, startYear: e.born, endYear: e.died });
+  const only = (e.born ?? e.died)!;
+  return `${e.born !== undefined ? "born" : "died"} ${spanText({ ...sure, startYear: only, endYear: only })}`;
+}
+
 /** The dates of a record as a sentence fragment, saying only what is known. */
 export function spanText(e: {
   kind: string; startYear: number; endYear: number;

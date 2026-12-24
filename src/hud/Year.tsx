@@ -3,6 +3,8 @@ import { comparePair, handleYear, openPage, PAIRS, select, store, toggleCompare,
 import { Icon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
 import { stepToChange } from "../timeline/changes";
+import { TRY } from "../sky/try";
+import { openSky, SkyYear } from "../sky/SameSky";
 import Opening from "./Opening";
 import { formatYear, spanText, yearNumber } from "../util";
 import type { Entity } from "../types";
@@ -25,9 +27,12 @@ export default function Year() {
   const call = useAtlas((s) => s.call);
   const speed = useAtlas((s) => s.speed);
   const opening = useAtlas((s) => s.opening);
+  const sky = useAtlas((s) => s.sky);
   const guessing = useAtlas((s) => s.game !== null && !s.game.done);
   const pick = useAtlas(handleYear);
   if (guessing) return <div className="year year--guess"><p>Your guess</p><div className="year__big">{yearNumber(pick)}{pick < 1000 && <small>{pick < 0 ? "BCE" : "CE"}</small>}</div></div>;
+
+  if (sky) return <SkyYear r={sky} />;
 
   return (
     <div className="year">
@@ -52,7 +57,7 @@ export default function Year() {
         {playing ? <div className="speed" role="group" aria-label="Speed">{(["slow", "normal", "fast"] as const).map((v) => <button key={v} aria-pressed={v === speed} onClick={() => store.set({ speed: v })}>{v[0].toUpperCase() + v.slice(1)}</button>)}</div>
           : other !== null ? <button className="year__all" onClick={toggleCompare}>Leave compare</button>
           : followed ? <button className="year__all" onClick={unfollow}>Stop playing {followed.label}</button>
-          : <button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button>}
+          : <>{TRY && <button className="year__all" onClick={openSky}>Play the round again</button>}<button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button></>}
       </div>}
     </div>
   );

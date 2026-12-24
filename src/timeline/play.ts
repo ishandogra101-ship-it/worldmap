@@ -48,8 +48,8 @@ function pick(all: Shift[], lo: number, hi: number, apart: number, most: number)
 
 async function callsFor(f: Followed | null): Promise<Call[]> {
   if (f?.who) {
-    const e = f.who, age = (y: number) => y - e.startYear - (e.startYear < 0 && y > 0 ? 1 : 0);
-    const life = e.kind === "figure" && !e.approx && !e.vague && e.placeRole !== "died";
+    const e = f.who, from = e.kind === "ruler" ? e.born ?? e.startYear : e.startYear, age = (y: number) => y - from - (from < 0 && y > 0 ? 1 : 0);
+    const life = e.kind === "ruler" ? e.born !== undefined && !e.lifeApprox && !e.lifeVague : e.kind === "figure" && !e.approx && !e.vague && e.placeRole !== "died";
     const near = store.get().entities
       .filter((o) => o.kind === "event" && o.id !== e.id && o.startYear > e.startYear && o.startYear < e.endYear && !o.approx)
       .map((o) => ({ o, w: o.prominence - Math.min(45, Math.sqrt(roughDistance(o, e)) * (o.wide ? 0 : 1)) }))

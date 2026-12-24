@@ -421,6 +421,7 @@ def main():
     def area(name, y):
         return next((x[2] for x in extent.get(name, []) if x[0] <= y <= x[1]), 0)
 
+    lifeless = defaultdict(list)
     people, events, clashes, seen, names, below, thrones = [], [], [], set(), {}, Counter(), defaultdict(list)
     for f in sorted(READ.glob("[0-9]*.jsonl")):
         for r in rows(f):
@@ -463,11 +464,14 @@ def main():
                     shown.append(t)
                 shown, extra = one_seat(shown, barred)
                 refused["another throne held at the same time, shown at the best known"] += extra
+                own, why = rules.lived(c, shown) if shown else ({}, None)
+                if why:
+                    lifeless[why].append((r["f"], r["n"], r["q"]))
                 for i, t in enumerate(shown):
                     if w.crown(t.get("officeQ")):
                         thrones[t["drawn"], tuple(t["at"])].append((t["exact"], t["startYear"], min(t["endYear"], LAST), len(people), r))
                     people.append(dict(base(r, portraits, hidden, i), kind="ruler", category=t["realm"], office=t["office"], startYear=t["startYear"], endYear=min(t["endYear"], LAST),
-                                       **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat"))
+                                       **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat", **own))
                 if shown:
                     continue
                 if r["f"] < WIKIS:
@@ -517,10 +521,14 @@ def main():
     clashes.sort(reverse=True)
     have = {e.get("wp") for e in people + events}
     wanted = {t: "; ".join(dict.fromkeys(x for x in v if x != "found")) or ("found, but nothing said why it is not shown" if v else "the search did not find it") for t, v in WANTED.items() if t not in have}
+    rulers = {p["id"].split("#")[0]: p for p in people if p["kind"] == "ruler"}
+    lives = dict(rulers=len(rulers), both=sum("born" in p and "died" in p for p in rulers.values()), living=sum("living" in p for p in rulers.values()), born_only=sum("born" in p and "died" not in p and "living" not in p for p in rulers.values()),
+                 died_only=sum("born" not in p and "died" in p for p in rulers.values()), neither=sum("born" not in p and "died" not in p for p in rulers.values()),
+                 left_out={k: dict(count=len(v), best_known=[x[1:] for x in sorted(v, reverse=True)[:40]]) for k, v in lifeless.items()})
     ids = Counter(p["kind"] for p in {p["id"].split("#")[0]: p for p in people}.values())
     scope = dict(found=len(seen) + refused["fewer than 5 Wikipedias, and never ruled"], people_shown=sum(ids.values()), ruler_people=ids["ruler"], wanted=wanted, ohm_shapes=ohm_count())
     report = dict(**scope, people=len(people), rulers=sum(p["kind"] == "ruler" for p in people), events=len(events), pinned=sum("wide" not in e for e in events),
-                  kinds=Counter(e["category"] for e in events), refused=dict(refused.most_common()), examples={k: [x[1:] for x in v] for k, v in examples.items()}, clashes=clashes[:400], clash_count=len(clashes), below=[[*k, n] for k, n in below.most_common(60)])
+                  kinds=Counter(e["category"] for e in events), refused=dict(refused.most_common()), examples={k: [x[1:] for x in v] for k, v in examples.items()}, clashes=clashes[:400], clash_count=len(clashes), lives=lives, below=[[*k, n] for k, n in below.most_common(60)])
     (ROOT / "facts/people-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k not in ("examples", "clashes", "below")}, ensure_ascii=False, indent=1))
 
@@ -628,9 +636,15 @@ def write(people, events):
     grid = Counter((math.floor(e["lng"] / 5) * 5 + 2.5, math.floor(e["lat"] / 5) * 5 + 2.5) for e in people + events if "wide" not in e)
     ordinal = lambda y: (y - 1 if y > 0 else y) + 3000
     steps = np.zeros(ordinal(LAST) + 2, dtype=int)
-    for p in people:
-        steps[max(ordinal(seen_from(p)), 0)] += 1
-        steps[max(ordinal(p["endYear"]), -1) + 1] -= 1
+    counted = set()
+    for p in people:        # everybody once, for the years they lived; a ruler with no known life, for the reign
+        q = p["id"].split("#")[0]
+        if q in counted:
+            continue
+        counted.add(q)
+        a, z = p.get("born", p["startYear"]), p.get("died", LAST if p.get("living") else p["endYear"])
+        steps[max(ordinal(a), 0)] += 1
+        steps[max(ordinal(z), -1) + 1] -= 1
     dump(OUT / "time/cover.json", dict(total=len(people) + len(events), since1800=sum(e["startYear"] >= 1800 for e in people + events), first=-3000,
                                        grid=[[x, y, n] for (x, y), n in sorted(grid.items())], people=np.cumsum(steps)[:-1].tolist()))
     # search: a file for every three letters a word can start with, and the best known for every two

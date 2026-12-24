@@ -4774,6 +4774,355 @@
   ]
  ],
  "clash_count": 9776,
+ "lives": {
+  "rulers": 9591,
+  "both": 7103,
+  "living": 1823,
+  "born_only": 81,
+  "died_only": 372,
+  "neither": 212,
+  "left_out": {
+   "no birth or death date for a ruler": {
+    "count": 139,
+    "best_known": [
+     [
+      "Ezana of Axum",
+      "Q379898"
+     ],
+     [
+      "Qi of Xia",
+      "Q186544"
+     ],
+     [
+      "Fa of Xia",
+      "Q1151706"
+     ],
+     [
+      "Claude Joseph",
+      "Q106496152"
+     ],
+     [
+      "Telerig",
+      "Q255646"
+     ],
+     [
+      "Ishmael Kalsakau",
+      "Q24950945"
+     ],
+     [
+      "Dhana Nanda",
+      "Q10265876"
+     ],
+     [
+      "Devavarman",
+      "Q1563766"
+     ],
+     [
+      "Ramagupta",
+      "Q7288756"
+     ],
+     [
+      "Kumaragupta II",
+      "Q10314769"
+     ],
+     [
+      "Bel-bani",
+      "Q4881698"
+     ],
+     [
+      "Alaeddin Pasha",
+      "Q4705522"
+     ],
+     [
+      "Purugupta",
+      "Q7261618"
+     ],
+     [
+      "Jacob Jusu Saffa",
+      "Q107067181"
+     ],
+     [
+      "Rimush of Assyria",
+      "Q3826793"
+     ],
+     [
+      "Libaya",
+      "Q9022172"
+     ],
+     [
+      "Michel Patrick Boisvert",
+      "Q114735638"
+     ],
+     [
+      "Kalashoka",
+      "Q10313627"
+     ],
+     [
+      "Bilge Kul Qadır Khan",
+      "Q6673079"
+     ],
+     [
+      "Ștefan IX Tomșa",
+      "Q2442293"
+     ],
+     [
+      "Veera Ballala II",
+      "Q2318607"
+     ],
+     [
+      "Erishum III",
+      "Q1354941"
+     ],
+     [
+      "Nāgadāsaka",
+      "Q16887366"
+     ],
+     [
+      "Mgwagwa Gamedze",
+      "Q108461966"
+     ],
+     [
+      "Leon Tomșa",
+      "Q3023709"
+     ],
+     [
+      "Kandarpadharma",
+      "Q8007606"
+     ],
+     [
+      "Kalinga Magha",
+      "Q3534920"
+     ],
+     [
+      "Ioan Joldea",
+      "Q543680"
+     ],
+     [
+      "DTWNS",
+      "Q2899101"
+     ],
+     [
+      "Rudravarman I",
+      "Q6140549"
+     ],
+     [
+      "Jaya Simhavarman II",
+      "Q12415693"
+     ],
+     [
+      "Jaya Harivarman I",
+      "Q12415692"
+     ],
+     [
+      "Afonso III of Kongo",
+      "Q2839842"
+     ],
+     [
+      "Ciubăr Vodă",
+      "Q2382759"
+     ],
+     [
+      "Albadé Abouba",
+      "Q2830749"
+     ],
+     [
+      "Satyavarman",
+      "Q12415690"
+     ],
+     [
+      "Labib al-Fata al-Saqlabi",
+      "Q83418419"
+     ],
+     [
+      "Vikrantavarman III",
+      "Q11126310"
+     ],
+     [
+      "Vijayabahu III",
+      "Q7929251"
+     ],
+     [
+      "Rudravarman II",
+      "Q12450363"
+     ]
+    ]
+   },
+   "a ruler's life and reign do not fit each other": {
+    "count": 72,
+    "best_known": [
+     [
+      "Akhenaten",
+      "Q81794"
+     ],
+     [
+      "Amenhotep III",
+      "Q42606"
+     ],
+     [
+      "Ahmose I",
+      "Q7222"
+     ],
+     [
+      "Thutmose I",
+      "Q157962"
+     ],
+     [
+      "Zoe Porphyrogenita",
+      "Q41659"
+     ],
+     [
+      "Kanishka",
+      "Q312544"
+     ],
+     [
+      "Ahaz",
+      "Q30914"
+     ],
+     [
+      "Amenhotep II",
+      "Q158052"
+     ],
+     [
+      "Amenemhat I",
+      "Q18771"
+     ],
+     [
+      "Senusret I",
+      "Q18763"
+     ],
+     [
+      "Ramesses IV",
+      "Q1532"
+     ],
+     [
+      "Ramesses XI",
+      "Q313121"
+     ],
+     [
+      "Ramesses V",
+      "Q4064"
+     ],
+     [
+      "Baasha",
+      "Q313224"
+     ],
+     [
+      "Amenemhat II",
+      "Q18734"
+     ],
+     [
+      "Adad-nirari I",
+      "Q295194"
+     ],
+     [
+      "Ramesses X",
+      "Q4026"
+     ],
+     [
+      "Ramesses VIII",
+      "Q8045"
+     ],
+     [
+      "Ramesses IX",
+      "Q4009"
+     ],
+     [
+      "Suleyman Shah",
+      "Q1799152"
+     ],
+     [
+      "Jie of Xia",
+      "Q465081"
+     ],
+     [
+      "Antiochus XII Dionysus",
+      "Q311107"
+     ],
+     [
+      "Amenmesse",
+      "Q158065"
+     ],
+     [
+      "Wu Ding",
+      "Q369159"
+     ],
+     [
+      "He Dan Jia",
+      "Q878414"
+     ],
+     [
+      "Geng Ding",
+      "Q878469"
+     ],
+     [
+      "Aretas IV Philopatris",
+      "Q302986"
+     ],
+     [
+      "Euphemia",
+      "Q508645"
+     ],
+     [
+      "Konrad von Jungingen",
+      "Q508965"
+     ],
+     [
+      "Rafael Ángel Calderón Guardia",
+      "Q886923"
+     ],
+     [
+      "Frederick of Saxony",
+      "Q262986"
+     ],
+     [
+      "Sarduri IV",
+      "Q1060828"
+     ],
+     [
+      "Shalishuka",
+      "Q911425"
+     ],
+     [
+      "Asin",
+      "Q497688"
+     ],
+     [
+      "Æthelric of Deira",
+      "Q272250"
+     ],
+     [
+      "Johann von Tiefen",
+      "Q702822"
+     ],
+     [
+      "Siegfried von Feuchtwangen",
+      "Q278914"
+     ],
+     [
+      "Paul von Rusdorf",
+      "Q77415"
+     ],
+     [
+      "Konrad von Wallenrode",
+      "Q65442"
+     ],
+     [
+      "Konrad von Erlichshausen",
+      "Q65425"
+     ]
+    ]
+   },
+   "a ruler's birth and death dates do not fit one life": {
+    "count": 1,
+    "best_known": [
+     [
+      "Peter Aaron",
+      "Q649065"
+     ]
+    ]
+   }
+  }
+ },
  "below": [
   [
    "Captain General of the 5th Military Region",

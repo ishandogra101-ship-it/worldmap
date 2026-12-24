@@ -5,6 +5,12 @@ import { getJson, keep } from "./fetch";
 let faces: Record<string, [number, number, number]> = {};
 export const loadFaces = keep(async () => { faces = await getJson<typeof faces>("portraits/faces.json"); });
 
+/** The one-round version carries its small portraits in two files, because it may not have hundreds of them. */
+let pack = new Map<string, string>();
+export async function loadPack(): Promise<void> {
+  pack = new Map((await Promise.all([0, 1].map((i) => getJson<[string, string][]>(`portraits/pack${i}.json`)))).flat());
+}
+
 /**
  * A portrait that fills a square box with the face in the middle.
  *
@@ -12,7 +18,7 @@ export const loadFaces = keep(async () => { faces = await getJson<typeof faces>(
  * a big box must not zoom in as far as a map marker does.
  */
 export function portrait(file: string, least = 0): { src: string; style: Partial<CSSStyleDeclaration> } {
-  const src = /^https?:/.test(file) ? file : asset(file);
+  const src = /^https?:/.test(file) ? file : pack.get(file) ?? asset(file);
   const f = faces[file.split("/").pop() ?? ""];
   if (!f) return { src, style: { width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 12%" } };
   const [l, t, s] = f;

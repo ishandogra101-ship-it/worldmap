@@ -518,3 +518,106 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .sheet__grab { height: 44px }
   .tick { display: flex; align-items: center }
 }
+
+/* ---------- Same Sky ---------- */
+.app:has(.same, .meet) :is(.top__nav, .zoomer, .timeline), .app:has(.meet) .top__name { display: none }
+.app:has(.same) .sheet { bottom: var(--gap) }
+.same--on .same__who { grid-template-columns: 58px 1fr; margin-bottom: 12px; align-items: center } .same--on .same__pic { width: 58px; height: 66px } .same--on .page__title { font-size: 29px; margin-bottom: 3px } .same--on .same__ask { display: none }
+.year--sky { max-width: 330px; bottom: calc(var(--gap) + 6px) }
+.year--sky p { margin-top: 10px; font-weight: 700; font-size: 19px; line-height: 1.25; text-shadow: 0 0 5px rgb(var(--night)), 0 2px 14px rgba(var(--night), .95) }
+
+.same__who { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: end; margin: -8px 0 16px }
+.same__pic { display: block; width: 132px; height: 168px; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 26px rgba(0, 0, 14, .5) }
+.same__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12% }
+.same__who .page__title { font-size: 38px; line-height: .95; margin: 0 0 8px }
+.same__ask { font: 400 23px/1.12 var(--big); text-wrap: balance }
+.same__guess { position: relative; margin-top: 14px; scroll-margin-top: 56px }
+.same__guess input { width: 100%; min-height: 56px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--ink); color: rgb(var(--night)); font: 700 21px/1 var(--text) }
+.same__guess input::placeholder { color: rgba(var(--night), .62) }
+.same__list { position: absolute; z-index: 6; inset: calc(100% + 4px) 0 auto; list-style: none; margin: 0; padding: 4px; border-radius: 6px; background: var(--ink); color: rgb(var(--night)); box-shadow: 0 22px 50px rgba(0, 0, 14, .7) }
+.same__list li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; min-height: 54px; padding: 5px 10px; border-radius: 4px; cursor: pointer }
+.same__list li[aria-selected=true] { background: var(--gold) }
+.same__list b { display: block; font-size: 19px; line-height: 1.1 } .same__list small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px }
+.same__list .same__none { display: block; padding: 14px 10px; cursor: default }
+.tinyface { position: relative; display: block; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: rgba(var(--night), .16) } .tinyface img { width: 100%; height: 100%; object-fit: cover }
+.same__left { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 18px }
+.stars { display: inline-flex; gap: 3px; vertical-align: -5px } .stars svg { width: 24px; fill: var(--gold); transition: fill .4s, scale .4s } .stars .is-spent { fill: rgba(var(--night), .5); scale: .8 }
+.same__give { margin-top: 18px; padding: 0 }
+
+.lives { position: relative; margin-top: 16px } .lives ol { list-style: none; margin: 0; padding: 0 }
+.lives__row { margin-top: 14px } .lives ol .lives__row { margin-top: 20px }
+.lives__row p { display: flex; gap: 8px; align-items: baseline; margin: 0 } .lives__row p b { font-size: 19px } .lives__row p span { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums }
+.lives__row em { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: rgb(var(--night)); font: 800 15px/24px var(--text); text-align: center; align-self: center }
+.lives__line { position: relative; height: 20px; margin-top: 4px }
+.lives__band { position: absolute; top: 26px; bottom: 0; background: rgba(159, 180, 245, .2); pointer-events: none }
+.lives__row, .lives ol { position: relative }
+.bar { position: absolute; top: 3px; height: 14px; min-width: 4px; border-radius: 2px; background: #9fb4f5; transform-origin: 0 50%; animation: grow .7s cubic-bezier(.2, .8, .3, 1) both }
+.bar--shown { background: var(--gold) } .bar--both { background: #fff; animation-delay: .35s } .bar--unknown { background: linear-gradient(90deg, #ff6a4d 30%, rgba(255, 106, 77, 0)) }
+@keyframes grow { from { transform: scaleX(0) } }
+.hints { list-style: none; margin: 5px 0 0; padding: 0; font-size: 18px; line-height: 1.3; position: relative } .hints svg { width: 21px; margin-right: 5px; vertical-align: -4px; fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+
+.clues { margin-top: 30px } .clues .page__fine { margin: 0 0 8px }
+.clues__buy { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 14px; margin-top: 5px; border-radius: 5px; background: rgba(var(--night), .42); font-weight: 700; font-size: 18px; text-align: left }
+.clues__buy:hover { background: rgba(var(--night), .7) } .clues__buy svg { width: 22px; fill: var(--gold) }
+.clues__got { margin-top: 5px; padding: 11px 14px; border-radius: 5px; background: rgba(var(--night), .7); font-size: 18px; animation: rise .3s both } .clues__got > span:first-child { display: block; font-size: 15px; color: var(--soft) } .clues__got b { font: 400 23px/1.1 var(--big) } .clues__letters { letter-spacing: .06em }
+.clues__blur { display: block; height: 190px; margin-top: 6px; overflow: hidden; border-radius: 4px } .clues__blur img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: blur(17px); scale: 1.2 }
+
+/* what stands on the globe */
+.light { width: 0; height: 0 } .light i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 12px 5px #ffe08a, 0 0 46px 20px rgba(255, 190, 40, .75) }
+.light::before { content: ""; position: absolute; inset: -70px; border-radius: 50%; background: radial-gradient(rgba(255, 214, 110, .75), rgba(255, 190, 40, .22) 45%, transparent 68%); animation: glow 2.4s ease-in-out infinite alternate }
+.light--found::before { inset: -110px; animation: burst 1.3s cubic-bezier(.2, .8, .3, 1) .2s both, glow 2.4s ease-in-out 1.5s infinite alternate }
+@keyframes glow { from { opacity: .5; scale: .8 } to { opacity: 1; scale: 1.08 } }
+@keyframes burst { from { opacity: 0; scale: 0 } 55% { opacity: 1; scale: 1.5 } }
+.skyface { width: 0; height: 0 } .skyface::after { content: ""; position: absolute; left: -9px; top: -20px; border: 9px solid transparent; border-top: 18px solid var(--gold); border-bottom: 0 } .skyface__in { position: absolute; left: -31px; top: -78px; width: 62px; height: 62px; overflow: hidden; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 6px 20px rgba(0, 0, 14, .6) } .skyface img { width: 100%; height: 100%; object-fit: cover }
+.skyguess { width: 27px; height: 27px; border-radius: 50%; background: var(--ink); color: rgb(var(--night)); font: 800 16px/27px var(--text); text-align: center; box-shadow: 0 3px 12px rgba(0, 0, 14, .6) }
+
+/* the ending */
+.meet { position: absolute; z-index: 20; inset: 0; display: grid; grid-template: "one map two" minmax(0, 1fr) "end end end" auto / minmax(0, 29%) 1fr minmax(0, 29%); outline: none; pointer-events: none }
+.meet::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 62%; background: linear-gradient(transparent, rgba(var(--night), .92) 46%, rgb(var(--night)) 70%) }
+.meet > figure, .meet__end { pointer-events: auto }
+.meet__window { grid-area: map; margin: 70px 0 0 }
+.meet figure { position: relative; margin: 0; min-height: 0; overflow: hidden } .meet__one { grid-area: one; animation: fromleft 1.1s cubic-bezier(.16, .8, .3, 1) both } .meet__two { grid-area: two; animation: fromright 1.1s cubic-bezier(.16, .8, .3, 1) .55s both }
+.meet figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14% }
+.meet__one { mask-image: linear-gradient(90deg, #000 72%, transparent) } .meet__two { mask-image: linear-gradient(-90deg, #000 72%, transparent) }
+.meet figcaption { position: absolute; inset: auto 0 0; padding: 70px 34px 12px; background: linear-gradient(transparent, rgba(var(--night), .9)); text-shadow: 0 1px 8px rgb(var(--night)) } .meet__two figcaption { text-align: right }
+.meet figcaption b { display: block; font: 400 clamp(26px, 3vw, 46px)/1 var(--big) } .meet figcaption span { font-size: 18px; font-weight: 700 }
+@keyframes fromleft { from { opacity: 0; translate: -90px 0 } } @keyframes fromright { from { opacity: 0; translate: 90px 0 } }
+.meet__end { grid-area: end; padding: 12px 34px 18px }
+.meet__line { margin: 0 0 14px; font: 400 clamp(30px, 4.6vw, 70px)/1 var(--big); text-align: center; text-wrap: balance; color: var(--gold); animation: rise .7s cubic-bezier(.2, .8, .3, 1) 2.6s both }
+.meet__lives { position: relative; height: 94px; isolation: isolate }
+.meet__bar { position: absolute; height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border-radius: 3px; color: rgb(var(--night)); font-size: 17px; white-space: nowrap; animation: wipe 1.1s cubic-bezier(.3, .7, .2, 1) both }
+.meet__bar i { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums } .meet__bar b { overflow: hidden; text-overflow: ellipsis }
+.meet__bar--one { top: 0; background: var(--gold); animation-delay: 1s } .meet__bar--two { bottom: 0; background: #ff7a5c; animation-delay: 1.5s }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+.meet__both { position: absolute; z-index: -1; top: -7px; bottom: -7px; display: grid; place-items: center; background: #fff3cf; box-shadow: 0 0 44px 12px rgba(255, 226, 140, .7); pointer-events: none; animation: fade .7s 2.4s both }
+.meet__both b { font: 800 17px/1 var(--text); white-space: nowrap; color: rgb(var(--night)) } .meet__both small { font: inherit }
+@keyframes fade { from { opacity: 0 } }
+.meet__foot { display: flex; gap: 12px; align-items: center; margin-top: 16px; animation: fade .6s 3.1s both } .meet__foot p { margin: 0 auto 0 0; font-weight: 700; font-size: 20px } .meet__foot .stars { margin-left: 8px }
+.meet__from { margin: 10px 0 0; font-size: 14px; color: var(--soft); animation: fade .6s 3.1s both } .meet__copy { width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 5px; font: 18px/1.3 var(--text) }
+
+/* only the round, to be tried */
+[data-try] :is(.top__nav, .timeline) { visibility: hidden !important }
+[data-try] :is(.tbtn, .btn--next, .sheet__actions) { display: none }
+[data-try] .sheet:has(.same) .sheet__tool--x { display: none }
+
+@media (max-width: 1100px) { .meet__both small { display: none } .meet { grid-template-columns: minmax(0, 27%) 1fr minmax(0, 27%) } .meet figcaption { padding-inline: 20px } }
+@media (max-width: 720px) {
+  .year--sky { visibility: visible !important; top: 58px; bottom: auto; max-width: 74vw } .year--sky .year__big { font-size: 46px } .year--sky p { display: none }
+  .same__who { grid-template-columns: 84px 1fr; margin-top: -34px } .same__pic { width: 84px; height: 104px } .same__who .page__title { font-size: 29px; margin-bottom: 4px } .same__ask { font-size: 20px }
+  .app:has(.same) .sheet { height: 60dvh; bottom: 0 } .same--on .same__who p { display: none }
+  .meet { grid-template: "one two" 37dvh "map map" minmax(0, 1fr) "end end" auto / 1fr 1fr }
+  .meet::before { height: 46% } .meet__window { margin: 4px 0 }
+  .meet__one, .meet__two { mask-image: none }
+  .meet figcaption { padding: 50px 14px 4px } .meet figcaption b { font-size: 25px } .meet figcaption span { font-size: 15px }
+  .meet__end { padding: 6px 14px 14px } .meet__line { font-size: 31px; margin-bottom: 12px }
+  .meet__lives { height: 84px } .meet__bar { height: 30px; font-size: 14px; padding: 0 6px } .meet__both small { display: none }
+  .meet__foot { flex-wrap: wrap; gap: 8px } .meet__foot p { flex-basis: 100% } .meet__foot .btn { flex: 1; padding: 0 10px } .meet__from { font-size: 13px; line-height: 1.25 }
+}
+@media (max-height: 500px) and (min-width: 501px) {
+  .year--sky { max-width: 24vw } .year--sky p { font-size: 15px; margin-top: 0 }
+  .app:has(.same) .sheet { bottom: 0 } .same__ask { font-size: 18px } .same__who .page__title { font-size: 30px } .same__guess input { min-height: 48px }
+  .same__who { margin-top: -26px; grid-template-columns: 84px 1fr } .same__pic { width: 84px; height: 100px }
+  .meet { grid-template-columns: 24% 1fr 24% } .meet__window { margin: 6px 0 } .meet__end { padding: 4px 16px 6px } .meet__line { font-size: 28px; margin-bottom: 8px }
+  .meet__lives { height: 64px } .meet__bar { height: 23px; font-size: 14px } .meet__foot { margin-top: 8px } .meet__foot .btn { min-height: 44px } .meet__from { margin-top: 2px; font-size: 12px }
+  .meet figcaption { padding: 40px 16px 2px } .meet figcaption b { font-size: 24px } .meet figcaption span { font-size: 15px }
+}

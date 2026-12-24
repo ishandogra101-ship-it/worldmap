@@ -113,6 +113,11 @@ From Wikimedia Commons, made smaller.
 - **Foreign troops in Constantinople**: [Maker unknown, Public domain](https://commons.wikimedia.org/wiki/File:Occupation_of_Constantinople_2.jpg)
 - **Atatürk in Istanbul, 1929**: [Maker unknown, Public domain](https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_1929'da_%C4%B0stanbul'da.jpg)
 
+## The two large portraits in Same Sky (2)
+
+- Shah Jahan, by Bichitr, about 1630. Public domain. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%27Jujhar_Singh_Bundela_Kneels_in_Submission_to_Shah_Jahan%27,_painted_by_Bichitr,_c._1630,_Chester_Beatty_Library_%28cropped2%29.jpg)
+- Isaac Newton, by Godfrey Kneller, 1689. Public domain. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689_%28brightened%29.jpg)
+
 ## Portraits (1837)
 
 From Wikimedia Commons. Only images whose licence reads as public domain or

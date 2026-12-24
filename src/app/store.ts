@@ -1,3 +1,4 @@
+import { TRY, TRY_YEAR } from "../sky/try";
 import { useEffect, useReducer, useRef } from "react";
 import type { Holder } from "../here/spot";
 import type { Entity, LayerId, PolitySummary, Selection, HoverInfo } from "../types";
@@ -11,6 +12,9 @@ export interface Here { lng: number; lat: number; name: string; holders: Holder[
 export interface Call { year: number; text: string; lng?: number; lat?: number }
 /** The puzzle of the day, while it is being played. Everything else that gives the year away is hidden. */
 export interface Game { day: number; year: number; guesses: number[]; done: boolean; /** where the timeline handle stands */ pick: number }
+/** Same Sky: one person shown, one to be named. */
+export type Clue = "field" | "event" | "face" | "initials";
+export interface SkyRound { guesses: string[]; clues: Clue[]; /** over: the stranger is known, one way or the other */ over: boolean; won: boolean }
 export interface Followed { label: string; from: number; to: number; who?: Entity }
 /** What has gone wrong; hud/Trouble.tsx says it in words. */
 export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
@@ -35,6 +39,8 @@ export interface AtlasState {
   call: Call | null;
   here: Here | null;
   game: Game | null;
+  /** a round of Same Sky */
+  sky: SkyRound | null;
   /** the first screen, until anything is pressed */
   opening: boolean;
   /** a short word at the bottom of the screen, such as "Link copied" */
@@ -72,6 +78,7 @@ const initial: AtlasState = {
   call: null,
   here: null,
   game: null,
+  sky: null,
   opening: false,
   said: null,
   compareYear: null,
@@ -155,6 +162,7 @@ export const MIN_YEAR = -3000;
 export const MAX_YEAR = 2024;
 
 export function setYear(year: number): void {
+  if (TRY) year = TRY_YEAR;
   // There was no year 0: 1 BCE is followed by 1 CE.
   const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || (store.get().year < 0 ? 1 : -1);
   store.set({ year: clamped });

@@ -21,6 +21,8 @@ import { startLinks, open } from "./app/link";
 import { startSound } from "./app/sound";
 import { recall, watchSeen } from "./app/kept";
 import Game, { closeGame, openGame } from "./game/Game";
+import SameSky, { closeSky, openSky } from "./sky/SameSky";
+import { TRY } from "./sky/try";
 import Said, { Spoken } from "./hud/Said";
 import { startCompare } from "./hud/Top";
 
@@ -85,6 +87,7 @@ export default function App() {
         else if (s.selection) select(null);
         else if (s.page) store.set({ page: null, here: null });
         else if (s.game) closeGame();
+        else if (s.sky) closeSky();
         else if (s.playing) store.set({ playing: false });
         else if (s.compareYear !== null) store.set({ compareYear: null });
         return;
@@ -93,6 +96,7 @@ export default function App() {
       if (s.commandOpen || s.aboutOpen) return;
       const letter = e.key.length === 1 && e.key !== " ";
       if (letter && (!recall().letters || e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (s.sky) return;
       if (s.game && e.key !== "/" && !e.key.startsWith("Arrow")) return;
       if (e.key === " " && isPressable(e.target)) return;
       if (e.key === "/") { e.preventDefault(); store.set({ commandOpen: true }); return; }
@@ -129,13 +133,14 @@ export default function App() {
   useEffect(() => {
     const stop = [startLinks(), watchSeen(), startSound()];
     const h = window.location.hash;
-    if (h === "#puzzle") openGame();
+    if (TRY || h === "#same-sky") openSky();
+    else if (h === "#puzzle") openGame();
     else if (h.length > 1) void open(h);
     return () => stop.forEach((f) => f());
   }, []);
 
   return (
-    <div className="app">
+    <div className="app" data-try={TRY || undefined}>
       <a className="skip" href="#year" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>(".timeline__track")?.focus(); }}>Skip the map and go to the timeline</a>
       <Sky />
       <Top />
@@ -148,6 +153,7 @@ export default function App() {
       <StoryPlayer />
       <Pages />
       <Game />
+      <SameSky />
       <EntityPanel />
 
       <Tooltip />

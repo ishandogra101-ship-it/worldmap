@@ -29,7 +29,7 @@ for (const f of readdirSync(path.join(DATA, "time"))) {
   }
 }
 for (const f of ["people.json", "events.json"]) for (const e of read(f)) if (!all.has(e.id)) fail(`${e.name} (${e.id}) is in ${f} but in no period`);
-const lives = {};
+const lives = {}, reigning = new Map();
 let figures = 0;
 for (const e of all.values()) {
   const who = `${e.name} (${e.id})`, span = e.endYear - e.startYear;
@@ -39,6 +39,17 @@ for (const e of all.values()) {
   if (span < 0) fail(`${who} ends before it starts`);
   if (e.kind === "figure" && !e.vague && (span > 115 || (span < 8 && !e.ongoing))) fail(`${who} lives ${span} years`);
   if (e.kind === "ruler" && span > 75) fail(`${who} rules ${span} years`);
+  // birth and death: only for those shown by a reign, since for everybody else they are the start and end years
+  if (e.kind !== "ruler" && ["born", "died", "living", "lifeApprox", "lifeVague"].some((k) => k in e)) fail(`${who} has a second set of life dates`);
+  if (e.kind === "ruler") {
+    const { born: b, died: d } = e, base = e.id.split("#")[0], life = JSON.stringify([b, d, e.living, e.lifeApprox, e.lifeVague]);
+    for (const y of [b, d]) if (y !== undefined && (!Number.isInteger(y) || y === 0 || y > LAST)) fail(`${who} has a bad birth or death year`);
+    if (b !== undefined && d !== undefined && (d < b || d - b > (e.lifeVague ? 300 : 115))) fail(`${who} lives ${d - b} years`);
+    if (e.living && (d !== undefined || b === undefined || LAST - b > 100)) fail(`${who} cannot be alive`);
+    if (b !== undefined && b > e.endYear || d !== undefined && d < e.startYear) fail(`${who} rules outside their own life`);
+    if (reigning.has(base) && reigning.get(base) !== life) fail(`${who} has two different lives`);
+    reigning.set(base, life);
+  }
   if (e.wide ? e.lng !== undefined || e.kind !== "event" : !Number.isFinite(e.lng) || Math.abs(e.lng) > 180 || !Number.isFinite(e.lat) || Math.abs(e.lat) > 90) fail(`${who} has no proper place`);
   if (!/^Q\d+/.test(e.id)) fail(`${who} has no source`);
   if (e.kind === "figure" && !e.ongoing && !e.vague && !e.approx) { figures++; lives[span] = (lives[span] ?? 0) + 1; }
@@ -53,4 +64,5 @@ let lost = 0;
 for (const id of all.keys()) if (!found.has(id)) lost++;
 console.log(`${all.size} people and events checked, ${lost} have a name search cannot use`);
 if (bad.length) { console.log(`\n${bad.length} problem(s):`); for (const b of bad.slice(0, 60)) console.log("  " + b); process.exit(1); }
+console.log(`${reigning.size} rulers, ${[...reigning.values()].filter((l) => l[1] !== "n").length} with a birth year`);
 console.log("nothing wrong with them");

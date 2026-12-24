@@ -1,3 +1,4 @@
+import { TRY } from "../sky/try";
 import maplibregl, { type CircleLayerSpecification, type ExpressionSpecification, type FilterSpecification, type LineLayerSpecification, type Map as GLMap, type PointLike, type StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { ageOf } from "../look/ages";
@@ -94,7 +95,7 @@ export function baseStyle(year: number): StyleSpecification {
       sites: { type: "geojson", data: EMPTY },
       water: { type: "geojson", data: asset("ground/water.json") },
       coast: { type: "vector", url: `pmtiles://${new URL(asset("data/coast.pmtiles"), window.location.href).href}` },
-      ground: { type: "raster", tiles: [new URL(asset("ground/"), window.location.href).href + "{z}/{x}-{y}.avif"], tileSize: 512, maxzoom: 4 },
+      ground: { type: "raster", tiles: [new URL(asset("ground/"), window.location.href).href + `{z}/{x}-{y}.${TRY ? "webp" : "avif"}`], tileSize: 512, maxzoom: TRY ? 3 : 4 },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": LAND } },

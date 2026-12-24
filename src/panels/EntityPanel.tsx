@@ -3,7 +3,7 @@ import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
 import { portrait } from "../data/faces";
-import { formatYear, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
+import { aliveIn, formatYear, lifeText, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
 import type { Entity, PeopleInfo, PlaceSelection, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
 import { regionOf, type Region } from "../data/regions";
 import { beforeAndAfter, entitiesWithin, polityAt, type HeldBy } from "../map/pointLookup";
@@ -550,7 +550,7 @@ function EntityView({ e, entities, polities }: {
 }) {
   const kindLabel = KIND_LABEL[e.kind];
   const isPoint = e.kind === "event" && e.startYear === e.endYear;
-  const span = spanText(e);
+  const span = spanText(e), lived = lifeText(e);
   const verb =
     e.kind === "ruler" ? "In power"
     : e.kind === "figure" ? (e.ongoing ? "Life" : "Lived")
@@ -587,8 +587,10 @@ function EntityView({ e, entities, polities }: {
   const contemporaries = useMemo(
     () => entities
       .filter((o) => o.id !== e.id && o.kind !== "event" && o.kind !== "city"
-        && seenFrom(o) <= mid && mid <= o.endYear)
+        && aliveIn(o, mid))
       .sort((a, b) => worth(b, e) - worth(a, e))
+      // somebody who ruled twice has two records, and is still one person
+      .filter((o, i, l) => l.findIndex((x) => x.id.split("#")[0] === o.id.split("#")[0]) === i && o.id.split("#")[0] !== e.id.split("#")[0])
       .slice(0, 5),
     [entities, e, mid],
   );
@@ -652,6 +654,7 @@ function EntityView({ e, entities, polities }: {
         <span className="eyebrow">{verb}</span>
         <span className="tnum">{span}</span>
       </div>
+      {lived && <div className="sheet__dates"><span className="eyebrow">{e.living ? "Life" : "Lived"}</span><span className="tnum">{lived}</span></div>}
 
       {l?.text ? (
         <>

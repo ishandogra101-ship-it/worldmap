@@ -10,7 +10,10 @@ interface Room { l: number; t: number; r: number; b: number }
 function room(): Room {
   const W = window.innerWidth, H = window.innerHeight;
   const bar = document.querySelector(".top__name")?.getBoundingClientRect(), line = document.querySelector(".timeline")?.getBoundingClientRect();
-  const o: Room = { l: 0, t: bar ? bar.bottom + 10 : 0, r: W, b: line ? line.top : H };
+  const o: Room = { l: 0, t: bar ? bar.bottom + 10 : 0, r: W, b: line?.height ? line.top : H };
+  // a page that covers the whole screen says for itself where the globe goes
+  const hole = document.querySelector(".meet__window")?.getBoundingClientRect();
+  if (hole && hole.width > 40 && hole.height > 40) return { l: hole.left, t: hole.top, r: hole.right, b: hole.bottom };
   for (const el of document.querySelectorAll(PUSHES)) {
     const q = el.getBoundingClientRect();
     if (!q.width || !q.height) continue;
@@ -35,6 +38,23 @@ export function padding(): PaddingOptions {
 export function homeZoom(lat: number): number {
   const o = room(), across = Math.min((o.r - o.l) * 0.95, (o.b - o.t) * 0.97);
   return Math.log2((Math.max(across, 180) * Math.PI) / 512 / Math.cos(lat * rad));
+}
+
+/** Where to stand to see two places at once, and how near. */
+export function between(a: [number, number], b: [number, number], fill = 0.66): { center: [number, number]; zoom: number } {
+  const v = ([x, y]: [number, number]) => [Math.cos(y * rad) * Math.cos(x * rad), Math.cos(y * rad) * Math.sin(x * rad), Math.sin(y * rad)];
+  const p = v(a), q = v(b), m = p.map((n, i) => n + q[i]), long = Math.hypot(...m) || 1;
+  const lng = Math.atan2(m[1], m[0]), lat = Math.asin(m[2] / long), o = room(), eye = window.innerHeight * 1.5;
+  // half the way to each side of the middle, along the screen, down it, and away from the reader
+  const across = Math.abs(-Math.sin(lng) * p[0] + Math.cos(lng) * p[1]);
+  const down = Math.abs(-Math.sin(lat) * Math.cos(lng) * p[0] - Math.sin(lat) * Math.sin(lng) * p[1] + Math.cos(lat) * p[2]), away = 1 - long / 2;
+  const fits = (z: number) => {
+    const r = (512 * 2 ** z) / (2 * Math.PI * Math.cos(lat)), s = (eye * r) / (eye + r * away);
+    return s * across < ((o.r - o.l) * fill) / 2 && s * down < ((o.b - o.t) * fill) / 2;
+  };
+  let zoom = 0.2;
+  while (zoom < 4.5 && fits(zoom + 0.05)) zoom += 0.05;
+  return { center: [lng / rad, lat / rad], zoom };
 }
 
 /** Whether a place faces the reader, and is not so near the edge of the globe that its name would hang in the sky. */
