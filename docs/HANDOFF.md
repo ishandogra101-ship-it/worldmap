@@ -81,10 +81,6 @@ and commits `facts/peoples/` whenever `peoples_names.py` changes. Then run
 - OpenHistoricalMap often draws what an empire claimed. After 1500 such a shape
   is trimmed to what Cliopatria records as held, or left out.
 - CShapes ends in 2019, so 2020 to 2024 repeat its last map.
-- `npm run build` stops at `facts:check` on two points, 1808 and 1863 at -90.2, 30.2.
-  They are meant to be New Orleans but lie in Lake Pontchartrain, and the nearest
-  shore is the north one, which was Spanish in 1808 and Confederate in 1863. The
-  city itself (-90.075, 29.955) is United States on the map in both years.
 - Some colonies after 1886 carry CShapes's modern name (Ghana, Mali, Benin).
 - 24 entries of the old hand list `facts/border-fixes.json` are still applied, the
   ones marked `"keep": true`, because no source settles them. `old_fixes.py` tests
