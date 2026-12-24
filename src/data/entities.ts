@@ -110,6 +110,22 @@ export async function loadFor(years: number[], view: View | null): Promise<Entit
   return merged();
 }
 
+const FEW = 4;
+/**
+ * The people and events of one year in one piece of the world, whatever the
+ * globe has loaded so far: the best known of the period, and everybody else too
+ * if the piece is small enough for that to be a few files. The same page then
+ * says the same however it was opened.
+ */
+export async function inBox(year: number, [west, south, east, north]: [number, number, number, number]): Promise<Entity[]> {
+  const all = await periods(), n = all.findIndex((p) => p.from <= year && year <= p.to);
+  if (n < 0) return [];
+  const near = all[n].cells.flatMap(([x0, y0, x1, y1], i) => (x0 < east && x1 > west && y0 < north && y1 > south ? [`${n}-${i + 1}`] : []));
+  const lists = await Promise.all([`${n}`, ...(near.length <= FEW ? near : [])].map(file)), byId = new Map<string, Entity>();
+  for (const e of [...first, ...lists.flat()]) if (!byId.has(e.id)) byId.set(e.id, e);
+  return [...byId.values()];
+}
+
 /** How many people and events there are in all, counted when they were published. */
 export interface Cover { total: number; since1800: number; grid: [number, number, number][]; first: number; people: number[] }
 let cover: Promise<Cover | null> | null = null;

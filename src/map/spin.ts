@@ -13,13 +13,16 @@ const PIECE = 60;
  */
 export function spin(map: maplibregl.Map): () => void {
   if (still()) return () => {};
-  let on = true, first = true;
+  let on = true, first = true, busy = false;
   const turn = () => {
-    if (!on) return;
+    // starting a piece ends the one before, and that says "moveend" again
+    if (!on || busy) return;
+    busy = true;
     const c = map.getCenter(), begin = first;
     first = false;
     // the first piece starts from rest
     map.easeTo({ center: [c.lng - PIECE, c.lat], duration: (PIECE / SPEED) * 1000, easing: begin ? (t) => (t < 0.08 ? (t * t) / 0.16 : t - 0.04) / 0.96 : (t) => t, essential: true });
+    busy = false;
   };
   map.on("moveend", turn);
   turn();

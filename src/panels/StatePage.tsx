@@ -1,13 +1,14 @@
+import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { useEffect, useMemo, useState } from "react";
 import { follow, MAX_YEAR, MIN_YEAR, select, setYear, store } from "../app/store";
 import { arcFor, type Arc } from "../data/arcs";
 import { disputedAt } from "../data/disputed";
-import { entityOf } from "../data/entities";
+import { entityOf, inBox } from "../data/entities";
 import { rulerOf } from "../data/elsewhere";
 import { reignsIn, type Reign } from "../data/reigns";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { goHere } from "../here/go";
-import { loadSnapshot, namesOf } from "../map/borders";
+import { loadSnapshot, namesOf, outerRings } from "../map/borders";
 import { mapController } from "../map/HistoricalMap";
 import { showState } from "../map/goTo";
 import { isCultureArea } from "../map/kinds";
@@ -24,7 +25,7 @@ interface Got { year: number; reigns: Reign[]; /** the ruler of the power it ans
 const base = (id: string) => id.split("#")[0];
 
 /** Everybody with something to do with this land in this year, and what exactly that is. */
-async function peopleOf(p: PolitySelection, entities: Entity[], year: number): Promise<Got> {
+async function peopleOf(p: PolitySelection, year: number): Promise<Got> {
   const snap = nearestSnapshot(await loadManifest(), p.snapshotYear);
   const [{ fc }, all] = await Promise.all([loadSnapshot(snap.file), reignsIn(year).catch((): Reign[] => [])]);
   const names = namesOf(fc, p.name);
@@ -35,7 +36,7 @@ async function peopleOf(p: PolitySelection, entities: Entity[], year: number): P
   const over = p.subjectTo && p.subjectTo !== p.name && !reigns.length ? rulerOf(all, namesOf(fc, p.subjectTo)) : undefined;
   const own = new Set(reigns.map((r) => base(r.id)));
   // known to have lived or worked here in this very year, or else only born here
-  const people = entities.filter((e) => e.kind === "figure" && wasIn(e, year));
+  const people = (await inBox(year, boxOf(fc.features.filter((x) => names.has(x.properties?.NAME))))).filter((e) => e.kind === "figure" && wasIn(e, year));
   const stay = (e: Entity) => e.stays?.filter((s) => s[0] <= year && year <= s[1]);
   const here = inside(people.flatMap((e) => (stay(e) ?? []).filter((s) => s[4] !== undefined).map((s) => ({ e, s, lng: s[4]!, lat: s[5]! }))));
   const alive = new Map(here.map(({ e, s }) => [e.id, { e, note: stayText(s) }]));
@@ -50,6 +51,14 @@ async function peopleOf(p: PolitySelection, entities: Entity[], year: number): P
     others: once(inside(all)).filter((r) => !own.has(base(r.id)) && r !== over),
     fact: f ? { wp: f.WP, src: String(f.S ?? ""), ohm: f.O } : null,
   };
+}
+
+function boxOf(shapes: Feature[]): [number, number, number, number] {
+  const box: [number, number, number, number] = [180, 90, -180, -90];
+  for (const f of shapes) for (const ring of outerRings(f.geometry as Polygon | MultiPolygon)) for (const [x, y] of ring) {
+    box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+  }
+  return box;
 }
 
 /** The years a state is on the map, without the breaks between one border and the next. */
@@ -70,13 +79,13 @@ function shownFor(arc: Arc): string {
   return `On the map ${all.length < 3 ? all.map(say).join(", and ") : `${say([first, last])}, with breaks`}`;
 }
 
-export default function StatePage({ p, entities, year }: { p: PolitySelection; entities: Entity[]; year: number }) {
+export default function StatePage({ p, year }: { p: PolitySelection; year: number }) {
   const [got, setGot] = useState<Got | null>(null);
   useEffect(() => {
     let alive = true;
-    void peopleOf(p, entities, year).then((g) => { if (alive) setGot(g); }, () => {});
+    void peopleOf(p, year).then((g) => { if (alive) setGot(g); }, () => {});
     return () => { alive = false; };
-  }, [entities, p, year]);
+  }, [p.name, p.group, p.snapshotYear, year]);
 
   // what held this exact place in the mapped years either side of this one
   const [ba, setBa] = useState<{ before: HeldBy | null; after: HeldBy | null } | null>(null);
@@ -112,9 +121,7 @@ export default function StatePage({ p, entities, year }: { p: PolitySelection; e
 
       {arc && <Held arc={arc} color={p.color} year={year} name={p.name} india={india} />}
 
-      {got && got.reigns.length > 0 && <Section title="In power">{got.reigns.slice(0, 6).map(reignRow)}</Section>}
-
-      {got?.above && <Section title={`In power over the ${p.subjectTo!.replace(/^the /i, "")}`}>{reignRow(got.above)}</Section>}
+      {got && (got.reigns.length > 0 || got.above) && <Section title="In power">{(got.above ? [got.above] : got.reigns.slice(0, 6)).map(reignRow)}</Section>}
 
       {got && got.alive.length > 0 && <Some title="Alive then" items={got.alive} row={({ e, note }) => <EntityRow key={e.id} e={e} note={note} end={ageIn(e, year)} />} />}
 

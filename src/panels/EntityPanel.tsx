@@ -99,7 +99,7 @@ export default function EntityPanel() {
   return (
     <Sheet id={id} label="Details" onClose={() => select(null)} keep={keep}>
       {selection.kind === "polity"
-        ? <StatePage p={selection} entities={entities} year={year} />
+        ? <StatePage p={selection} year={year} />
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
         : selection.kind === "site" ? <SiteView s={selection.site} />
         : selection.kind === "blank" ? <BlankView b={selection} />
