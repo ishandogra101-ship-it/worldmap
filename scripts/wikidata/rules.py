@@ -82,7 +82,7 @@ def life(c):
     if d[0] == "none":
         if gap(b[1], b[2]) > 9:
             return None, "no death date, and birth not known to the decade"
-        if gap(b[2], LAST) <= 100 and b[2] <= LAST and "P1317" not in c:
+        if gap(b[2], LAST) <= 100 and b[2] <= LAST:
             return dict(startYear=b[1], endYear=LAST, ongoing=True, **how_sure(b[1:])), None
         return None, "no death date, and born too long ago to be alive"
     if d[0] != "ok":
@@ -103,7 +103,12 @@ def when(c):
         b = b if b[0] != "none" else date(c, "P576")
     if a[0] == "ok" and b[0] == "ok" and gap(a[1], b[2]) >= 0:
         return dict(startYear=a[1], endYear=b[2], **how_sure(a[1:], b[1:])), None
-    for pid in ("P585", "P619", "P575"):
+    # a start and no end: the point in time beside it is seldom an end, so it is not taken for one
+    # (unless it is earlier: a treaty is signed in one year and in force from another)
+    p = date(c, "P585")
+    signed = p[0] == "ok" and p[1] == p[2] and a[0] == "ok" and p[2] < a[1]
+    began = a[0] == "ok" and b[0] == "none" and "P580" in c and not signed
+    for pid in () if began else ("P585", "P619", "P575"):
         p = date(c, pid)
         if p[0] == "ok":
             sure = how_sure(p[1:])

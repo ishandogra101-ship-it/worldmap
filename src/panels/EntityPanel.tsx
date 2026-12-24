@@ -493,7 +493,7 @@ function EntityView({ e, entities, polities }: {
   const span = spanText(e);
   const verb =
     e.kind === "ruler" ? "In power"
-    : e.kind === "figure" ? (e.ongoing ? "Living" : "Lived")
+    : e.kind === "figure" ? (e.ongoing ? "Life" : "Lived")
     : e.kind === "city" ? ("Listed")
     : "When";
 

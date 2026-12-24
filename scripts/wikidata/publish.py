@@ -30,7 +30,7 @@ KINDS = [  # the first that fits names the kind; the order goes from exact to ge
     ("Q465299", "culture"), ("Q15661340", "ancient city"), ("Q2974842", "lost city"), ("P575", "discovery"), ("Q752783", "exploration"), ("Q2401485", "exploration"),
     ("Q518554", "event"), ("Q131569", "treaty"), ("Q41397", "atrocity"), ("Q3199915", "atrocity"), ("Q3882219", "atrocity"), ("Q188055", "siege"), ("Q178561", "battle"),
     ("Q10931", "revolution"), ("Q124734", "revolution"), ("Q45382", "revolution"), ("Q198", "war"), ("Q831663", "war"), ("Q7944", "disaster"), ("Q7692360", "disaster"),
-    ("Q168247", "disaster"), ("Q44512", "disaster"), ("Q8065", "disaster"), ("Q645883", "battle"), ("Q350604", "war"), ("Q3839081", "disaster"), ("Q13418847", "event"), ("Q18603729", "event"), ("Q273120", "event"), ("Q381072", "event"), ("Q900406", "event")]
+    ("Q168247", "disaster"), ("Q44512", "disaster"), ("Q8065", "disaster"), ("Q645883", "military operation"), ("Q350604", "war"), ("Q3839081", "disaster or attack"), ("Q13418847", "event"), ("Q18603729", "event"), ("Q273120", "event"), ("Q381072", "event"), ("Q900406", "event")]
 
 refused = Counter()
 examples = defaultdict(list)
@@ -73,12 +73,27 @@ def point(c):
     return [round(p[0], 3), round(p[1], 3)] if ok else None
 
 
+REGION = {"Q82794", "Q3502482", "Q1620908", "Q5107", "Q165"}   # geographic, cultural or historical region, continent, sea
+OF_THEM = re.compile(r"^[A-Z][\w-]+(?: and \w+)* of ")   # "Murder of ...": an article on what happened to somebody
+
+
+def called(r, person=False):
+    """The Wikipedia title where there is one: far more people watch it, so it is spelled better and seldom vandalised."""
+    title, own = re.sub(r" \([^)]*\)$", "", r.get("w") or ""), r.get("n")
+    if not title or own and person and OF_THEM.match(title) and set(plain(own).split()) <= set(plain(title).split()):
+        return own
+    return title
+
+
 class World:
     """The offices, states and places that people and events point at."""
     def __init__(self):
         self.of, moved = {}, {}
         for r in rows(READ / "linked.jsonl"):
             if "c" in r:
+                # an office or a place keeps its own name, unless Wikipedia's shares no word with it
+                if r.get("w") and "P36" not in r["c"] and not set(plain(r.get("n")).split()) & set(plain(called(r)).split()):
+                    r["n"] = called(r)
                 self.of[r["q"]] = r
             elif r.get("to"):
                 moved[r["q"]] = r["to"]
@@ -86,20 +101,49 @@ class World:
             if b in self.of:
                 self.of[a] = self.of[b]
         self.heads = {q: {s[0] for k in ("P1906", "P1313") for s in r["c"].get(k, [])} for q, r in self.of.items()}
+        self.first = {q: {s[0] for s in r["c"].get("P1906", [])} for q, r in self.of.items()}
+        self.kinds = json.loads((ROOT / "facts/office-kinds.json").read_text())
         self.parts = defaultdict(list)
         for q, r in self.of.items():
             for x in {s[0] for k in ("P17", "P361") for s in r["c"].get(k, [])} - {q}:
                 if "P36" in r["c"]:
                     self.parts[x].append(q)
 
+    def sort(self, office):
+        """What sort of office it is, two steps up."""
+        up = {office} | set(self.kinds.get(office, []))
+        return up | {y for x in up for y in self.kinds.get(x, [])}
+
+    def crown(self, office):
+        return bool(self.sort(office) & {"Q116", "Q2304859"})
+
+    def headed(self, office, state, year):
+        """Whether an office can be the head of a state, by the offices the state's own record
+        lists for that time. A castle governor is not, and nor is an emir in a republic."""
+        def then(offices):
+            return {x for x in offices if (founded(self.of.get(x, {}).get("c", {})) or year) <= year}
+        listed = then(self.heads.get(state, ()))
+        if not listed or self.sort(office) & listed:
+            return True
+        elected = {"Q48352", "Q2285706"}
+        if self.crown(office):
+            tops = then(self.first.get(state, ()))
+            return not tops or any(self.crown(x) or not self.sort(x) & elected for x in tops)
+        return bool(self.sort(office) & elected) or office == "Q1097498"
+
     def size(self, q):
         a = first(self.of.get(q, {}).get("c", {}), "P2046")
         return a[0] * UNITS[a[1]] if isinstance(a, list) and a[1] in UNITS else None
+
+    def country(self, q):
+        return any(s[0] in ("Q3624078", "Q6256", "Q3024240") for s in self.of.get(q, {}).get("c", {}).get("P31", []))
 
     def big(self, q):
         """Whether the middle of this place says nothing about where something happened."""
         c = self.of.get(q, {}).get("c", {})
         a = self.size(q)
+        if a is None and any(s[0] in REGION for s in c.get("P31", [])):
+            return True
         return a > TOO_BIG or a > 1000 and "P1906" in c if a is not None else "P36" in c or "P1906" in c or "P1313" in c
 
     def place(self, q):
@@ -146,7 +190,7 @@ def reigns(r, w, offices, heads):
         if office not in offices or not o or NOT_RULING.search(o.get("n") or ""):
             continue
         realms = domain(office, o, q, w)
-        out.append(dict(office=re.sub(r"^list of .*", "ruler", o.get("n") or "ruler"), generic=len((o.get("n") or "").split()) == 1 and not CLUB.search(o.get("n") or ""), fame=o.get("f", 0) if "P1001" in o["c"] or "P17" in o["c"] else 0, realms=[x for x in realms if re.match(r"^Q\d+$", str(x))], a=q.get("P580"), b=q.get("P582")))
+        out.append(dict(officeQ=office, office=re.sub(r"^list of .*", "ruler", o.get("n") or "ruler"), generic=len((o.get("n") or "").split()) == 1 and not CLUB.search(o.get("n") or ""), fame=o.get("f", 0) if "P1001" in o["c"] or "P17" in o["c"] else 0, realms=[x for x in realms if re.match(r"^Q\d+$", str(x))], a=q.get("P580"), b=q.get("P582")))
     for h in heads:
         out.append(dict(office=h["what"], fame=0, realms=[h["headOf"]], a=[h["from"]], b=[h["to"]] if h.get("to") else None, listed=True))
     good = []
@@ -246,14 +290,18 @@ def seat(t, w, atlas, citizen):
             if not held:
                 why = "the map has no state at the capital that year"
             elif same_state(realm, s, p["at"], mid, held, w, atlas):
+                if t.get("officeQ") and not w.headed(t["officeQ"], realm, mid):
+                    why = "an office below the head of the state"
+                    t["below"] = (t["office"], s.get("n") or realm)
+                    continue
                 good.append((f, p, held))
             else:
                 why = "the map shows another state holding the capital"
-                t["clash"] = (s["n"], p["name"], mid, held[0])
+                t["clash"] = (s.get("n") or realm, p["name"], mid, held[0])
         if good:
             f, p, held = max(good, key=lambda g: (g[0], g[1]["name"] or ""))
             t.pop("clash", None)
-            return dict(at=p["at"], place=p["name"], realm=held[0] if realm in atlas.ids.get(held[0], []) else s["n"], drawn=held[0], realmQ=realm, **({"oneOf": True} if len(caps) > 1 else {})), None
+            return dict(at=p["at"], place=p["name"], realm=held[0] if realm in atlas.ids.get(held[0], []) else s.get("n") or held[0], drawn=held[0], realmQ=realm, exact=realm in atlas.stands_for(held)[0] and not t.get("generic"), **({"oneOf": True} if len(caps) > 1 else {})), None
     return None, why
 
 
@@ -275,9 +323,13 @@ def where(r, w, kind):
     """(place, None), (None, reason), or ('wide', None) for something too widespread to pin."""
     c = r["c"]
     named = [s[0] for k in ("P276", "P189", "P1427") for s in c.get(k, []) if re.match(r"^Q\d+$", str(s[0]))]
-    small = [q for q in named if not w.big(q) and w.place(q)]
-    large = [q for q in named if w.big(q)]
+    vast = lambda q: w.big(q) or kind in ("war", "revolution") and w.country(q)
+    small = [q for q in named if not vast(q) and w.place(q)]
+    large = [q for q in named if vast(q)]
     own = point(c)
+    # the middle of a war between several countries, or one of many places when the rest are not known here
+    if kind == "war" and own and not named and len({s[0] for s in c.get("P17", [])}) > 1 or not own and len(small) == 1 and any(q not in w.of for q in named):
+        return "wide", None
     if own and not (large and not small):
         return dict(at=own, place=w.of.get(small[0], {}).get("n") if len(small) == 1 else None), None
     if len(small) == 1:
@@ -331,7 +383,7 @@ def main():
     def area(name, y):
         return next((x[2] for x in extent.get(name, []) if x[0] <= y <= x[1]), 0)
 
-    people, events, clashes, seen, names = [], [], [], set(), {}
+    people, events, clashes, seen, names, below, thrones = [], [], [], set(), {}, Counter(), defaultdict(list)
     for f in sorted(READ.glob("[0-9]*.jsonl")):
         for r in rows(f):
             if "c" not in r or r["q"] in seen:
@@ -344,10 +396,12 @@ def main():
             if r.get("w") in WANTED:
                 WANTED[r["w"]].append("found")
             c = r["c"]
-            if not r.get("n"):
+            person = any(s[0] in PERSON for s in c.get("P31", []))
+            r["n"] = called(r, person)
+            if not r["n"]:
                 no("no English name", r)
                 continue
-            if any(s[0] in PERSON for s in c.get("P31", [])):
+            if person:
                 shown, barred, land = [], [], citizen.get(r["q"], [])
                 terms = reigns(r, w, offices, heads.get(r["q"], []))
                 for t in terms:
@@ -360,6 +414,8 @@ def main():
                     s, why = seat(t, w, atlas, land)
                     if not s:
                         no(why, r)
+                        if "below" in t:
+                            below[t["below"]] += 1
                         if set(t["realms"]) & set(land):
                             barred.append(t)
                         if "clash" in t:
@@ -370,6 +426,8 @@ def main():
                 shown, extra = one_seat(shown, barred)
                 refused["another throne held at the same time, shown at the best known"] += extra
                 for i, t in enumerate(shown):
+                    if w.crown(t.get("officeQ")):
+                        thrones[t["drawn"], tuple(t["at"])].append((t["exact"], t["startYear"], min(t["endYear"], LAST), len(people), r))
                     people.append(dict(base(r, portraits, hidden, i), kind="ruler", category=t["realm"], office=t["office"], startYear=t["startYear"], endYear=min(t["endYear"], LAST),
                                        **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat"))
                 if shown:
@@ -380,6 +438,9 @@ def main():
                 life, why = rules.life(c)
                 if not life:
                     no(why, r)
+                    continue
+                if rules.gap(life["startYear"], life["endYear"]) < 8:
+                    no("lived less than eight years, which the site's own check takes for a wrong date", r)
                     continue
                 p, why = home(r, w)
                 if not p:
@@ -399,6 +460,9 @@ def main():
                 if kind == "ancient city" and t["startYear"] > 1500:
                     no("filed as an ancient city, but founded after 1500", r)
                     continue
+                same = rules.date(c, "P585")
+                if t.get("open") and kind not in ("war", "revolution") and same[0] == "ok" and same[1] == same[2] == t["startYear"]:
+                    t.pop("open")       # an earthquake that began on the day it is dated to was over that day
                 p, why = where(r, w, kind)
                 if not p:
                     no(why, r)
@@ -407,6 +471,7 @@ def main():
                 e["endYear"] = min(e["endYear"], LAST)
                 e.update({"wide": True} if p == "wide" else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
                 events.append(e)
+    people = without_guests(people, thrones)
     write(people, events)
     if hidden:
         credits(portraits, hidden, names)
@@ -416,9 +481,23 @@ def main():
     ids = Counter(p["kind"] for p in {p["id"].split("#")[0]: p for p in people}.values())
     scope = dict(found=len(seen) + refused["fewer than 5 Wikipedias, and never ruled"], people_shown=sum(ids.values()), ruler_people=ids["ruler"], wanted=wanted, ohm_shapes=ohm_count())
     report = dict(**scope, people=len(people), rulers=sum(p["kind"] == "ruler" for p in people), events=len(events), pinned=sum("wide" not in e for e in events),
-                  kinds=Counter(e["category"] for e in events), refused=dict(refused.most_common()), examples={k: [x[1:] for x in v] for k, v in examples.items()}, clashes=clashes[:400], clash_count=len(clashes))
+                  kinds=Counter(e["category"] for e in events), refused=dict(refused.most_common()), examples={k: [x[1:] for x in v] for k, v in examples.items()}, clashes=clashes[:400], clash_count=len(clashes), below=[[*k, n] for k, n in below.most_common(60)])
     (ROOT / "facts/people-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in report.items() if k not in ("examples", "clashes")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k not in ("examples", "clashes", "below")}, ensure_ascii=False, indent=1))
+
+
+def without_guests(people, thrones):
+    """Two crowns in one capital at once: the one whose state the map draws there is shown,
+    and one matched only through related states, or by a title that names no state, is not. The last Abbasid caliphs lived in
+    Cairo, but the Mamluk sultans ruled there."""
+    out = set()
+    for held in thrones.values():
+        own = [(a, b) for exact, a, b, *_ in held if exact]
+        for exact, a, b, i, r in held:
+            if not exact and any(x <= a and b <= y or min(b, y) - max(a, x) > 1 for x, y in own):
+                out.add(i)
+                no("another state's ruler is recorded in that capital at the time", r)
+    return [p for i, p in enumerate(people) if i not in out]
 
 
 def ohm_count():
