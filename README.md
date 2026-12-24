@@ -11,7 +11,8 @@ shows who controlled what in that year, with the people and events recorded for 
 - **Borders before 1886:** [OpenHistoricalMap](https://www.openhistoricalmap.org) where its outline is
   complete and valid, otherwise [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria).
   Rules that compare the sources decide which, in
-  [`scripts/pipeline/rules.py`](scripts/pipeline/rules.py). There are no hand corrections.
+  [`scripts/pipeline/rules.py`](scripts/pipeline/rules.py). A few old corrections that no source settles are kept and listed in
+  [`docs/borders-report.md`](docs/borders-report.md).
 - **Coasts:** [Natural Earth](https://www.naturalearthdata.com/) 1:10m.
 - **Capitals and independence dates since 1816:** checked against the Gleditsch and Ward list of
   independent states.

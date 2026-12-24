@@ -47,18 +47,18 @@ A wide label is a way of life or a large group, such as "Siberians". It is not o
 | Refused because | Outlines | For example |
 |---|---|---|
 | the source gives no name | 5,903 |  |
-| a state or region with no start and end date to check against | 760 | Sweden, Hadramaut, France, Portugal, Korea, Venice |
-| a state the border layer draws that year | 677 | Ottoman Empire, Holy Roman Empire, Kanem-Bornu, Spain, Russian Empire, Đại Việt |
+| a state or region with no start and end date to check against | 754 | Sweden, Hadramaut, France, Portugal, Korea, Venice |
+| a state the border layer draws that year | 687 | Ottoman Empire, Holy Roman Empire, Kanem-Bornu, Spain, Russian Empire, Đại Việt |
 | Wikidata says it began later | 633 | Madagascar, Ethiopia, Yemen, Benin, Egypt, Armenia |
 | Wikidata says it had ended | 92 | Meroe, Chavin, Bulgar Khanate, Chinchoros, Nan Chao, Nogai Horde |
 | a colony, province or town: the border layer shows who held it | 71 | Prussia, Portuguese Guinea, Viceroyalty of Peru, Viceroyalty of New Spain, Portuguese East Africa, Portuguese Brazil |
-| a state on land the border layer gives to others | 66 | Silla, Sultanate of Delhi, Safavid Empire, Paekche, Cholas, Dvaravati |
+| a state on land the border layer gives to others | 65 | Silla, Sultanate of Delhi, Safavid Empire, Paekche, Cholas, Dvaravati |
 | a country's name with no second source | 62 | Oyo, Malaya, Georgia, Saint Martin, Dutch Guiana, Natal |
 | a present-day reservation or organisation | 53 | Kaw (Oklahoma), Pawnee (Oklahoma), Kiowa-Comanche-Apache (Oklahoma), Seneca-Cayuga (Oklahoma), Tamien Nation, Miami (Oklahoma) |
 | a people of African or mixed descent in the Americas, so formed after 1492 | 8 | Congo, Mountain Métis, Miskito, Matawai, Michif Piyii (Métis), Lumbee |
 | a present-day region | 7 | Ñuu Savi (Mixtecapan), Shoalwater Bay, Ucluelet, Nunatsiavut, Yoncalla, Eeyou Istchee |
-| a state too large to take from one rough outline | 6 | Chagatai Khanate, Ilkhanate, Khanate of the Golden Horde, Great Khanate, White Horde |
 | Wikidata knows the name only as something else | 5 | Pagan, British East India Company |
+| a state too large to take from one rough outline | 3 | Chagatai Khanate, White Horde |
 
 2,013 different names are shown. 816 of them could not be matched to Wikipedia or Wikidata. Their panels say so.
 

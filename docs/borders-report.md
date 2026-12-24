@@ -16,17 +16,17 @@ Antarctica is left out. Blank land is land none of the three sources gives to a 
 | 500 | 18% | 66 |
 | 1000 | 25% | 144 |
 | 1200 | 27% | 147 |
-| 1300 | 32% | 175 |
+| 1300 | 32% | 176 |
 | 1492 | 33% | 190 |
-| 1600 | 37% | 137 |
+| 1600 | 37% | 138 |
 | 1700 | 47% | 168 |
-| 1800 | 59% | 182 |
-| 1850 | 64% | 207 |
-| 1885 | 78% | 165 |
-| 1886 | 88% | 183 |
-| 1900 | 98% | 182 |
-| 1914 | 98% | 183 |
-| 1950 | 100% | 186 |
+| 1800 | 59% | 192 |
+| 1850 | 64% | 218 |
+| 1885 | 78% | 170 |
+| 1886 | 88% | 184 |
+| 1900 | 98% | 184 |
+| 1914 | 98% | 185 |
+| 1950 | 100% | 187 |
 | 2020 | 100% | 199 |
 
 ## Dates checked against Wikidata
@@ -121,13 +121,13 @@ CShapes uses one name for a country for all time. The name of the day comes from
 ## OpenHistoricalMap shapes not used
 
 - 85: one source, and no Wikidata id.
-- 52: one outline for over 75 years, while Cliopatria shows the state growing or shrinking.
+- 51: one outline for over 75 years, while Cliopatria shows the state growing or shrinking.
 - 51: the outline does not close.
 - 40: Wikidata calls it a people, a culture or a region, not a state.
 - 34: one outline for over 300 years, and no second source.
 - 28: one source, and Wikidata's dates disagree.
 - 21: no outline.
-- 460: drawn as one country's land, but Cliopatria shows that country did not hold most of it. These are claims, not control.
+- 462: drawn as one country's land, but Cliopatria shows that country did not hold most of it. These are claims, not control.
 - 109 more were kept but trimmed to the part Cliopatria records as held.
 
 Largest claims left out:
@@ -163,7 +163,7 @@ Largest claims left out:
 ## The old list of hand corrections
 
 `facts/border-fixes.json` held 149 corrections. The new map was asked the same question for each one.
-98 are now right without it. 51 differ:
+109 are now right without it. 40 differ:
 
 | Old entry | Years | What the new map says | Old reason |
 |---|---|---|---|
@@ -175,27 +175,21 @@ Largest claims left out:
 | United States of America | 1804 to 1810 | Spanish Empire | New Orleans is left blank after the Louisiana Purchase. |
 | French Cochinchina | 1856 to 1859 | Nguyễn Dynasty; New Caledonia | Saigon is labelled New Caledonia in 1859. |
 | Somali Democratic Republic | 1970 to 1991 | Somali Democratic Republic; Federal Republic of Somalia; Somalia | The present name dates from 2012. |
-| Allied-occupied Berlin | 1945 to 1948 | United States of America | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
+| Allied-occupied Berlin | 1945 to 1948 | Soviet occupation zone in Germany (part of Union of Soviet Socialist Republics) | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
 | West Berlin | 1949 to 1990 | German Democratic Republic; Federal Republic of Germany | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
-| Allied-occupied Berlin | 1945 to 1948 | United States of America | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
+| Allied-occupied Berlin | 1945 to 1948 | Soviet occupation zone in Germany (part of Union of Soviet Socialist Republics) | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
 | West Berlin | 1949 to 1990 | German Democratic Republic; Federal Republic of Germany | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
-| Allied-occupied Berlin | 1945 to 1948 | French Fourth Republic | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
+| Allied-occupied Berlin | 1945 to 1948 | Soviet occupation zone in Germany (part of Union of Soviet Socialist Republics) | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
 | West Berlin | 1949 to 1990 | German Democratic Republic; Federal Republic of Germany | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
 | West Berlin | 1949 to 1990 | German Democratic Republic; Federal Republic of Germany | The dataset draws the four sectors of Berlin as the occupying countries themselves, and has the French and American sectors the wrong way round. |
 | German Democratic Republic | 1949 to 1990 | German Democratic Republic; Federal Republic of Germany | East Berlin was the capital of East Germany. |
 | New Caledonia | 1860 to 1955 | French Indochina (part of Second French Empire); New Caledonia and Dependencies (part of French Third Republic) | New Caledonia is labelled French Indochina. |
 | Kerguelen Islands | 1895 to 1955 | French Indochina (part of French Third Republic); French Fourth Republic | The Kerguelen Islands are labelled French Indochina. |
 | Dutch Guiana | 1803 to 1804 | Berbice | Guiana is labelled Dutch East Indies. |
-| Macedonian Empire | -331 to -324 | Ptolemaic Kingdom | Alexander the Great was alive; Ptolemy ruled Egypt only after him. |
-| Ayyubid Sultanate | 1241 to 1249 | Abbasid Caliphate | The Mamluks took power in Egypt in 1250. |
 | Carolingian Empire | 882 to 886 | West Franks (part of Carolingian Empire) | Charles the Fat ruled the whole empire; Germany was not part of West Francia. |
-| Allied-occupied Constantinople | 1919 to 1923 | Ottoman Empire; State of Turkey | A joint Allied occupation of Ottoman ground, not British land. |
-| Habsburg Monarchy | 1529 to 1555 | Kingdom of Spain (part of Spanish Empire) | Austria and Bohemia were ruled by Ferdinand of Habsburg, not from Spain. |
 | Northern Yuan | 1369 to 1374 | Ming Dynasty | The Yuan court left Beijing in 1368. |
-| Austrian Empire | 1850 to 1852 | Hungarian Nationalists | The revolution was defeated in 1849. |
 | Batavian Republic | 1795 to 1806 | British Cape Colony (part of British Empire) | Garbled name. |
 | Iraqi Republic | 1959 to 1959 | Iraq | The federation lasted from February to August 1958. |
-| Macedonian Empire | -330 to -327 | nobody | Alexander took Babylon in 331 BCE and Darius III died in 330 BCE. |
 | British Africa | 1961 to 1972 | Federation of Rhodesia and Nyasaland (part of British Empire); Rhodesia | The protectorate became Kenya Colony in 1920. |
 | Lao People's Democratic Republic | 1976 to 2024 | Laos | The usual name is different. |
 | Khmer Republic | 1971 to 1974 | Cambodia | The monarchy was abolished in October 1970. |
@@ -208,13 +202,8 @@ Largest claims left out:
 | Dominion of Canada | 1867 to 1870 | nobody | A Dominion from 1 July 1867. Self-governing, but drawn as part of a colonial lump. |
 | Canada | 1871 to 1931 | nobody; Dominion of Canada; Canada | A Dominion from 1867; British Columbia joined in 1871. Self-governing, but drawn as part of a colonial lump. |
 | Khedivate of Egypt | 1885 to 1913 | British Africa (part of British Empire); Egypt (part of British Empire) | British-occupied from 1882, but the Khedivate went on until 1914. |
-| Yuan Dynasty | 1271 to 1293 | Mongol Empire | Kublai proclaimed the dynasty in 1271. |
-| Ilkhanate | 1256 to 1293 | Mongol Empire | Hulegu ruled Persia as his own khanate from 1256. |
-| Golden Horde | 1260 to 1293 | Mongol Empire | Effectively separate after the empire divided in 1260. |
-| Chagatai Khanate | 1260 to 1293 | Mongol Empire | Effectively separate after the empire divided in 1260. |
 | Habsburg Monarchy | 1529 to 1533 | Kingdom of Spain (part of Spanish Empire) | Vienna is drawn as Ottoman. The siege of 1529 failed. |
 | Habsburg Monarchy | 1683 to 1686 | Kingdom of Hungary | Vienna is drawn as Ottoman. The siege of 1683 failed. |
 | British West Africa | 1796 to 1884 | the old entry no longer matches the source | West African settlements are labelled Cape Colony. |
-| British Seychelles | 1811 to 1884 | British Cape Colony (part of British Empire) | The Seychelles are labelled Cape Colony. |
 | Commonwealth of Australia | 1901 to 1931 | Commonwealth of Australia | Canada and New Zealand are counted in the empire until the Statute of Westminster in 1931, but Australia is not. |
 | Mandatory Iraq | 1920 to 1931 | the old entry no longer matches the source | A British mandate. |
