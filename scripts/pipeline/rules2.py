@@ -161,6 +161,38 @@ def occupied(cs, clio, years_of, coarse, note):
     return cs + add
 
 
+WHOSE = {"Soviet": "Union of Soviet", "American": "United States", "British": "British", "French": "French"}
+
+
+def zones(held, clio, wd, years_of, coarse, note):
+    """An occupied zone is not the occupier's own land. `held` are the zones CShapes marks;
+    Cliopatria draws each occupier's part; Wikidata has the zone's name and dates, and the
+    state it replaced, which has to be the one on that ground the year before.
+    """
+    named = [(w["label"], w["wp"], q, {s["v"]["id"] for s in w["claims"].get("P1365", []) if s["v"]}) for q, w in wd.items() if w.get("zone") and w.get("label")]
+    tree = index(clio)
+    out = []
+    for s in held:
+        for k in clio:
+            a, b = max(s["f"], k["f"]), min(s["t"], k["t"])
+            if k.get("fix") is not None or a > b or not shapely.intersects(k["geom"], s["geom"]):
+                continue
+            was = {x["qid"] for x in on(clio, tree, coarse(s["geom"]), s["f"] - 1) if x["qid"]}
+            for label, wp, q, old in named:
+                since, until = years_of(q)
+                who = WHOSE.get(label.split()[0])
+                if not who or not k["name"].startswith(who) or since is None or since > a or (until is not None and until < b):
+                    continue
+                if not old & was:
+                    continue
+                g = part(k["geom"], s["geom"])
+                if g is not None:
+                    out.append(dict(k, id=f"zone{len(out)}", name=wp or label, wp=wp, qid=q, whole=k["name"], f=a, t=b, geom=g, c=coarse(g), early=True, fix=3))
+                    note["occupied zone shown under its own name"].append((wp or label, a, b, k["name"], round(float(km2(g)))))
+                break
+    return out
+
+
 def kept_fixes(before, cs, wd, coarse, note):
     """The few old corrections that no source can replace: facts/border-fixes.json, entries marked keep.
 

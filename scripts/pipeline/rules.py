@@ -392,6 +392,7 @@ def name_cshapes(cs, clio, note):
                     # CShapes files an occupied zone under the state that was founded there later, and under one occupier only
                     note["occupied zone left to Cliopatria, which draws each occupier"].append((s["name"], s["f"], s["t"], o["name"]))
                     s["drop"] = True
+                    G["held"].append(s)
     return [s for s in out if not s.get("drop")]
 
 
@@ -430,7 +431,7 @@ def main():
     G["named"] = collections.defaultdict(list)
     for k in clio:
         G["named"][k["name"]].append(k)
-    G["refused"] = []
+    G["refused"], G["held"] = [], []
     ohm = accept_ohm(src["ohm"], note)
     clio = rules2.colonies(clio, ohm, G["refused"], coarse, note)
     for k in clio:
@@ -442,6 +443,7 @@ def main():
     cs = rules2.occupied(cs, [k for k in clio if not k.get("fix")], years_of, coarse, note)
     last_years(over, clio, {})
     cs += over
+    clio += rules2.zones(G["held"], clio, G["wd"], years_of, coarse, note)
     for k in clio:
         k["km2"] = float(km2(k["c"]))
         del k["c"]
