@@ -1,5 +1,5 @@
 /**
- * Atlas of Power icon family.
+ * The icon family.
  *
  * One system: 24px grid, 1.5 stroke, round caps, no fills, currentColor.
  * Paths live in a plain record so React components and the imperative map

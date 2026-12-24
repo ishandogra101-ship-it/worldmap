@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon, eventIcon, figureIcon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
@@ -10,6 +10,7 @@ import { beforeAndAfter, entitiesWithin, polityAt, type HeldBy } from "../map/po
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { arcFor, type Arc } from "../data/arcs";
+import Sheet from "./Sheet";
 import { isCultureArea, peopleKind } from "../map/kinds";
 import { disputedAt } from "../data/disputed";
 
@@ -121,35 +122,10 @@ export default function EntityPanel() {
   const polities = useAtlas((s) => s.polities);
   const year = useAtlas((s) => s.year);
 
-  const close = () => select(null);
-
-  // On a phone the sheet is short enough that most realms run past its edge.
-  // Cut text reads as a rendering fault unless the edge says there is more.
-  const ref = useRef<HTMLElement | null>(null);
-  const [more, setMore] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) { setMore(false); return; }
-    const check = () => setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
-    check();
-    el.addEventListener("scroll", check, { passive: true });
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => { el.removeEventListener("scroll", check); ro.disconnect(); };
-  }, [selection]);
-
   if (!selection) return null;
-
+  const id = selection.kind === "entity" ? selection.entity.id : selection.kind === "polity" ? selection.group + selection.name : selection.kind;
   return (
-    <aside
-      ref={ref}
-      className={`sheet ${more ? "has-more" : ""}`}
-      role="complementary"
-      aria-label="Details"
-    >
-      <button className="sheet__close" onClick={close} aria-label="Close">
-        <Icon name="close" size={16} />
-      </button>
+    <Sheet id={id} label="Details" onClose={() => select(null)}>
       {selection.kind === "polity"
         ? <PolityView p={selection} entities={entities} polities={polities} year={year} />
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
@@ -157,7 +133,7 @@ export default function EntityPanel() {
         : selection.kind === "blank" ? <BlankView b={selection} />
         : selection.kind === "place" ? <PlaceView p={selection} year={year} />
         : <EntityView e={selection.entity} entities={entities} polities={polities} />}
-    </aside>
+    </Sheet>
   );
 }
 
@@ -168,7 +144,7 @@ function PeopleView({ p, others }: { p: PeopleInfo; others: PeopleInfo[] }) {
   return (
     <div className="sheet__body">
       <div className="sheet__head">
-        <span className="sheet__swatch" style={{ background: p.kind === "broad" ? "#8b919b" : p.color, opacity: 0.7 }} />
+        <span className="sheet__swatch" style={{ background: p.color }} />
         <div>
           <div className="eyebrow">{peopleKind(p)}</div>
           <h2 className="sheet__title">{p.name}</h2>

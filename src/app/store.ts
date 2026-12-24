@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useRef } from "react";
 import type { Entity, LayerId, PolitySummary, Selection, HoverInfo } from "../types";
 
-export type Theme = "dark" | "light";
+/** year: everything known for the year on screen; stories: pick one; more: settings and the rest */
+export type Page = "year" | "stories" | "more";
 /** What has gone wrong; hud/Trouble.tsx says it in words. */
 export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
 
@@ -10,7 +11,6 @@ export interface AtlasState {
   year: number;
   /** the year actually drawn (nearest mapped snapshot <= year) */
   snapshotYear: number | null;
-  theme: Theme;
   zoom: number;
   playing: boolean;
   selection: Selection | null;
@@ -31,36 +31,17 @@ export interface AtlasState {
   story: { id: string; index: number } | null;
   booted: boolean;
   loadingMap: boolean;
-  /** which menu of the top bar is open */
-  menu: "start" | "layers" | null;
+  /** a page of our own, shown where a selection would be */
+  page: Page | null;
   fault: Fault | null;
   /** goes up by one each time the reader asks to try again */
   attempt: number;
 }
 
-const THEME_KEY = "atlas.theme";
-const SEEN_KEY = "atlas.seen";
-
-function initialTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") return saved;
-  } catch { /* private mode */ }
-  return "dark";
-}
-
-export function hasVisitedBefore(): boolean {
-  try { return localStorage.getItem(SEEN_KEY) === "1"; } catch { return false; }
-}
-export function markVisited(): void {
-  try { localStorage.setItem(SEEN_KEY, "1"); } catch { /* ignore */ }
-}
-
 const initial: AtlasState = {
   year: 1492,
   snapshotYear: null,
-  theme: initialTheme(),
-  zoom: 1.55,
+  zoom: 2,
   playing: false,
   selection: null,
   hover: null,
@@ -74,7 +55,7 @@ const initial: AtlasState = {
   story: null,
   booted: false,
   loadingMap: true,
-  menu: null,
+  page: null,
   fault: null,
   attempt: 0,
 };
@@ -154,16 +135,6 @@ export function setYear(year: number): void {
   store.set({ year: clamped });
 }
 
-export function setTheme(theme: Theme): void {
-  store.set({ theme });
-  document.documentElement.setAttribute("data-theme", theme);
-  try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
-}
-
-export function toggleTheme(): void {
-  setTheme(store.get().theme === "dark" ? "light" : "dark");
-}
-
 /** Playing leaves a story: its card would go on talking about a year long gone. */
 export function togglePlay(): void {
   const s = store.get();
@@ -171,7 +142,12 @@ export function togglePlay(): void {
 }
 
 export function select(selection: Selection | null): void {
-  store.set({ selection });
+  store.set(selection ? { selection, page: null } : { selection });
+}
+
+/** Opens a page of our own, or closes it if it is the one that is open. */
+export function openPage(page: Page | null): void {
+  store.set((s) => ({ page: s.page === page ? null : page, selection: null, story: null, commandOpen: false }));
 }
 
 export function toggleLayer(id: LayerId): void {
@@ -180,7 +156,7 @@ export function toggleLayer(id: LayerId): void {
 }
 
 export function startStory(id: string): void {
-  store.set({ story: { id, index: 0 }, playing: false, compareYear: null, commandOpen: false });
+  store.set({ story: { id, index: 0 }, playing: false, compareYear: null, commandOpen: false, page: null });
 }
 
 export function stopStory(): void {

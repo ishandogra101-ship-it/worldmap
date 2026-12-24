@@ -1,6 +1,7 @@
 import { store, useAtlas } from "../app/store";
 import { Icon } from "../design/icons";
 import Coverage from "./Coverage";
+import { AGES } from "../look/ages";
 
 export default function About() {
   const open = useAtlas((s) => s.aboutOpen);
@@ -79,7 +80,7 @@ export default function About() {
             time, and the panel says so.
           </p>
           <p>
-            A grey area such as &ldquo;Siberians&rdquo; is a way of life or a wide group, not one nation.
+            A brown area such as &ldquo;Siberians&rdquo; is a way of life or a wide group, not one nation.
           </p>
         </Section>
 
@@ -113,10 +114,16 @@ export default function About() {
 
         <Section title="Also used">
           <p>
-            Coastlines from <A href="https://www.naturalearthdata.com/">Natural Earth</A>, 1:10m (public domain).
+            Coastlines, hills, sea floor and rivers from <A href="https://www.naturalearthdata.com/">Natural Earth</A> (public
+            domain). Rivers and lakes are drawn where they run today.
             Present-day towns in the search are from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
             Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>.
           </p>
+        </Section>
+
+        <Section title="The skies">
+          <p>The sky behind the globe changes with the age. Each one is the night as people of that time painted it, or a photograph of it for our own.</p>
+          {AGES.map((a) => <p key={a.id}>{a.name}: <A href={a.sky.link}>{a.sky.what}</A>. {a.sky.by}.</p>)}
         </Section>
 
         <Section title="Keyboard">

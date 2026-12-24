@@ -4,7 +4,7 @@ import type { FeatureCollection, Feature } from "geojson";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { getJson } from "../data/fetch";
-import { colorForGroup } from "./palette";
+import { colorForPeople, loadColours } from "./palette";
 import type { PeopleInfo, SiteInfo, Selection } from "../types";
 
 /**
@@ -40,7 +40,7 @@ async function partFor(kind: "peoples" | "sites", year: number): Promise<string 
 export async function loadPeoples(year: number): Promise<FeatureCollection> {
   const file = await partFor("peoples", year);
   if (!file) return EMPTY;
-  const t = (await json(file)) as Topology<{ p: GeometryCollection }>;
+  const [t] = (await Promise.all([json(file), loadColours().catch(() => {})])) as [Topology<{ p: GeometryCollection }>, unknown];
   const geometries = t.objects.p.geometries.filter((g) => {
     const p = g.properties as { FROM: number; TO: number };
     return p.FROM <= year && year <= p.TO;
@@ -48,7 +48,7 @@ export async function loadPeoples(year: number): Promise<FeatureCollection> {
   const fc = feature(t, { type: "GeometryCollection", geometries } as GeometryCollection) as FeatureCollection;
   for (const f of fc.features) {
     const p = f.properties as Record<string, unknown>;
-    p.__color = colorForGroup(String(p.N));
+    p.__color = colorForPeople(String(p.N));
   }
   return fc;
 }

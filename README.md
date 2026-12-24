@@ -1,6 +1,6 @@
-# Atlas of Power
+# Once Upon Earth
 
-An interactive map of human history. Move the timeline from **3000 BCE to 2024** and the map
+A globe you can turn through 5,000 years of history. (The name is a working one.) Move the timeline from **3000 BCE to 2024** and the map
 shows who controlled what in that year, with the people and events recorded for it.
 
 ![screenshot](docs/screenshot.png)
@@ -13,7 +13,7 @@ shows who controlled what in that year, with the people and events recorded for 
   Rules that compare the sources decide which, in
   [`scripts/pipeline/rules.py`](scripts/pipeline/rules.py). A few old corrections that no source settles are kept and listed in
   [`docs/borders-report.md`](docs/borders-report.md).
-- **Coasts:** [Natural Earth](https://www.naturalearthdata.com/) 1:10m.
+- **Coasts, hills, sea floor and rivers:** [Natural Earth](https://www.naturalearthdata.com/).
 - **Capitals and independence dates since 1816:** checked against the Gleditsch and Ward list of
   independent states.
 - **People and events:** [Wikidata](https://www.wikidata.org). A record with no usable date or

@@ -59,33 +59,6 @@ export function centuryLabel(year: number): string {
 }
 
 /**
- * Era names label the timeline and metadata only. They are a convenience for
- * navigation, not a visual theme and not a claim that history divides cleanly.
- */
-export interface Era { id: string; name: string; start: number }
-
-export const ERAS: Era[] = [
-  { id: "antiquity", name: "Antiquity", start: -3000 },
-  { id: "classical", name: "Classical", start: -800 },
-  { id: "late-antiquity", name: "Late Antiquity", start: 300 },
-  { id: "medieval", name: "Middle Ages", start: 700 },
-  { id: "early-modern", name: "Early Modern", start: 1400 },
-  { id: "revolutions", name: "Age of Revolutions", start: 1775 },
-  { id: "industrial", name: "Industrial", start: 1815 },
-  { id: "modern", name: "Modern", start: 1914 },
-  { id: "contemporary", name: "Contemporary", start: 1991 },
-];
-
-export function eraForYear(year: number): Era {
-  let found = ERAS[0];
-  for (const e of ERAS) {
-    if (year >= e.start) found = e;
-    else break;
-  }
-  return found;
-}
-
-/**
  * Rough distance between two points on the globe, in degrees of latitude.
  *
  * Longitude is scaled by the cosine of the latitude, without which a degree

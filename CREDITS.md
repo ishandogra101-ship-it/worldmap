@@ -17,6 +17,18 @@
 - People and events: [Wikidata](https://www.wikidata.org) (CC0).
 - Introductions shown in panels: [Wikipedia](https://en.wikipedia.org), CC BY-SA 4.0, loaded live.
 
+## How it looks
+
+- Hills, sea floor, rivers and lakes: [Natural Earth](https://www.naturalearthdata.com/) 1:50m (public domain), recoloured by `scripts/app/ground.py`.
+- The skies behind the globe, one for each age, made smaller and darkened:
+  - Ancient: ceiling of the tomb of Seti I. [Photo](https://commons.wikimedia.org/wiki/File:KV17,_the_tomb_of_Pharaoh_Seti_I_of_the_of_the_burial_chamber,_Nineteenth_Dynasty,_astronomical_vaulted_ceiling_Valley_of_the_Kings,_Egypt_(49845803483).jpg) by Carole Raddato, CC BY-SA 2.0.
+  - Classical: ceiling of the Mausoleum of Galla Placidia. [Photo](https://commons.wikimedia.org/wiki/File:Mausoleum_of_Galla_Placidia_ceiling_mosaics.jpg) by Petar Milošević, CC BY-SA 4.0.
+  - Middle Ages: the Sainte-Chapelle. [Photo](https://commons.wikimedia.org/wiki/File:Sainte_Chapelle_Interior_Stained_Glass.jpg) by Oldmanisold, CC BY-SA 4.0.
+  - Age of sail: ceiling in the Palazzo Farnese, Caprarola. [Photo](https://commons.wikimedia.org/wiki/File:Fresco_of_costellations_in_Palazzo_Farnese_(Caprarola).jpg) by Livioandronico2013, CC BY-SA 4.0.
+  - Age of steam: Vincent van Gogh, [The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg), 1889. Public domain.
+  - Modern: [the Milky Way](https://www.eso.org/public/images/eso0932a/), ESO/S. Brunier, CC BY 4.0.
+- Letters: Rozha One and Alegreya Sans, SIL Open Font License. The licences are in `src/design/fonts/`.
+
 ## Portraits (1837)
 
 From Wikimedia Commons. Only images whose licence reads as public domain or

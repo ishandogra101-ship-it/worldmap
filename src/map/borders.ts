@@ -2,7 +2,7 @@ import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson"
 import { getJson } from "../data/fetch";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
-import { groupKey, colorForGroup, tierForArea, type BorderProps } from "./palette";
+import { groupKey, colorForGroup, loadColours, tierForArea, type BorderProps } from "./palette";
 import type { PolitySummary, PolityTier } from "../types";
 
 /** What goes on the map: the states, and the inland borders between them. */
@@ -71,7 +71,7 @@ function inYear(t: EraTopology, layer: "b" | "l", year: number): FeatureCollecti
 
 async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
   const [file, y] = fileRel.split("#");
-  const t = await loadTopology(file);
+  const [t] = await Promise.all([loadTopology(file), loadColours().catch(() => {})]);
   const fc = inYear(t, "b", Number(y));
   const polities = summarise(fc);
   const byGroup = new Map(polities.map((p) => [p.group, p]));

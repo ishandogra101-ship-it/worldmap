@@ -2,7 +2,9 @@ import { loadFor, lostSome } from "../data/entities";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { baseStyle, LAYER_IDS, NO_MATCH, stateUnder } from "./mapStyle";
+import { baseStyle, LAYER_IDS, NO_MATCH, showAge, showChosen, stateUnder } from "./mapStyle";
+import { homeZoom, onGlobe, padding } from "./frame";
+import { ageOf } from "../look/ages";
 import { GroundPainter, peoplesUnder, siteUnder, whyBlank } from "./ground";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
@@ -13,22 +15,49 @@ import { peopleKind } from "./kinds";
 import { spanYears } from "../util";
 import type { Entity, PolitySummary } from "../types";
 
-/** Imperative handle so search, the palette and panels can drive the camera. */
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Once the page has put its panels where they belong. */
+const settled = (f: () => void) => requestAnimationFrame(() => requestAnimationFrame(f));
+
+/** Lets search, stories and panels move the globe. */
 export const mapController = {
   map: null as maplibregl.Map | null,
   overlay: null as OverlayEngine | null,
+  /** counts the moves asked for, so that making room for a panel never interrupts one */
+  moves: 0,
   flyTo(lng: number, lat: number, zoom?: number) {
     const m = this.map;
     if (!m) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // a panel often opens with the move, so wait until it is there and aim beside it
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const target = { center: [lng, onMap(lat)] as [number, number], zoom: zoom ?? Math.max(m.getZoom(), 4.2), offset: clearMiddle(), essential: true };
-      if (reduce) m.easeTo({ ...target, duration: 0 });
-      else m.flyTo({ ...target, speed: 1.1, curve: 1.42 });
-    }));
+    this.moves++;
+    settled(() => {
+      const target = { center: [lng, onMap(lat)] as [number, number], zoom: zoom ?? Math.max(m.getZoom(), 4.2), padding: padding(), essential: true };
+      if (still()) m.easeTo({ ...target, duration: 0 });
+      else m.flyTo({ ...target, speed: 1.1, curve: 1.42, maxDuration: 3800 });
+    });
   },
-  /** Frame a realm using its label anchor; area gives a sensible zoom. */
+  /** The whole globe, turned to a place. */
+  home(lng?: number, lat?: number, ms = 1400) {
+    const m = this.map;
+    if (!m) return;
+    this.moves++;
+    settled(() => {
+      const c = m.getCenter(), to: [number, number] = [lng ?? c.lng, Math.max(-50, Math.min(50, lat ?? c.lat))];
+      m.easeTo({ center: to, zoom: homeZoom(to[1]), padding: padding(), duration: still() ? 0 : ms, essential: true });
+    });
+  },
+  /** A panel opened or closed: move the globe to the middle of what is left. */
+  makeRoom() {
+    const m = this.map, asked = this.moves;
+    if (!m) return;
+    settled(() => {
+      if (asked !== this.moves) return;
+      // on its way somewhere: arrive first, then make room
+      if (m.isEasing()) { void m.once("moveend", () => this.makeRoom()); return; }
+      const far = m.getZoom() < homeZoom(m.getCenter().lat) + 0.25 || m.getZoom() < 2.4;
+      m.easeTo({ padding: padding(), ...(far ? { zoom: homeZoom(m.getCenter().lat) } : {}), duration: still() ? 0 : 500, essential: true });
+    });
+  },
+  /** Frame a state on its own land; its size gives a sensible zoom. */
   frameEntity(e: Entity) { if (!e.wide) this.flyTo(e.lng, e.lat, 4.6); },
   framePolity(p: PolitySummary) {
     const z = p.area > 400 ? 2.6 : p.area > 80 ? 3.6 : p.area > 12 ? 4.6 : 5.6;
@@ -36,29 +65,14 @@ export const mapController = {
   },
 };
 
-/** How far the middle of the uncovered part of the map is from the middle of the screen. */
-function clearMiddle(): [number, number] {
-  const W = window.innerWidth, H = window.innerHeight;
-  let top = 56, bottom = H, left = 0, right = W;
-  const box = (q: string) => document.querySelector(q)?.getBoundingClientRect();
-  const line = box(".timeline");
-  if (line) bottom = line.top;
-  for (const r of [box(".sheet"), box(".story")]) {
-    if (!r) continue;
-    if (r.width > W * 0.7) bottom = Math.min(bottom, r.top);
-    else if (r.left > W / 2) right = Math.min(right, r.left);
-    else left = Math.max(left, r.right);
-  }
-  if (bottom - top < 80) { top = 0; bottom = Math.max(bottom, 80); }
-  return [(left + right) / 2 - W / 2, (top + bottom) / 2 - H / 2];
-}
+/** Where the globe faces when nothing else says so. */
+const START: [number, number] = [-6, 26];
 
 export default function HistoricalMap() {
   const ref = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const overlayRef = useRef<OverlayEngine | null>(null);
   const shownSnapshot = useRef<number | null>(null);
-  const currentTheme = useRef(store.get().theme);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -68,11 +82,12 @@ export default function HistoricalMap() {
     try {
       map = new maplibregl.Map({
         container: ref.current,
-        style: baseStyle(s.theme),
-        center: [12, 22],
-        zoom: s.zoom,
-        minZoom: 1.0,
+        style: baseStyle(s.year),
+        center: START,
+        zoom: homeZoom(START[1]),
+        minZoom: 0,
         maxZoom: 9,
+        renderWorldCopies: false,
         attributionControl: false,
         dragRotate: false,
         pitchWithRotate: false,
@@ -94,7 +109,7 @@ export default function HistoricalMap() {
     mapController.map = map;
     (window as unknown as { __map?: maplibregl.Map }).__map = map;
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    map.setPadding(padding());
 
     const overlay = new OverlayEngine(map, {
       onSelectEntity: (e) => select({ kind: "entity", entity: e }),
@@ -116,6 +131,7 @@ export default function HistoricalMap() {
     let clicks = 0;
     map.on("click", (ev) => {
       const click = ++clicks;
+      if (!onGlobe(map, ev.point)) { select(null); return; }
       const site = siteUnder(map, ev.point);
       if (site) { select({ kind: "site", site }); return; }
       const f = stateUnder(map, ev.point);
@@ -163,6 +179,7 @@ export default function HistoricalMap() {
     };
     map.on("mousemove", (ev) => {
       if (!map.getLayer("polity-fill")) return;
+      if (!onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
       const site = siteUnder(map, ev.point);
       const f = site ? null : stateUnder(map, ev.point);
       if (!f) {
@@ -211,7 +228,7 @@ export default function HistoricalMap() {
 
     // --- react to store changes imperatively (no React re-render on scrub) ---
     let lastYear = -Infinity;
-    let lastTheme = s.theme;
+    let lastAge = ageOf(s.year);
     let lastLayers = s.layers;
     let lastSelection = s.selection;
 
@@ -270,11 +287,17 @@ export default function HistoricalMap() {
       store.set({ snapshotYear: snap.year, polities, loadingMap: false });
     };
 
+    const light = () => {
+      const sel = store.get().selection;
+      showChosen(map, { group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
+    };
+    const sideOf = (x: typeof s) => (x.selection || x.page ? "sheet" : x.story ? "story" : "");
+    let side = sideOf(s);
     let lastAttempt = s.attempt;
     let lastCover = "";
     const unsub = store.subscribe(() => {
       const st = store.get();
-      const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.menu}`;
+      const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.page}`;
       if (cover !== lastCover) { lastCover = cover; overlay.refresh(); }
       if (st.attempt !== lastAttempt) { lastAttempt = st.attempt; void applyYear(st.year); }
       if (st.year !== lastYear) { lastYear = st.year; void applyYear(st.year); }
@@ -286,11 +309,7 @@ export default function HistoricalMap() {
       if (st.selection !== lastSelection) {
         lastSelection = st.selection;
         const sel = st.selection;
-        if (map.getLayer("polity-selected")) {
-          const g = sel && sel.kind === "polity" ? sel.group : NO_MATCH;
-          map.setFilter("polity-selected", ["==", ["get", "__group"], g]);
-          map.setFilter("people-selected", ["==", ["get", "N"], sel?.kind === "people" ? sel.people.name : NO_MATCH]);
-        }
+        light();
         overlay.setPin(sel?.kind === "place" ? sel : null);
         overlay.setSelectedKey(
           sel
@@ -303,25 +322,23 @@ export default function HistoricalMap() {
             : null,
         );
       }
-      if (st.theme !== lastTheme) {
-        lastTheme = st.theme;
-        currentTheme.current = st.theme;
-        map.setStyle(baseStyle(st.theme));
-        map.once("styledata", () => {
-          shownSnapshot.current = null;
-          showLayers(store.get().layers);
-          void applyYear(store.get().year);
-        });
-      }
+      const age = ageOf(st.year);
+      if (age !== lastAge) { lastAge = age; showAge(map, st.year); }
+      if (sideOf(st) !== side) { side = sideOf(st); mapController.makeRoom(); }
     });
 
+    const onResize = () => { map.resize(); mapController.makeRoom(); };
+    window.addEventListener("resize", onResize);
+
     map.on("load", () => {
+      light();
       overlay.setEntities(store.get().entities);
       void applyYear(store.get().year);
     });
 
     return () => {
       unsub();
+      window.removeEventListener("resize", onResize);
       overlay.destroy();
       map.remove();
       mapRef.current = null;

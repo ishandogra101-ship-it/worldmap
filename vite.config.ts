@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
+import { NAME, TAGLINE } from "./src/name";
 
 /**
  * A stamp that changes whenever the data might have.
@@ -29,7 +30,7 @@ function buildStamp(): string {
 // so both environments resolve the same way.
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
-  plugins: [react()],
+  plugins: [react(), { name: "app-name", transformIndexHtml: (h) => h.replaceAll("%NAME%", NAME).replaceAll("%TAGLINE%", TAGLINE) }],
   define: {
     __BUILD_STAMP__: JSON.stringify(buildStamp()),
   },

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
-import { baseStyle, stateUnder } from "../map/mapStyle";
+import { baseStyle, showAge, stateUnder } from "../map/mapStyle";
 import { BorderPainter } from "../map/draw";
 import { GroundPainter, peoplesUnder } from "../map/ground";
 import { loadSnapshot } from "../map/borders";
@@ -53,10 +53,11 @@ function Split() {
 
     const map = new maplibregl.Map({
       container: host,
-      style: baseStyle(store.get().theme),
+      style: baseStyle(store.get().compareYear ?? store.get().year),
       center: a.getCenter(),
       zoom: a.getZoom(),
-      minZoom: 1.0,
+      minZoom: 0,
+      renderWorldCopies: false,
       maxZoom: 9,
       attributionControl: false,
       dragRotate: false,
@@ -65,6 +66,7 @@ function Split() {
     });
     mapRef.current = map;
     map.touchZoomRotate.disableRotation();
+    map.setPadding(a.getPadding());
 
     const overlay = new OverlayEngine(map, {
       onSelectEntity: () => {},
@@ -87,7 +89,7 @@ function Split() {
     const mirror = (from: maplibregl.Map, to: maplibregl.Map) => () => {
       if (syncing) return;
       syncing = true;
-      to.jumpTo({ center: from.getCenter(), zoom: from.getZoom() });
+      to.jumpTo({ center: from.getCenter(), zoom: from.getZoom(), padding: from.getPadding() });
       syncing = false;
     };
     const aMoved = mirror(a, map);
@@ -171,6 +173,7 @@ function Split() {
     const ground = new GroundPainter(map);
     const applyYear = async (year: number) => {
       overlay.setYear(year);
+      showAge(map, year);
       void ground.show(year);
       const manifest = await loadManifest();
       const snap = nearestSnapshot(manifest, year);
@@ -182,20 +185,11 @@ function Split() {
     };
 
     let lastCompare = store.get().compareYear;
-    let lastTheme = store.get().theme;
     const unsub = store.subscribe(() => {
       const s = store.get();
       if (s.compareYear !== null && s.compareYear !== lastCompare) {
         lastCompare = s.compareYear;
         void applyYear(s.compareYear);
-      }
-      if (s.theme !== lastTheme) {
-        lastTheme = s.theme;
-        map.setStyle(baseStyle(s.theme));
-        map.once("styledata", () => {
-          shown.current = null;
-          void applyYear(store.get().compareYear ?? store.get().year);
-        });
       }
     });
 

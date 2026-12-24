@@ -46,7 +46,7 @@ export default function StoryPlayer() {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       const open = store.get();
-      if (open.menu || open.commandOpen || open.aboutOpen || e.altKey) return;
+      if (open.commandOpen || open.aboutOpen || e.altKey) return;
       if (e.key === "ArrowRight") { e.preventDefault(); stepStory(1, s.stops.length); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); stepStory(-1, s.stops.length); }
       else if (e.key === "Escape") { e.preventDefault(); stopStory(); }

@@ -5,6 +5,7 @@ import { formatYearShort, seenFrom, spanText } from "../util";
 import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
+import { facing, onGlobe } from "./frame";
 import { stateUnder } from "./mapStyle";
 
 /** What lasted for centuries: its label carries no year, which would read as if it were a single event. */
@@ -34,6 +35,8 @@ interface Candidate {
   entity?: Entity;
   polity?: PolitySummary;
   tier?: 0 | 1 | 2;
+  /** a label as it is written, with its line break */
+  text?: string;
   subject?: { name: string; group: string; color: string };
   people?: PeopleInfo;
 }
@@ -46,14 +49,49 @@ function nameOf(e: Entity): string {
   return e.kind === "event" && !LASTING.has(e.category ?? "") && !e.name.includes(String(Math.abs(e.startYear)))
     ? `${e.name}, ${formatYearShort(e.startYear)}` : e.name;
 }
+const small = () => window.innerWidth <= 700;
 /** Names longer than this take a second line; .ov-marker__name in index.css has the same width. */
-const NAME_WIDTH = 150;
+const nameWidth = () => (small() ? 124 : 150);
+
+/** The letters of index.css, so that the room kept for a name is the room it takes. */
+const LETTERS = {
+  t0: ["400 23px 'Rozha One'", "400 19px 'Rozha One'", 25], t1: ["400 18px 'Rozha One'", "400 16px 'Rozha One'", 20], t2: ["400 15px 'Rozha One'", "400 14px 'Rozha One'", 17],
+  sub: ["700 14px 'Alegreya Sans'", "700 14px 'Alegreya Sans'", 16], people: ["italic 500 16px 'Alegreya Sans'", "italic 500 14px 'Alegreya Sans'", 17],
+  name: ["700 14px 'Alegreya Sans'", "700 13px 'Alegreya Sans'", 16], pin: ["400 18px 'Rozha One'", "400 18px 'Rozha One'", 20],
+} as const;
+type Letters = keyof typeof LETTERS;
+const pen = document.createElement("canvas").getContext("2d");
+const widths = new Map<string, number>();
+document.fonts?.addEventListener?.("loadingdone", () => widths.clear());
+function wide(text: string, l: Letters): number {
+  const font = LETTERS[l][small() ? 1 : 0], key = font + text;
+  let w = widths.get(key);
+  if (w === undefined) {
+    if (pen) pen.font = font;
+    w = pen ? pen.measureText(text).width : text.length * 8;
+    widths.set(key, w);
+  }
+  return w;
+}
+/** A long name goes on two lines, split at the space nearest its middle. */
+function lines(text: string, l: Letters): { text: string; w: number; h: number } {
+  const w = wide(text, l), one = LETTERS[l][2];
+  if (w < 130 || !text.includes(" ")) return { text, w: w + 12, h: one + 4 };
+  let at = -1;
+  for (let i = text.indexOf(" "); i > 0; i = text.indexOf(" ", i + 1)) if (at < 0 || Math.abs(i - text.length / 2) < Math.abs(at - text.length / 2)) at = i;
+  const a = text.slice(0, at), b = text.slice(at + 1);
+  return { text: `${a}\n${b}`, w: Math.max(wide(a, l), wide(b, l)) + 12, h: one * 2 + 4 };
+}
+
+/** A face or a crown gets a big mark; somebody with no picture gets a plain dot beside the name. */
+const faceless = (e: Entity) => e.kind === "figure" && !e.portrait;
+const markSize = (e: Entity) => (e.kind === "event" ? 22 : e.kind === "city" ? 9 : faceless(e) ? 11 : 32 + (e.prominence / 100) * 20) * (small() ? 0.88 : 1);
 
 /** The flat map ends at 85 degrees. The South Pole is shown at its edge. */
 export const onMap = (lat: number) => Math.max(-85, Math.min(85, lat));
 
 /** What lies on top of the map. A label half under one of these reads as cut off. */
-const COVERS = ".brand, .hud, .timeline, .moment, .mstrip, .sheet, .story, .maplibregl-ctrl-group";
+const COVERS = ".top__name, .top__nav, .timeline, .year, .mstrip, .sheet, .story, .zoomer, .tale, .game, .here, .boot";
 interface Box { l: number; t: number; r: number; b: number }
 
 export interface OverlayCallbacks {
@@ -80,21 +118,21 @@ export interface OverlayCallbacks {
  * out, never who mattered.
  */
 function peopleBudget(zoom: number): number {
-  if (zoom < 2.2) return 14;
-  if (zoom < 3.2) return 34;
-  if (zoom < 4.5) return 70;
+  if (zoom < 2.8) return 16;
+  if (zoom < 3.6) return 36;
+  if (zoom < 4.6) return 70;
   return MAX_MARKERS;
 }
 function eventBudget(zoom: number): number {
-  if (zoom < 2.2) return 5;
-  if (zoom < 3.2) return 12;
+  if (zoom < 2.8) return 4;
+  if (zoom < 3.6) return 10;
   return 40;
 }
 /** Settlements reveal earlier than events: at world scale only the handful
  *  anyone would name unprompted, then steadily more as the view closes in. */
 function cityBudget(zoom: number): number {
-  if (zoom < 2.2) return 6;
-  if (zoom < 3.2) return 16;
+  if (zoom < 2.8) return 5;
+  if (zoom < 3.6) return 14;
   return 48;
 }
 
@@ -115,8 +153,8 @@ const LABEL_MIN_SCREEN_AREA = 2200;
  * closer in, the bar drops back to where any visible territory can carry one.
  */
 function labelMinArea(zoom: number): number {
-  if (zoom < 2.2) return 16_000;
-  if (zoom < 3.2) return 8_000;
+  if (zoom < 2.6) return 14_000;
+  if (zoom < 3.4) return 8_000;
   return LABEL_MIN_SCREEN_AREA;
 }
 
@@ -345,6 +383,7 @@ export class OverlayEngine {
       for (let y = STEP / 2; y < vh; y += STEP) {
         let f;
         try {
+          if (!onGlobe(map, [x, y])) continue;
           f = stateUnder(map, [x, y]);
         } catch { continue; }
         if (!f) {
@@ -389,7 +428,7 @@ export class OverlayEngine {
       // cells come next, and the mean of everything held is the last resort.
       let ll: { lng: number; lat: number };
       const homePt = p.hasHome ? map.project([p.lng, p.lat]) : null;
-      const onScreen = homePt
+      const onScreen = homePt && facing(map, p.lng, p.lat)
         && homePt.x > 0 && homePt.x < vw && homePt.y > 0 && homePt.y < vh;
       if (onScreen) ll = { lng: p.lng, lat: p.lat };
       else if (e.hn > 0) ll = map.unproject([e.hx / e.hn, e.hy / e.hn]);
@@ -428,7 +467,7 @@ export class OverlayEngine {
     this.visiblePeople = [...folk.values()].map(({ p, sx, sy, n }) => {
       // the middle of the homeland if it is on screen and no state covers it, else the middle of what shows
       const mid = map.project([p.lng, p.lat]);
-      const good = mid.x > 0 && mid.x < vw && mid.y > 0 && mid.y < vh && clear(mid.x, mid.y);
+      const good = facing(map, p.lng, p.lat) && mid.x > 0 && mid.x < vw && mid.y > 0 && mid.y < vh && clear(mid.x, mid.y);
       const at = good ? { lng: p.lng, lat: p.lat } : map.unproject([sx / n, sy / n]);
       return { p, lng: at.lng, lat: at.lat, cells: n };
     });
@@ -459,15 +498,13 @@ export class OverlayEngine {
         const isWorldPower = v.p.tier === 0;
         if (!isWorldPower && v.tier > 0 && v.cells * CELL_AREA < minArea) continue;
         const base = v.tier === 0 ? 950 : v.tier === 1 ? 640 : 420;
-        // tier 0 renders uppercase with wide tracking, so it needs a much
-        // larger allowance than a mixed-case label of the same length
-        const est = v.p.name.length * (v.tier === 0 ? 8.9 : v.tier === 1 ? 6.7 : 6.0);
+        const t = lines(v.p.name, `t${v.tier}`);
         c.push({
           key: `L:${v.p.group}`,
           kind: "label",
           lng: v.lng, lat: v.lat,
           weight: base + Math.min(110, v.cells * 6),
-          w: est + 10, h: 16,
+          w: t.w, h: t.h, text: t.text,
           polity: v.p,
           tier: v.tier,
         });
@@ -480,7 +517,7 @@ export class OverlayEngine {
           kind: "label",
           lng: v.lng, lat: v.lat,
           weight: 300 + Math.min(80, v.cells * 5),
-          w: v.name.length * 5.2 + 10, h: 15,
+          w: wide(v.name, "sub") + 10, h: 19,
           subject: v,
         });
       }
@@ -492,24 +529,27 @@ export class OverlayEngine {
       for (const v of this.visiblePeople) {
         const broad = v.p.kind === "broad";
         if (!near && v.cells < (broad ? 3 : 2)) continue;
+        const t = lines(shortName(v.p), "people");
         c.push({
           key: `P:${v.p.name}`,
           kind: "label",
           lng: v.lng, lat: v.lat,
           weight: (broad ? 200 : 260) + Math.min(39, v.cells * 3),
-          w: shortName(v.p).length * 5.2 + 10, h: 15,
+          w: t.w, h: t.h, text: t.text,
           people: v.p,
         });
       }
     }
 
+    const far = this.map.getZoom() < 3;
     for (const e of this.byDecade.get(Math.floor(this.year / 10)) ?? []) {
       if (!activeAt(e, this.year)) continue;
       if (e.kind === "ruler" && !this.layers.rulers) continue;
       if (e.kind === "figure" && !this.layers.figures) continue;
       if (e.kind === "event" && !this.layers.events) continue;
       if (e.kind === "city" && !this.layers.cities) continue;
-      const size = e.kind === "event" ? 24 : e.kind === "city" ? 16 : 28 + (e.prominence / 100) * 12;
+      if (far && e.kind === "event" && LASTING.has(e.category ?? "")) continue;
+      const size = e.kind === "city" ? 16 : markSize(e);
       const weight =
         e.kind === "ruler" ? 700 + e.prominence * 2
         : e.kind === "figure" ? 660 + e.prominence * 2
@@ -573,17 +613,12 @@ export class OverlayEngine {
       if (this.labelsOnly && cand.kind !== "label") continue;
       const s = cand.kind === "label" ? null : slot(cand.kind);
       if (s && taken[s] >= budget[s]) continue;
+      if (!facing(map, cand.lng, cand.lat, cand.kind === "label" ? 0.6 : 0.42)) continue;
       const pt = map.project([cand.lng, onMap(cand.lat)]);
       if (cand.entity && isNamed(cand.entity, zoom)) {
-        // The circle was the whole collision box, so two markers could sit a
-        // comfortable distance apart and still have their names written across
-        // each other. With fifty curated records that almost never happened;
-        // with eighteen thousand it is constant. 150px is the CSS clamp on a
-        // marker name, 5.6px a per-character estimate at its size.
-        const long = nameOf(cand.entity).length * 5.8;
-        const nameW = Math.min(NAME_WIDTH, long) + 8;
-        cand = { ...cand, w: Math.max(cand.w, nameW), h: cand.h + (long > NAME_WIDTH ? 28 : 15) };
-      } else if (cand.key === "pin") cand = { ...cand, w: this.pin!.name.length * 7 + 30 };
+        const long = wide(nameOf(cand.entity), "name"), most = nameWidth();
+        cand = cand.kind === "city" ? { ...cand, w: long + 18 } : { ...cand, w: Math.max(cand.w, Math.min(most, long) + 6), h: cand.h + (long > most ? 34 : 18) };
+      } else if (cand.key === "pin") cand = { ...cand, w: wide(this.pin!.name, "pin") + 30 };
       if (cand.kind === "label") {
         // a label must fit fully inside its window, or it reads as clipped text
         const m = 10;
@@ -599,7 +634,7 @@ export class OverlayEngine {
       // near an edge the name moves aside, so that it can always be read whole
       if (city && pt.x + cand.w > xHi - 4) ox = -ox;
       else if (mark) ox = Math.max(xLo + 4 + cand.w / 2 - pt.x, 0) + Math.min(xHi - 4 - cand.w / 2 - pt.x, 0);
-      const oy = mark ? (cand.h - (cand.entity!.kind === "event" ? 24 : 28 + (cand.entity!.prominence / 100) * 12)) / 2 : 0;
+      const oy = mark ? (cand.h - markSize(cand.entity!)) / 2 : 0;
       const l = pt.x + ox - cand.w / 2, t = pt.y + oy - cand.h / 2;
       if (cand.key !== this.selectedKey && this.covers.some((q) => l < q.r && l + cand.w > q.l && t < q.b && t + cand.h > q.t)) continue;
       if (s && cand.key !== "pin") taken[s]++;
@@ -619,7 +654,8 @@ export class OverlayEngine {
     const labelBoost = zoom < 3 ? 520 : 0;
     const rank = (c: Placed) =>
       (c.kind === "city" && c.entity ? cityRank + c.entity.prominence : c.weight)
-      + (c.kind === "label" ? labelBoost : 0);
+      + (c.kind === "label" ? labelBoost : 0)
+      + (c.entity?.portrait && c.entity.prominence >= 88 ? labelBoost * 1.2 : 0);
     const chosen = (c: Placed) => (c.key === this.selectedKey ? 1 : 0); // what was picked is never written over
     visible.sort((a, b) => chosen(b) - chosen(a) || rank(b) - rank(a));
     const placed: Placed[] = [];
@@ -631,15 +667,16 @@ export class OverlayEngine {
       if (isLabel && labelCount >= MAX_LABELS) continue;
       if (!isLabel && markerCount >= MAX_MARKERS) continue;
 
-      const left = item.x + item.ox - item.w / 2;
-      const top = item.y + item.oy - item.h / 2;
-      let hit = false;
-      for (const q of placed) {
-        if (
+      const free = (dy: number) => {
+        const left = item.x + item.ox - item.w / 2, top = item.y + item.oy + dy - item.h / 2;
+        return !placed.some((q) =>
           left < q.x + q.ox + q.w / 2 && left + item.w > q.x + q.ox - q.w / 2 &&
-          top < q.y + q.oy + q.h / 2 && top + item.h > q.y + q.oy - q.h / 2
-        ) { hit = true; break; }
-      }
+          top < q.y + q.oy + q.h / 2 && top + item.h > q.y + q.oy - q.h / 2);
+      };
+      // the name of a state may step up or down a little to make room for a face
+      const step = isLabel && item.polity ? [0, 24, -24, 44, -44].find(free) : free(0) ? 0 : undefined;
+      const hit = step === undefined;
+      if (step) item.y += step;
       // the selected item always survives collision
       if (hit && item.key !== this.selectedKey) continue;
       placed.push(item);
@@ -686,19 +723,19 @@ export class OverlayEngine {
   private build(item: Candidate): HTMLElement {
     if (item.key === "pin") return this.buildPin();
     if (item.kind === "label") {
-      if (item.people) return this.buildPeopleLabel(item.people);
+      if (item.people) return this.buildPeopleLabel(item.people, item.text!);
       return item.subject
         ? this.buildSubjectLabel(item.subject)
-        : this.buildLabel(item.polity!, item.tier ?? 2);
+        : this.buildLabel(item.polity!, item.tier ?? 2, item.text!);
     }
     return this.buildMarker(item.entity!, item.kind);
   }
 
-  private buildPeopleLabel(p: PeopleInfo): HTMLElement {
+  private buildPeopleLabel(p: PeopleInfo, text: string): HTMLElement {
     const el = document.createElement("button");
     el.type = "button";
     el.className = `ov-label ov-label--t2 ov-label--people${p.kind === "broad" ? " ov-label--broad" : ""}`;
-    el.textContent = shortName(p);
+    el.textContent = text;
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectPeople(p); });
     el.addEventListener("pointerenter", (ev) => {
       this.hoveredKey = `P:${p.name}`;
@@ -732,13 +769,12 @@ export class OverlayEngine {
     return el;
   }
 
-  private buildLabel(p: PolitySummary, tier: 0 | 1 | 2): HTMLElement {
+  private buildLabel(p: PolitySummary, tier: 0 | 1 | 2, text: string): HTMLElement {
     const el = document.createElement("button");
     el.type = "button";
     const people = isCultureArea(p.name);
     el.className = `ov-label ov-label--t${tier}${people ? " ov-label--people" : ""}`;
-    el.textContent = p.name;
-    el.style.setProperty("--realm", p.color);
+    el.textContent = text;
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectPolity(p); });
     el.addEventListener("pointerenter", (ev) => {
       this.hoveredKey = `L:${p.group}`;
@@ -761,9 +797,8 @@ export class OverlayEngine {
     const el = document.createElement("button");
     el.type = "button";
     el.className = `ov-marker ov-marker--${kind}`;
-    const size = kind === "event" ? 24 : 28 + (e.prominence / 100) * 12;
-    el.style.setProperty("--size", `${Math.round(size)}px`);
-    el.style.setProperty("--mark", `${Math.round(kind === "event" ? size * 0.72 : size)}px`);
+    el.style.setProperty("--mark", `${Math.round(markSize(e))}px`);
+    if (faceless(e)) el.classList.add("ov-marker--plain");
     el.setAttribute("aria-label", e.name);
 
     const dot = document.createElement("span");
@@ -772,6 +807,8 @@ export class OverlayEngine {
     if (kind === "city") {
       // a settlement reads as a place, not a person: a survey dot, always named
       dot.classList.add("ov-marker__dot");
+    } else if (faceless(e)) {
+      // no picture: the name says it
     } else if (e.portrait) {
       const img = document.createElement("img");
       img.className = "ov-marker__img";

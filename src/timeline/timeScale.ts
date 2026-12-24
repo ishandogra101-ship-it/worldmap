@@ -81,14 +81,14 @@ export function buildTicks(trackWidth: number): Tick[] {
   push(MAX_YEAR, false);
 
   // label only the majors, and only where there is room
-  const MIN_LABEL_GAP = 46;
+  const MIN_LABEL_GAP = 78;
   let lastLabelX = -Infinity;
   const out: Tick[] = [];
   for (const t of candidates.sort((a, b) => a.year - b.year)) {
     const x = yearToFrac(t.year) * trackWidth;
     if (t.major && x - lastLabelX >= MIN_LABEL_GAP) {
       lastLabelX = x;
-      out.push({ ...t, label: t.year < 0 ? `${Math.abs(t.year)} BC` : t.year === 0 ? "1 CE" : String(t.year) });
+      out.push({ ...t, label: t.year < 0 ? `${Math.abs(t.year)} BCE` : t.year === 0 ? "1 CE" : String(t.year) });
     } else {
       out.push({ ...t, label: undefined });
     }

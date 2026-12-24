@@ -1,14 +1,12 @@
 /**
- * Political colour system.
+ * The colours of states and peoples.
  *
- * Not a rainbow: eighteen hues at deliberately similar chroma and lightness, so
- * a map of 200 polities still reads as one composition. Colour identifies a
- * realm; visual *weight* (opacity, stroke, label) communicates scale, and that
- * is handled by tier rather than by making big empires louder in hue.
- *
- * A realm keeps its colour across every year, because assignment is hashed from
- * its name rather than from its index in a snapshot.
+ * scripts/app/colours.py gives every state one of ten colours for good, and no
+ * two states that ever stood side by side in the same year have the same one.
+ * This file only says what the ten are. They were picked to stay apart from
+ * each other, from the sea and from bare land.
  */
+import { getJson, keep } from "../data/fetch";
 import type { PolityTier } from "../types";
 
 export interface BorderProps {
@@ -18,95 +16,34 @@ export interface BorderProps {
   [k: string]: unknown;
 }
 
-const PALETTE = [
-  "#b2654c", "#bd8842", "#8c9750", "#6d9776", "#4f8d8b", "#5d84ad",
-  "#6f72a9", "#8d6497", "#ad6170", "#a45553", "#618457", "#a68f71",
-  "#6f8290", "#89607a", "#527c63", "#ad7a4d", "#7c7fa3", "#917f52",
-];
+const STATES = ["#e0321c", "#f7b71d", "#12804f", "#7a3fae", "#5fd0c4", "#d8286f", "#f8cdb2", "#a3a81f", "#74131f", "#e58ad0"];
+/** Close shades of one earth colour: hundreds of homelands stand side by side in 1492. */
+const PEOPLES = ["#dc9a56", "#c77a3a", "#ecb676", "#b96a34", "#d8a766", "#e08f5e", "#cf8a3f"];
 
-/**
- * Hues that would otherwise sit adjacent in the list are pushed apart, so two
- * neighbouring realms rarely land on near-identical colours.
- */
-const SCATTER = [0, 7, 14, 3, 10, 17, 6, 13, 2, 9, 16, 5, 12, 1, 8, 15, 4, 11];
+let table: { states: Record<string, number>; peoples: Record<string, number> } = { states: {}, peoples: {} };
+/** Without the table the colours still work, but two neighbours could look alike. */
+export const loadColours = keep(async () => { table = await getJson<typeof table>("data/colours.json"); });
 
-/** Marquee realms get a fixed identity so the map reads consistently. */
-const CURATED: Array<[RegExp, string]> = [
-  [/holy roman/i, "#bd8842"],
-  [/\broman\b|\brome\b/i, "#a45553"],
-  [/byzant|eastern roman/i, "#8d6497"],
-  [/mongol|yuan\b|golden horde|ilkhan|chagatai/i, "#5d84ad"],
-  [/ottoman/i, "#4f8d8b"],
-  [/mughal/i, "#527c63"],
-  [/\bhan\b|\bqin\b|\btang\b|\bsong\b|\bming\b|\bqing\b|china|manchu/i, "#b2654c"],
-  [/achaemenid|persia|sassan|parthia|safavid/i, "#a68f71"],
-  [/maced|seleucid|hellen/i, "#bd8842"],
-  [/british|england|great britain|united kingdom/i, "#ad6170"],
-  [/\bfrance\b|french|carolingian|frank/i, "#5d84ad"],
-  [/spain|spanish|castile|aragon/i, "#ad7a4d"],
-  [/portug|estado novo/i, "#618457"],
-  [/russia|muscovy|soviet|ussr/i, "#8c9750"],
-  [/austria|habsburg/i, "#917f52"],
-  [/umayyad|abbasid|caliphate|rashidun|fatimid/i, "#6d9776"],
-  [/egypt|ptolem/i, "#bd8842"],
-  [/maurya|gupta|\bindia\b|delhi sultanate|chola/i, "#b2654c"],
-  [/japan|yamato|tokugawa/i, "#89607a"],
-  [/\bmali\b|songhai|ethiop|aksum|axum/i, "#a68f71"],
-  [/aztec|\bmexica\b|\binca\b|\bmaya/i, "#ad7a4d"],
-  [/^united states/i, "#5d84ad"],
-  [/babylon|assyria|akkad|sumer|hittite/i, "#917f52"],
-];
-
-/** The sovereign a polygon answers to — an empire and its vassals share this. */
+/** The state a shape answers to: an empire and what is under it share one colour. */
 export function groupKey(props: BorderProps): string {
   return (props.SUBJECTO || props.NAME || "").toString().trim();
 }
 
 function hash(key: string): number {
   let h = 2166136261;
-  for (let i = 0; i < key.length; i++) {
-    h ^= key.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   return Math.abs(h);
 }
 
-export function colorForGroup(key: string): string {
-  if (!key) return "transparent";
-  for (const [re, color] of CURATED) if (re.test(key)) return color;
-  return PALETTE[SCATTER[hash(key) % SCATTER.length]];
-}
+export const colorForGroup = (key: string) => (key ? STATES[table.states[key] ?? hash(key) % STATES.length] : "transparent");
+export const colorForPeople = (name: string) => PEOPLES[table.peoples[name] ?? hash(name) % PEOPLES.length];
 
 /**
- * Tier from mapped area, as a share of the largest realm in the snapshot.
- * Relative, so it stays meaningful whether the year has 20 polities or 1300.
- */
-/**
- * Visual weight from a realm's own mapped extent, in planar deg².
- *
- * This was a share of the largest realm in the snapshot, which made the answer
- * depend on the company a realm kept: the Ottoman Empire at its widest in 1600
- * came out "small" because the central Asian khanates and Muscovy were mapped
- * larger that year. Fixed bands mean a realm of a given size reads the same
- * weight in every snapshot, which is also what lets the panel name it out loud.
- *
- * Calibrated against the measured distribution, in cosine-corrected deg²: the
- * top band holds the six or seven world powers of a given year (1700: Muscovy
- * 1098, the Ottomans 412, the Mughals 321), the middle one the thirty or so
- * realms of regional weight (France 44, the Netherlands 168, Egypt in 1900 at
- * 166), and the rest — around 500 of the 566 realms mapped in 1700, median 1.5
- * — fall below both.
+ * How big a state is, from the land it holds on the map in square degrees at
+ * the equator. Fixed bands, so a state of one size reads the same in every
+ * year. In 1700 the top band holds the six or seven world powers, and the
+ * middle one thirty or so states such as France.
  */
 export function tierForArea(area: number): PolityTier {
-  if (area >= 240) return 0;
-  if (area >= 40) return 1;
-  return 2;
+  return area >= 240 ? 0 : area >= 40 ? 1 : 2;
 }
-
-/** Fill opacity per tier. Large realms sit forward; minor ones recede. */
-export const TIER_FILL: Record<"dark" | "light", [number, number, number]> = {
-  dark: [0.52, 0.38, 0.26],
-  light: [0.46, 0.34, 0.24],
-};
-
-export const TIER_LINE_WIDTH: [number, number, number] = [1.0, 0.7, 0.5];

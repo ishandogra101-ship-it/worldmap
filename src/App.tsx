@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import HistoricalMap from "./map/HistoricalMap";
 import Timeline from "./timeline/Timeline";
-import Hud from "./hud/Hud";
-import Moment from "./hud/Moment";
-import MomentStrip from "./hud/MomentStrip";
+import Sky from "./hud/Sky";
+import Top from "./hud/Top";
+import Year from "./hud/Year";
+import Zoomer from "./hud/Zoomer";
+import Pages from "./panels/Pages";
 import Tooltip from "./hud/Tooltip";
-import Onboarding from "./hud/Onboarding";
 import Compare from "./compare/Compare";
 import StoryPlayer from "./stories/StoryPlayer";
 import EntityPanel from "./panels/EntityPanel";
@@ -30,12 +31,7 @@ function isPressable(t: EventTarget | null): boolean {
 }
 
 export default function App() {
-  const theme = useAtlas((s) => s.theme);
   const attempt = useAtlas((s) => s.attempt);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
 
   // handle used by the screenshot/regression harness
   useEffect(() => {
@@ -64,15 +60,15 @@ export default function App() {
       if (s.story && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
 
       if (e.key === "Escape") {
-        if (s.menu) store.set({ menu: null });
-        else if (s.commandOpen) store.set({ commandOpen: false });
+        if (s.commandOpen) store.set({ commandOpen: false });
         else if (s.aboutOpen) store.set({ aboutOpen: false });
         else if (s.selection) select(null);
+        else if (s.page) store.set({ page: null });
         else if (s.compareYear !== null) store.set({ compareYear: null });
         return;
       }
       // behind an open window or menu, keys must not move the map
-      if (s.commandOpen || s.aboutOpen || s.menu) return;
+      if (s.commandOpen || s.aboutOpen) return;
       if (e.key === " " && isPressable(e.target)) return;
       if (e.key === "/") { e.preventDefault(); store.set({ commandOpen: true }); return; }
       if (e.key === "c" || e.key === "C") { e.preventDefault(); toggleCompare(); return; }
@@ -101,22 +97,21 @@ export default function App() {
 
   return (
     <div className="app">
+      <Sky />
+      <Top />
       <HistoricalMap />
       <Compare />
-      <div className="vignette" aria-hidden="true" />
-
-      <Hud />
-      <Moment />
-      <MomentStrip />
+      <div className="shade" aria-hidden="true" />
+      <Year />
       <Timeline />
+      <Zoomer />
       <StoryPlayer />
+      <Pages />
       <EntityPanel />
 
       <Tooltip />
-      <Onboarding />
       <CommandPalette />
       <About />
-
       <Trouble />
     </div>
   );

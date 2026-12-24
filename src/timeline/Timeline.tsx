@@ -1,32 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { yearToFrac, fracToYear, buildTicks } from "./timeScale";
-import { store, useAtlas, setYear, unfollow, setCompareYear, toggleCompare, togglePlay } from "../app/store";
-import { stepToChange } from "./changes";
-import { Icon } from "../design/icons";
-import { MIN_YEAR, MAX_YEAR, centuryLabel, eraForYear, ERAS, formatYear, yearNumber, yearSuffix } from "../util";
+import { store, useAtlas, setYear, setCompareYear } from "../app/store";
+import { AGES, ageOf } from "../look/ages";
+import { MIN_YEAR, MAX_YEAR, formatYear } from "../util";
 
 /** A full sweep of history takes this long, measured on the track rather than
  *  in years — so playback moves at a constant visual speed across a non-linear
  *  scale instead of racing through antiquity. */
 const SWEEP_MS = 78_000;
-
-/**
- * Whether an era's name fits the span it labels.
- *
- * The test was whether the span covered 7% of the track, which asks nothing
- * about the word. "Modern" needs a third of what "Late Antiquity" does, and at
- * 1440px the band read "LATE ANTIQUI" and "AGE OF REVOLUTI" — words cut
- * mid-letter, which looks like a rendering fault rather than a tight fit. A
- * name that does not fit is dropped; the era's boundary line still marks where
- * it begins and the year scale below says which year that is.
- *
- * 6.5px is one uppercase character at 9px in the UI stack with its 0.06em
- * tracking; the 12 is 5px of left padding and 7px of clearance from the next
- * boundary line.
- */
-function fits(name: string, spanPx: number): boolean {
-  return spanPx >= name.length * 6.5 + 12;
-}
 
 export default function Timeline() {
   const year = useAtlas((s) => s.year);
@@ -52,7 +33,7 @@ export default function Timeline() {
   const ticks = useMemo(() => buildTicks(width), [width]);
 
   const frac = yearToFrac(year);
-  const era = eraForYear(year);
+  const age = ageOf(year);
 
   // --- playback: advance along the track, not along the years ---
   //
@@ -145,61 +126,6 @@ export default function Timeline() {
 
   return (
     <div className="timeline" ref={boxRef}>
-      <div className="timeline__head">
-        <div className="timeline__transport">
-          <button className="tbtn" onClick={() => stepToChange(-1)} aria-label="Last time the map changed" title="Last time the map changed">
-            <Icon name="stepBack" size={15} />
-          </button>
-          <button
-            className="tbtn tbtn--play"
-            onClick={togglePlay}
-            aria-label={playing ? "Pause" : "Play through history"}
-          >
-            <Icon name={playing ? "pause" : "play"} size={16} />
-          </button>
-          <button className="tbtn" onClick={() => stepToChange(1)} aria-label="Next time the map changes" title="Next time the map changes">
-            <Icon name="stepForward" size={15} />
-          </button>
-        </div>
-
-        <div className="timeline__readout">
-          {compareYear === null ? (
-            <>
-              <div className="timeline__year tnum">
-                {yearNumber(year)}<span className="timeline__suffix">{yearSuffix(year)}</span>
-              </div>
-              <div className="timeline__sub">
-                <span>{centuryLabel(year)}, {era.name}</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="timeline__pair tnum">
-                <span>{yearNumber(year)}<span className="timeline__suffix">{yearSuffix(year)}</span></span>
-                <span className="timeline__pairRule" aria-hidden="true" />
-                <span className="timeline__yearB">
-                  {yearNumber(compareYear)}<span className="timeline__suffix">{yearSuffix(compareYear)}</span>
-                </span>
-              </div>
-              <div className="timeline__sub">
-                <span>{Math.abs(compareYear - year).toLocaleString("en-US")} years apart</span>
-                <button className="timeline__plain" onClick={toggleCompare}>Leave compare</button>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="timeline__meta">
-          {followed && (
-            <button className="chip chip--follow" onClick={unfollow}>
-              <Icon name="follow" size={12} />
-              <span>{followed.label}</span>
-              <Icon name="close" size={11} />
-            </button>
-          )}
-        </div>
-      </div>
-
       <div
         className="timeline__track"
         ref={trackRef}
@@ -217,21 +143,14 @@ export default function Timeline() {
         onWheel={onWheel}
       >
         <div className="tl-eras" aria-hidden="true">
-          {ERAS.map((e, i) => {
-            const from = Math.max(e.start, MIN_YEAR);
-            const to = i + 1 < ERAS.length ? ERAS[i + 1].start : MAX_YEAR;
-            const l = yearToFrac(from) * 100;
-            const w = (yearToFrac(to) - yearToFrac(from)) * 100;
+          {AGES.map((a, i) => {
+            const l = yearToFrac(a.start) * 100, w = yearToFrac(AGES[i + 1]?.start ?? MAX_YEAR) * 100 - l;
+            // the name steps aside when the handle stands on it
+            const at = ((frac * 100 - l) / 100) * width, on = at > -8 && at < a.name.length * 8.5 + 14;
+            const pad = on ? at + 14 : 9, room = (w / 100) * width - pad + 9;
             return (
-              <span
-                key={e.id}
-                className="tl-era"
-                style={{ left: `${l}%`, width: `${w}%` }}
-                title={e.name}
-              >
-                {fits(e.name, (w / 100) * width) && (
-                  <span className="tl-era__name">{e.name}</span>
-                )}
+              <span key={a.id} className={`tl-era ${a === age ? "is-now" : ""}`} style={{ left: `${l}%`, width: `${w}%`, background: a.color, paddingLeft: pad }}>
+                {room > a.name.length * 8 + 16 ? a.name : room > a.short.length * 8 + 12 ? a.short : ""}
               </span>
             );
           })}
