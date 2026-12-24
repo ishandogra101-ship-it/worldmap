@@ -2,17 +2,12 @@ import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson"
 import { getJson } from "../data/fetch";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
-import { groupKey, colorForGroup, loadColours, tierForArea, tint, type BorderProps } from "./palette";
-import { edges } from "./sides";
+import { groupKey, colorForGroup, loadColours, tierForArea, type BorderProps } from "./palette";
 import type { PolitySummary, PolityTier } from "../types";
 
-/** What goes on the map: the states, and the inland borders between them (see sides.ts). */
-export interface Drawn {
+/** The states of one year, for everything that has to know them. The globe draws them by itself (globe/cut.worker.ts). */
+export interface Snapshot {
   fc: FeatureCollection;
-  lines: FeatureCollection;
-}
-
-export interface Snapshot extends Drawn {
   polities: PolitySummary[];
   /** group -> summary, for fast lookup on hover/click */
   byGroup: Map<string, PolitySummary>;
@@ -30,10 +25,7 @@ export function loadSnapshot(fileRel: string): Promise<Snapshot> {
   return p;
 }
 
-/** Zoom at which the light outlines start to look simplified and the detailed ones are fetched. */
-export const DETAIL_ZOOM = 4.2;
-
-type EraTopology = Topology<{ b: GeometryCollection; l?: GeometryCollection }>;
+type EraTopology = Topology<{ b: GeometryCollection }>;
 
 /** One download per era, shared by every year inside it. */
 const files = new Map<string, Promise<EraTopology>>();
@@ -59,10 +51,8 @@ export function loadEra(file: string): Promise<FeatureCollection> {
 }
 
 /** Only this year's shapes are turned into coordinates; an era holds thousands. */
-function inYear(t: EraTopology, layer: "b" | "l", year: number): FeatureCollection {
-  const all = t.objects[layer];
-  if (!all) return { type: "FeatureCollection", features: [] };
-  const geometries = all.geometries.filter((g) => {
+function inYear(t: EraTopology, year: number): FeatureCollection {
+  const geometries = t.objects.b.geometries.filter((g) => {
     const p = g.properties as { FROM: number; TO: number };
     return p.FROM <= year && year <= p.TO;
   });
@@ -72,32 +62,11 @@ function inYear(t: EraTopology, layer: "b" | "l", year: number): FeatureCollecti
 async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
   const [file, y] = fileRel.split("#");
   const [t] = await Promise.all([loadTopology(file), loadColours().catch(() => {})]);
-  const fc = inYear(t, "b", Number(y));
+  const fc = inYear(t, Number(y));
   const polities = summarise(fc);
   const byGroup = new Map(polities.map((p) => [p.group, p]));
   stamp(fc, byGroup);
-  return { fc, lines: edges(fc, inYear(t, "l", Number(y))), polities, byGroup };
-}
-
-/** The same year at full detail. Several times larger, so only asked for when zoomed in. */
-const detailed = new Map<string, Promise<Drawn>>();
-export function loadDetail(fileRel: string): Promise<Drawn> {
-  let p = detailed.get(fileRel);
-  if (!p) {
-    p = (async () => {
-      const [file, y] = fileRel.split("#");
-      const [light, t] = await Promise.all([loadSnapshot(fileRel), loadTopology(file.replace(".json", "_detail.json"))]);
-      const fc = inYear(t, "b", Number(y));
-      summarise(fc);
-      stamp(fc, light.byGroup);
-      return { fc, lines: edges(fc, inYear(t, "l", Number(y))) };
-    })();
-    p.catch(() => detailed.delete(fileRel));
-    detailed.set(fileRel, p);
-    // a phone scrubbing through centuries must not keep every one of them
-    if (detailed.size > 6) detailed.delete(detailed.keys().next().value as string);
-  }
-  return p;
+  return { fc, polities, byGroup };
 }
 
 /**
@@ -113,6 +82,8 @@ function stamp(fc: FeatureCollection, byGroup: Map<string, PolitySummary>): void
     props.__area = p?.area ?? 0;
   }
 }
+
+const rad = Math.PI / 180;
 
 // --- geometry helpers (planar; relative scale only) ---
 
@@ -184,6 +155,8 @@ interface Acc {
   coreName: string;
   color: string;
   area: number;
+  /** the middle of all its own land, as a sum of directions, so that a state across the date line has one too */
+  mid: [number, number, number];
   homeArea: number; homeCx: number; homeCy: number; home?: number[][][];
   bestArea: number; bestCx: number; bestCy: number; best?: number[][][];
 }
@@ -204,7 +177,6 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
     const color = group ? colorForGroup(group) : "transparent";
     (props as Record<string, unknown>).__group = group;
     (props as Record<string, unknown>).__color = color;
-    (props as Record<string, unknown>).__tint = tint(color);
     (props as Record<string, unknown>).__name = name;
     f.properties = props as Feature["properties"];
     if (!group) continue;
@@ -214,7 +186,7 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
 
     let e = acc.get(group);
     if (!e) {
-      e = { coreName: "", color, area: 0, homeArea: 0, homeCx: 0, homeCy: 0, bestArea: 0, bestCx: 0, bestCy: 0 };
+      e = { coreName: "", color, area: 0, mid: [0, 0, 0], homeArea: 0, homeCx: 0, homeCy: 0, bestArea: 0, bestCx: 0, bestCy: 0 };
       acc.set(group, e);
     }
     const isHome = HOME[group]?.includes(name) ?? name === group;
@@ -225,6 +197,7 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
     for (const [i, ring] of outerRings(geom).entries()) {
       const [cx, cy, a] = ringCentroid(ring), whole = (geom.type === "Polygon" ? geom.coordinates : geom.coordinates[i]) as number[][][];
       e.area += a;
+      if (isHome) { const u = cx * rad, v = cy * rad; e.mid[0] += a * Math.cos(v) * Math.cos(u); e.mid[1] += a * Math.cos(v) * Math.sin(u); e.mid[2] += a * Math.sin(v); }
       if (isHome && a > e.homeArea) { e.homeArea = a; e.homeCx = cx; e.homeCy = cy; e.home = whole; }
       if (a > e.bestArea) { e.bestArea = a; e.bestCx = cx; e.bestCy = cy; e.best = whole; }
     }
@@ -243,6 +216,7 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
       lng, lat,
       area: e.area,
       hasHome: useHome,
+      mid: useHome ? [Math.atan2(e.mid[1], e.mid[0]) / rad, Math.atan2(e.mid[2], Math.hypot(e.mid[0], e.mid[1])) / rad] : undefined,
     });
   }
   out.sort((a, b) => b.area - a.area);

@@ -1,19 +1,17 @@
 import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPolygon, Polygon, Position } from "geojson";
-import { LAND, mix, tint } from "./palette";
 
 /**
- * Who stands on each side of every border.
+ * What kind of line every border is.
  *
  * The border file has lines and it has shapes, and does not say which shape is
- * on which side of a line. The map needs to know: a state glows softly along
- * its own side only, and where a border is known only roughly the two colours
- * have to melt into each other, or into bare land, instead of meeting in a line.
+ * on which side of a line. The map needs to know, because a line between two
+ * parts of one state is not a border, and a splinter is no state at all.
+ *
+ * Runs in a worker (globe/cut.worker.ts): it takes a tenth of a second.
  */
 
-/** D: 1 documented, 2 finely traced but unsourced, 0 approximate */
-type D = 0 | 1 | 2;
 type Ring = Position[];
-interface Shape { color: string; group: string; name: string; box: [number, number, number, number]; rings: Ring[]; /** set on a splinter, see splinters() */ f?: Feature; bands?: Map<number, number[]> }
+interface Shape { group: string; name: string; box: [number, number, number, number]; rings: Ring[]; /** set on a splinter, see splinters() */ f?: Feature; bands?: Map<number, number[]> }
 
 /** How round a ring is: 1 is a circle, near 0 is a thread. And how big, in square degrees. */
 function form(r: Ring): { round: number; area: number } {
@@ -50,12 +48,12 @@ const STEP = 0.03;
 function shapes(fc: FeatureCollection): Shape[] {
   const out: Shape[] = [];
   for (const f of fc.features) {
-    const g = f.geometry as Polygon | MultiPolygon | null, color = String(f.properties?.__color ?? ""), group = String(f.properties?.__group ?? ""), name = String(f.properties?.NAME ?? "");
+    const g = f.geometry as Polygon | MultiPolygon | null, group = String(f.properties?.__group ?? ""), name = String(f.properties?.NAME ?? "");
     if (!g || !group) continue;
     for (const rings of g.type === "Polygon" ? [g.coordinates] : g.coordinates) {
       let w = 180, s = 90, e = -180, n = -90;
       for (const [x, y] of rings[0]) { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }
-      out.push({ color, group, name, box: [w, s, e, n], rings, f: f.properties?.__splinter ? f : undefined });
+      out.push({ group, name, box: [w, s, e, n], rings, f: f.properties?.__splinter ? f : undefined });
     }
   }
   return out;
@@ -85,9 +83,6 @@ function inside(x: number, y: number, q: Shape): boolean {
   return odd;
 }
 
-/** Brighter than the land it holds, and short of the full colour, so that a small state does not shine. */
-const glow = (color: string) => (color.startsWith("#") ? mix(tint(color), color, 0.6) : LAND);
-
 /** Only shapes near this piece of line are asked. */
 const near = (all: Shape[], line: Position[]): Shape[] => {
   let w = 180, s = 90, e = -180, n = -90;
@@ -110,47 +105,106 @@ function sides(list: Shape[], line: Position[]): [Shape | undefined, Shape | und
   return [l, r];
 }
 
-export interface EdgeProps {
-  D: D;
-  /** the colour between the two sides */
-  mid?: string;
-  /** a side's own colour; the line then runs so that this side is on its right */
-  glow?: string;
-  __group?: string;
-  /** between two parts of one state */
-  inner?: true;
+/** rough: known only to within 25 km or so. sharp: from a source that draws it. inner: between two parts of one state. */
+export const ROUGH = 0, SHARP = 1, INNER = 2;
+
+type Seg = { a: Position; b: Position; kind: number; done?: true };
+const key = (p: Position) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`;
+const long = (l: Seg[]) => l.reduce((t, { a, b }) => t + Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]), 0);
+
+/** The file draws its rough lines straighter than the edge of the state. This is as far as the two can part, in degrees. */
+const PART = 0.075, CELL = 0.5;
+
+/** Finds the edges of states that a rough line stands for. */
+function along(rough: Position[][]): (x: number, y: number) => boolean {
+  const cells = new Map<string, number[]>();
+  for (const l of rough) for (let i = 0; i + 1 < l.length; i++) {
+    const [x1, y1] = l[i], [x2, y2] = l[i + 1];
+    for (let cx = Math.floor((Math.min(x1, x2) - PART) / CELL); cx <= Math.floor((Math.max(x1, x2) + PART) / CELL); cx++) for (let cy = Math.floor((Math.min(y1, y2) - PART) / CELL); cy <= Math.floor((Math.max(y1, y2) + PART) / CELL); cy++) {
+      const k = `${cx},${cy}`, list = cells.get(k);
+      if (list) list.push(x1, y1, x2, y2); else cells.set(k, [x1, y1, x2, y2]);
+    }
+  }
+  return (x, y) => {
+    const c = cells.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
+    if (c) for (let i = 0; i < c.length; i += 4) {
+      const dx = c[i + 2] - c[i], dy = c[i + 3] - c[i + 1], t = Math.max(0, Math.min(1, ((x - c[i]) * dx + (y - c[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
+      if (Math.hypot(x - c[i] - dx * t, y - c[i + 1] - dy * t) < PART) return true;
+    }
+    return false;
+  };
 }
 
-/** The borders again, once for the line itself and once for each state beside it. */
-export function edges(fc: FeatureCollection, lines: FeatureCollection): FeatureCollection {
+/**
+ * One border often changes from documented to rough and back every few
+ * kilometres, which would look like a string of beads. A short documented piece
+ * inside a rough border is drawn as rough. A very short rough piece that is held
+ * at both ends by documented ones cannot stray, and is drawn like them.
+ */
+function calm(segs: Seg[]): void {
+  const at = new Map<string, Seg[]>();
+  for (const s of segs) for (const k of [key(s.a), key(s.b)]) { const l = at.get(k); if (l) l.push(s); else at.set(k, [s]); }
+  for (const [kind, other, most] of [[ROUGH, SHARP, 0.09], [SHARP, ROUGH, 0.4]] as const) {
+    for (const s of segs) delete s.done;
+    for (const first of segs) {
+      if (first.done || first.kind !== kind) continue;
+      const run = [first], ends: string[] = [];
+      first.done = true;
+      for (const from of [first.a, first.b]) {
+        let k = key(from);
+        for (let last = first; ; ) {
+          const next = at.get(k)!.filter((q) => q !== last);
+          if (next.length !== 1 || next[0].kind !== kind || next[0].done) { ends.push(k); break; }
+          last = next[0]; last.done = true; run.push(last);
+          k = key(last.a) === k ? key(last.b) : key(last.a);
+        }
+      }
+      if (long(run) < most && ends.every((k) => at.get(k)!.some((q) => q.kind === other))) for (const q of run) q.kind = other;
+    }
+  }
+}
+
+/** The borders of a year with the kind of each. Splinters in `fc` are handed to the state around them on the way. */
+export function borders(fc: FeatureCollection, lines: FeatureCollection): { line: Position[]; kind: number }[] {
   splinters(fc);
   const all = shapes(fc);
-  // each splinter takes the colour of the first real shape found just outside it
+  // each splinter goes to the first real shape found just outside it
   const whole = all.filter((q) => !q.f);
   for (const q of all) if (q.f) {
     const [w, s, e, n] = q.box, x = (w + e) / 2, y = (s + n) / 2, o = STEP;
     for (const [px, py] of [[e + o, y], [w - o, y], [x, n + o], [x, s - o]]) {
       const by = at(whole, px, py);
-      if (by) { q.f.properties!.__tint = tint(by.color); break; }
+      if (by) { q.f.properties!.__group = q.group = by.group; q.name = by.name; break; }
     }
   }
-  const features: Feature<LineString, EdgeProps>[] = [];
+  const segs: Seg[] = [], taken = new Set<string>(), rough: Position[][] = [];
+  const both = (a: Position, b: Position) => { const p = key(a), q = key(b); return p < q ? `${p}|${q}` : `${q}|${p}`; };
   for (const f of lines.features) {
-    const g = f.geometry as LineString | MultiLineString | null, d = Number(f.properties?.D ?? 0) as D;
+    const g = f.geometry as LineString | MultiLineString | null;
     if (!g) continue;
     for (const line of g.type === "LineString" ? [g.coordinates] : g.coordinates) {
       if (line.length < 2) continue;
-      const [l, r] = sides(near(all, line), line);
-      // a splinter among others has no border; one in the open keeps it
-      if ((l?.f || r?.f) && l && r) continue;
-      if (l && r && l.group === r.group && l.name === r.name) continue;
-      const add = (coordinates: Position[], properties: EdgeProps) => features.push({ type: "Feature", properties, geometry: { type: "LineString", coordinates } });
-      add(line, { D: d, mid: mix(l ? tint(l.color) : LAND, r ? tint(r.color) : LAND, 0.5), ...(l && r && l.group === r.group ? { inner: true } : {}) });
-      // a line inside one state, between its own parts, needs no glow
-      if (l && r && l.group === r.group) continue;
-      if (r) add(line, { D: d, glow: glow(r.color), __group: r.group });
-      if (l) add([...line].reverse(), { D: d, glow: glow(l.color), __group: l.group });
+      if (!Number(f.properties?.D)) { rough.push(line); continue; }
+      const [l, r] = sides(near(all, line), line), hide = (l && r && (l.f || r.f)) || (l && r && l.group === r.group && l.name === r.name);
+      for (let i = 0; i + 1 < line.length; i++) {
+        taken.add(both(line[i], line[i + 1]));
+        if (!hide) segs.push({ a: line[i], b: line[i + 1], kind: l && r && l.group === r.group ? INNER : Number(f.properties!.D) === 1 ? SHARP : ROUGH });
+      }
     }
   }
-  return { type: "FeatureCollection", features };
+  const on = along(rough), edges = new Map<string, { a: Position; b: Position; by: Shape[] }>();
+  for (const q of all) for (const ring of q.rings) for (let i = 0; i + 1 < ring.length; i++) {
+    const a = ring[i], b = ring[i + 1], k = both(a, b);
+    if (taken.has(k)) continue;
+    const had = edges.get(k);
+    if (had) had.by.push(q);
+    else if (on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) edges.set(k, { a, b, by: [q] });
+  }
+  for (const { a, b, by } of edges.values()) {
+    const [p, q] = by;
+    if (q && p.group === q.group && (p.name === q.name || p.f || q.f)) continue;
+    segs.push({ a, b, kind: q && p.group === q.group ? INNER : ROUGH });
+  }
+  calm(segs);
+  return segs.map(({ a, b, kind }) => ({ line: [a, b], kind }));
 }

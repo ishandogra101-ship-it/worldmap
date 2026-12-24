@@ -3,8 +3,7 @@
  *
  * scripts/app/colours.py gives every state one of ten colours for good, and no
  * two states that ever stood side by side in the same year have the same one.
- * This file only says what the ten are. On the map they are a light tint over
- * the land, so each is also given here already mixed with it.
+ * This file only says what the ten are. globe/shaders.ts lays them over the Earth.
  */
 import { getJson, keep } from "../data/fetch";
 import type { PolityTier } from "../types";
@@ -16,20 +15,11 @@ export interface BorderProps {
   [k: string]: unknown;
 }
 
-/** Low, dry land. The hills and the high ground are drawn over it. */
-export const LAND = "#35352a";
-
-const STATES = ["#b0543f", "#b8923f", "#4f8a68", "#8a70b2", "#5aa29b", "#b05a80", "#b09a80", "#8b974c", "#6480b8", "#a87c96"];
-/** Peoples outside any state share one earth colour, in close shades: hundreds of homelands stand side by side in 1492. */
-const PEOPLES = ["#a88b62", "#9c7f58", "#b1956c", "#94774f", "#a68e6a", "#a07c5c", "#98855f"];
-
-const part = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
-/** b laid over a, this much of it. */
-export const mix = (a: string, b: string, much: number) => `#${[0, 1, 2].map((i) => Math.round(part(a, i) * (1 - much) + part(b, i) * much).toString(16).padStart(2, "0")).join("")}`;
-
-/** How much of a state's colour is in the land it holds. */
-const TINT = 0.37;
-export const tint = (color: string) => (color.startsWith("#") ? mix(LAND, color, TINT) : LAND);
+/** Ten colours tuned by eye to one lightness, once for each look: over the satellite picture, and over the pale atlas. */
+export const DARK = ["#e59a83", "#e6c27a", "#8fcf9f", "#b9a6e6", "#7fd0cf", "#e394bb", "#dfc7a6", "#bfd07e", "#93b6ee", "#cfa7c9"];
+export const LITE = ["#d98f7c", "#dcb765", "#8fbf97", "#ab9bd1", "#7fbcbb", "#d38fb0", "#cdb190", "#b3c06f", "#8fafd9", "#bd9bb8"];
+/** Peoples outside any state share one earth colour. */
+const EARTH = "#b99a6e";
 
 let table: { states: Record<string, number>; peoples: Record<string, number> } = { states: {}, peoples: {} };
 /** Without the table the colours still work, but two neighbours could look alike. */
@@ -46,8 +36,10 @@ function hash(key: string): number {
   return Math.abs(h);
 }
 
-export const colorForGroup = (key: string) => (key ? STATES[table.states[key] ?? hash(key) % STATES.length] : "transparent");
-export const colorForPeople = (name: string) => PEOPLES[table.peoples[name] ?? hash(name) % PEOPLES.length];
+/** Which of the ten a state has. */
+export const slotOf = (key: string) => table.states[key] ?? hash(key) % DARK.length;
+export const colorForGroup = (key: string) => (key ? DARK[slotOf(key)] : "transparent");
+export const colorForPeople = (_name: string) => EARTH;
 
 /**
  * How big a state is, from the land it holds on the map in square degrees at

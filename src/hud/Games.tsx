@@ -3,10 +3,10 @@ import { openPage, store, useAtlas } from "../app/store";
 import { openHere } from "../here/go";
 import { openSky } from "../sky/SameSky";
 
-const GAMES: [string, () => void][] = [
-  ["Same Sky", () => openSky()],
-  ["How far from Newton?", () => openPage("far")],
-  ["What was here?", openHere],
+const GAMES: [name: string, what: string, go: () => void][] = [
+  ["Same Sky", "Name the stranger who was alive at the same time", () => openSky()],
+  ["How far from Newton?", "Link yourself to anyone through overlapping lives", () => openPage("far")],
+  ["What was here?", "Your town, in any year", openHere],
 ];
 
 /** A tab at the left edge. The games slide out of it, and slide back when one is picked. */
@@ -23,10 +23,10 @@ export default function Games() {
   }, [open]);
   return (
     <nav className={`games ${open ? "is-open" : ""}`} ref={box} aria-label="Games">
-      <ul id="games" ref={list}>
-        {GAMES.map(([name, go]) => <li key={name}><button onClick={() => { store.set({ games: false }); go(); }}>{name}</button></li>)}
+      <ul className="games__box card" id="games" ref={list}>
+        {GAMES.map(([name, what, go]) => <li key={name}><button onClick={() => { store.set({ games: false }); go(); }}><b>{name}</b><small>{what}</small></button></li>)}
       </ul>
-      <button className="games__tab" aria-expanded={open} aria-controls="games" onClick={() => store.set({ games: !open })}><span>Games</span></button>
+      <button className="games__tab card" aria-expanded={open} aria-controls="games" onClick={() => store.set({ games: !open })}><span>Games</span></button>
     </nav>
   );
 }

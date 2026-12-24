@@ -57,7 +57,7 @@ export default function Marks({ light, shown, guesses, over }: { light: At; show
       .map(({ a, i }) => ({ type: "Feature", properties: { last: over || i === guesses.length - 1 ? 1 : 0 }, geometry: { type: "LineString", coordinates: way(a, light, over || i === guesses.length - 1 ? upTo : 1) } }));
     const draw = () => {
       if (gone) return;
-      if (!map.getLayer("polity-fill")) { map.once("style.load", draw); return; }
+      if (!map.isStyleLoaded() && !map.getLayer("sites")) { map.once("style.load", draw); return; }
       if (!map.getSource("sky-way")) {
         map.addSource("sky-way", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "sky-way", type: "line", source: "sky-way", layout: { "line-cap": "round" }, paint: { "line-color": "#fff6dc", "line-width": ["case", ["==", ["get", "last"], 1], 3, 1.5], "line-opacity": ["case", ["==", ["get", "last"], 1], 0.95, 0.4], "line-dasharray": [0.2, 2.2] } });

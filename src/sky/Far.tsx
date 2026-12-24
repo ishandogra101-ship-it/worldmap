@@ -75,37 +75,35 @@ function Chain({ born, goal, way }: { born: number; goal: Life; way: Life[] }) {
 
 const img = (src: string) => new Promise<HTMLImageElement | null>((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; });
 
-/** The chain as a picture: drawn here, on the reader's own device. */
+/** The chain as a picture: drawn here, on the reader's own device, in the look that is on. */
 async function picture(born: number, way: Life[]): Promise<void> {
   const W = 1080, H = 1350, c = document.createElement("canvas"), x = c.getContext("2d")!;
   c.width = W; c.height = H;
-  await Promise.all(["60px 'Rozha One'", "700 34px 'Alegreya Sans'"].map((f) => document.fonts.load(f).catch(() => [])));
-  const goal = way[way.length - 1], [back, ...faces] = await Promise.all([img(asset("sky/night-l.webp")), ...way.map((p) => (p.face ? img(asset(`portraits/${p.id}.jpg`)) : null))]);
-  x.fillStyle = "#07090c"; x.fillRect(0, 0, W, H);
-  if (back) { const k = Math.max(W / back.width, H / back.height); x.globalAlpha = 0.9; x.drawImage(back, (W - back.width * k) / 2, (H - back.height * k) / 2, back.width * k, back.height * k); x.globalAlpha = 1; }
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(5,7,10,.7)"); g.addColorStop(0.5, "rgba(5,7,10,.45)"); g.addColorStop(1, "rgba(5,7,10,.75)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const fit = (t: string, font: (n: number) => string, n: number, wide: number) => { do x.font = font(n--); while (x.measureText(t).width > wide && n > 16); };
-  const bold = (n: number) => `${n}px 'Rozha One'`, text = (n: number) => `700 ${n}px 'Alegreya Sans'`;
-  x.textBaseline = "alphabetic"; x.fillStyle = "#e0b85a";
+  await document.fonts.load("600 60px Geist").catch(() => []);
+  const goal = way[way.length - 1], faces = await Promise.all(way.map((p) => (p.face ? img(asset(`portraits/${p.id}.jpg`)) : null)));
+  const css = getComputedStyle(document.documentElement), tone = (n: string) => css.getPropertyValue(n).trim(), ink = tone("--ink"), dim = tone("--dim"), line = tone("--line");
+  x.fillStyle = tone("--bg"); x.fillRect(0, 0, W, H);
+  const fit = (t: string, weight: number, n: number, wide: number) => { do { x.font = `${weight} ${n--}px Geist, sans-serif`; } while (x.measureText(t).width > wide && n > 16); };
+  x.textBaseline = "alphabetic";
   const head = way.length === 1 ? "The same time as" : way.length === 2 ? "One life away from" : `${way.length - 1} lives away from`;
-  fit(head, bold, 84, W - 120); x.fillText(head, 60, 130);
-  fit(goal.name, bold, 104, W - 120); x.fillText(goal.name, 60, 238);
+  x.fillStyle = dim; fit(head, 500, 46, W - 120); x.fillText(head, 60, 112);
+  x.fillStyle = ink; fit(goal.name, 600, 92, W - 120); x.fillText(goal.name, 60, 208);
   const rows = [{ name: "Me", a: born, z: NOW, face: null as HTMLImageElement | null, me: true, about: false }, ...way.map((p, i) => ({ name: p.name, a: p.born, z: p.died, face: faces[i], me: false, about: p.about }))];
-  const top = 300, step = Math.min(150, (H - top - 110) / rows.length), lo = Math.min(...rows.map((r) => r.a)), all = gap(lo, NOW), bar = Math.min(54, step * 0.42), r0 = Math.min(46, step * 0.34);
+  const top = 270, step = Math.min(150, (H - top - 110) / rows.length), lo = Math.min(...rows.map((r) => r.a)), all = gap(lo, NOW), bar = Math.min(50, step * 0.4), r0 = Math.min(46, step * 0.34);
   rows.forEach((r, i) => {
     const y = top + step * i + step / 2, a = 60 + (gap(lo, r.a) / all) * (W - 120), z = 60 + (gap(lo, r.z) / all) * (W - 120);
-    if (i) { const p = rows[i - 1], from = 60 + (gap(lo, Math.max(p.a, r.a)) / all) * (W - 120), to = 60 + (gap(lo, Math.min(p.z, r.z)) / all) * (W - 120); x.fillStyle = "rgba(255,243,207,.3)"; x.fillRect(from, y - step, Math.max(3, to - from), step); }
-    x.fillStyle = r.me ? "#e0b85a" : i === rows.length - 1 ? "#cf7f63" : "#8fa9b5"; x.fillRect(a, y - bar / 2, Math.max(5, z - a), bar);
+    if (i) { const p = rows[i - 1], from = 60 + (gap(lo, Math.max(p.a, r.a)) / all) * (W - 120), to = 60 + (gap(lo, Math.min(p.z, r.z)) / all) * (W - 120); x.fillStyle = line; x.fillRect(from, y - step, Math.max(3, to - from), step); }
+    x.fillStyle = r.me || i === rows.length - 1 ? ink : dim; x.beginPath(); x.roundRect(a, y - bar / 2, Math.max(6, z - a), bar, Math.min(8, Math.max(6, z - a) / 2)); x.fill();
     const label = r.me ? `Me, born ${born}` : `${r.name}, ${r.about ? "about " : ""}${r.a < 0 ? formatYear(r.a) : r.a} to ${r.z < 0 ? formatYear(r.z) : r.z}`;
     const face = r.face ? r0 * 2 + 14 : 0;
     // beside the bar, on the side with more room; on the bar itself only if the bar is the widest of the three
     const after = W - 48 - z, before = a - 48, on = z - a - 24, room = Math.max(after, before, on);
-    fit(label, text, Math.min(36, step * 0.3), room - face);
+    fit(label, 500, Math.min(34, step * 0.28), room - face);
     const wide = x.measureText(label).width + face, lx = room === on ? 0 : after >= wide || after >= before ? z + 18 : a - 18 - wide;
     if (r.face) { const cx = (lx || a + 10) + r0, side = Math.min(r.face.width, r.face.height); x.save(); x.beginPath(); x.arc(cx, y, r0, 0, 7); x.clip(); x.drawImage(r.face, (r.face.width - side) / 2, 0, side, side, cx - r0, y - r0, r0 * 2, r0 * 2); x.restore(); }
-    x.fillStyle = lx ? "#fff6dc" : "#06102f"; x.fillText(label, (lx || a + 10) + face, y + 11);
+    x.fillStyle = lx ? ink : tone("--bg"); x.fillText(label, (lx || a + 10) + face, y + 11);
   });
-  x.fillStyle = "#fff6dc"; x.font = bold(38); x.fillText(NAME, 60, H - 44);
+  x.fillStyle = dim; x.font = "500 32px Geist, sans-serif"; x.fillText(NAME, 60, H - 44);
   const blob = await new Promise<Blob | null>((d) => c.toBlob(d, "image/png"));
   if (!blob) return;
   const file = new File([blob], "how-far.png", { type: "image/png" });

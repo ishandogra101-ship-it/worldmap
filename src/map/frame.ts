@@ -1,39 +1,48 @@
 import maplibregl, { type Map as GLMap, type PaddingOptions, type PointLike } from "maplibre-gl";
 
-/** Panels that push the globe aside. What is only laid over its edge does not. */
-const PUSHES = ".sheet, .story, .here";
+/** The panels that push the globe aside. */
+const PUSHES = ".sheet, .story";
 const rad = Math.PI / 180;
+/** The phone held upright. The same line as in index.css. */
+export const PHONE = "(max-width: 760px)";
+/** How far the camera is from the globe, in heights of the window. It follows from the width of MapLibre's view. */
+const EYE = 1.5;
 
 interface Room { l: number; t: number; r: number; b: number }
 
 /** The part of the screen that nothing covers. */
 function room(): Room {
-  const W = window.innerWidth, H = window.innerHeight;
-  const o: Room = { l: 0, t: 0, r: W, b: H };
+  const W = window.innerWidth, H = window.innerHeight, o: Room = { l: 0, t: 0, r: W, b: H };
   // a page that covers the whole screen says for itself where the globe goes
   const hole = document.querySelector(".meet__window")?.getBoundingClientRect();
   if (hole && hole.width > 40 && hole.height > 40) return { l: hole.left, t: hole.top, r: hole.right, b: hole.bottom };
-  for (const el of document.querySelectorAll(PUSHES)) {
-    const q = el.getBoundingClientRect();
-    if (!q.width || !q.height) continue;
-    if (q.width > W * 0.7) { if (q.top > H * 0.3) o.b = Math.min(o.b, q.top); }
-    else if (q.left + q.width / 2 > W / 2) o.r = Math.min(o.r, q.left);
-    else o.l = Math.max(o.l, q.right);
+  // where a panel will stand, and not where it is while it slides in
+  for (const el of document.querySelectorAll<HTMLElement>(PUSHES)) {
+    if (!el.offsetWidth) continue;
+    if (el.offsetWidth > W * 0.7) { if (el.offsetTop > H * 0.3) o.b = Math.min(o.b, el.offsetTop); }
+    else o.r = Math.min(o.r, el.offsetLeft);
   }
-  if (o.b - o.t < 120) o.t = 0;
   return o;
+}
+
+/** Where the globe stands when all of it is seen: its middle and its radius, in pixels of the window. */
+function stand(): { x: number; y: number; r: number } {
+  const W = window.innerWidth, H = window.innerHeight, o = room(), x = (o.l + o.r) / 2;
+  if (document.querySelector(".meet__window")) return { x, y: (o.t + o.b) / 2, r: Math.max(40, Math.min((o.r - o.l) * 0.47, (o.b - o.t) * 0.47)) };
+  if (window.matchMedia(PHONE).matches) return { x, y: o.b < H ? o.b * 0.54 : H * 0.47, r: Math.min(W * 0.485, H * 0.36) };
+  return { x, y: H * 0.455, r: Math.min(H * 0.405, W * 0.36, (o.r - o.l) * 0.45) };
 }
 
 /** Padding, not an offset: the globe then also spins round its own middle when it is dragged. */
 export function padding(): PaddingOptions {
-  const o = room();
-  return { left: o.l, right: window.innerWidth - o.r, top: o.t, bottom: window.innerHeight - o.b };
+  const W = window.innerWidth, H = window.innerHeight, { x, y } = stand();
+  return { left: Math.max(0, 2 * x - W), right: Math.max(0, W - 2 * x), top: Math.max(0, 2 * y - H), bottom: Math.max(0, H - 2 * y) };
 }
 
-/** The zoom at which the whole globe just fits the free part of the screen. */
+/** The zoom at which the whole globe is in sight. Its rim is further off than its face, so it looks smaller than it is. */
 export function homeZoom(lat: number): number {
-  const o = room(), across = Math.min((o.r - o.l) * 0.94, (o.b - o.t) * 0.92);
-  return Math.log2((Math.max(across, 180) * Math.PI) / 512 / Math.cos(lat * rad));
+  const R = stand().r, eye = EYE * window.innerHeight, r = (R * R) / eye + Math.hypot((R * R) / eye, R);
+  return Math.log2((r * 2 * Math.PI) / 512 * Math.cos(lat * rad));
 }
 
 /** A place as it looks from above another: across, up, and how much it faces the reader (1 is straight on, 0 is the rim). */

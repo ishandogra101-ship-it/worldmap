@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_YEAR, MIN_YEAR, setCompareYear, setYear, store, toggleCompare, togglePlay, unfollow, useAtlas } from "../app/store";
-import { recall, remember, useMem } from "../app/kept";
 import { SkyYear } from "../sky/SameSky";
+import { Clock, clock } from "../timeline/clock";
+import { gap, holdTime } from "../timeline/hand";
 import { play } from "../timeline/play";
-import { fracToYear, yearToFrac } from "../timeline/timeScale";
-import { formatYear, still } from "../util";
-
-/**
- * How far the hand goes for all five thousand years. The centuries we know more
- * about are given more of it; see timeScale.ts.
- */
-const REACH = () => (window.innerWidth < 700 ? 1500 : 2600);
-/** Fewer pixels than this is a tap. */
-const TAP = 6;
+import { placeOf } from "../timeline/prepared";
+import { formatYear } from "../util";
 
 /** "500 BCE", "500 bc", "-500", "ad 117", "117 CE", "1492". Null when it is not a year on the map. */
 export function readYear(text: string): number | null {
@@ -22,125 +15,150 @@ export function readYear(text: string): number | null {
   return y !== 0 && y >= MIN_YEAR && y <= MAX_YEAR ? y : null;
 }
 
-/** The year, and the only way to change it: drag it, tap it and type, or use the arrow keys. */
+type Side = "a" | "b";
+
+/** The year, large, and under it the dial that changes it. */
 export default function Year() {
-  const sky = useAtlas((s) => s.sky), other = useAtlas((s) => s.compareYear), playing = useAtlas((s) => s.playing), followed = useAtlas((s) => s.followed), call = useAtlas((s) => s.call);
+  const sky = useAtlas((s) => s.sky), two = useAtlas((s) => s.compareYear !== null), playing = useAtlas((s) => s.playing), followed = useAtlas((s) => s.followed), call = useAtlas((s) => s.call);
+  const [side, setSide] = useState<Side>("a");
+  // the second year has a clock of its own while there are two maps
+  const other = useRef<Clock | null>(null);
+  if (two && !other.current) other.current = new Clock(store.get().compareYear!, setCompareYear);
+  if (!two) other.current = null;
+  useEffect(() => { if (!two) setSide("a"); }, [two]);
+  useEffect(() => store.subscribe(() => { const y = store.get().compareYear, c = other.current; if (c && y !== null && y !== c.year && !c.moving) c.go(y); }), []);
   useEffect(() => (playing ? play() : undefined), [playing, followed]);
+  // the arrow keys change the year wherever the focus is, unless something there needs them
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const s = store.get(), el = e.target as HTMLElement;
+      if (s.sky || s.commandOpen || s.aboutOpen || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      if (el.closest?.("input, textarea, select, [role=separator], [role=slider]:not(.dial__dial), [role=listbox], [contenteditable]")) return;
+      const by: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, PageUp: 100, PageDown: -100 };
+      const c = side === "b" && other.current ? other.current : clock;
+      if (by[e.key]) { e.preventDefault(); store.set({ playing: false, opening: false }); c.step(by[e.key], e.repeat); }
+      else if (el.classList?.contains("dial__dial") && (e.key === "Home" || e.key === "End")) { e.preventDefault(); store.set({ playing: false }); c.go(e.key === "Home" ? MIN_YEAR : MAX_YEAR); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [side]);
+
   if (sky) return <SkyYear r={sky} />;
+  const live = side === "b" && other.current ? other.current : clock;
   return (
-    <div className={`dial ${other !== null ? "dial--two" : ""}`}>
+    <div className={`dial ${two ? "dial--two" : ""}`}>
       {playing && <p className="dial__call" aria-live="polite">{call?.text}</p>}
-      <div className="dial__years">
-        <Dial side="a" />
-        {other !== null && <Dial side="b" />}
-      </div>
-      {(playing || followed || other !== null) && (
+      {(followed || two) && (
         <div className="dial__row">
-          {(playing || followed) && <button onClick={togglePlay}>{playing ? "Pause" : "Go on"}</button>}
           {followed && <button onClick={unfollow}>Stop playing {followed.label}</button>}
-          {other !== null && <button onClick={toggleCompare}>Back to one map</button>}
+          {two && <button onClick={toggleCompare}>Back to one map</button>}
         </div>
       )}
-    </div>
-  );
-}
-
-function Dial({ side }: { side: "a" | "b" }) {
-  const year = useAtlas((s) => (side === "a" ? s.year : s.compareYear ?? s.year));
-  const quiet = useAtlas((s) => s.playing || s.compareYear !== null || s.followed !== null);
-  const { travelled } = useMem();
-  const [typing, setTyping] = useState<string | null>(null), [held, setHeld] = useState(false);
-  const box = useRef<HTMLDivElement | null>(null), wasTyping = useRef(false);
-  const hand = useRef<{ x: number; from: number; at: number; last: number; t: number; speed: number; moved: boolean } | null>(null);
-  const glide = useRef(0), dragged = useRef(false);
-
-  const to = (y: number) => { store.set({ playing: false }); if (side === "a") setYear(y); else setCompareYear(y); };
-  const stop = () => { cancelAnimationFrame(glide.current); glide.current = 0; };
-  useEffect(() => stop, []);
-  // hand the keyboard back to the year when typing is over
-  useEffect(() => {
-    if (wasTyping.current && typing === null) box.current?.focus({ preventScroll: true });
-    wasTyping.current = typing !== null;
-  }, [typing]);
-
-  const down = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    stop();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const at = yearToFrac(year);
-    hand.current = { x: e.clientX, from: at, at, last: e.clientX, t: e.timeStamp, speed: 0, moved: false };
-  };
-  const move = (e: React.PointerEvent) => {
-    const h = hand.current;
-    if (!h) return;
-    if (!h.moved) {
-      if (Math.abs(e.clientX - h.x) < TAP) return;
-      h.moved = true;
-      h.x = e.clientX; // begin from here, so that the year does not jump over the first few pixels
-      setHeld(true);
-      if (!recall().travelled) remember({ travelled: true });
-    }
-    const dt = e.timeStamp - h.t;
-    if (dt > 0) h.speed = 0.7 * h.speed + 0.3 * ((e.clientX - h.last) / dt);
-    h.last = e.clientX; h.t = e.timeStamp;
-    h.at = Math.min(1, Math.max(0, h.from + (e.clientX - h.x) / REACH()));
-    to(fracToYear(h.at));
-  };
-  const up = (e: React.PointerEvent) => {
-    const h = hand.current;
-    hand.current = null;
-    if (!h) return;
-    dragged.current = h.moved;
-    if (!h.moved) return;
-    // let go in the middle of a swing: it runs on a little and comes to rest
-    let v = e.timeStamp - h.t > 80 ? 0 : h.speed, at = h.at, last = performance.now();
-    if (still() || Math.abs(v) < 0.12) { setHeld(false); return; }
-    const run = (now: number) => {
-      const dt = Math.min(now - last, 50);
-      last = now;
-      at = Math.min(1, Math.max(0, at + (v * dt) / REACH()));
-      v *= Math.exp(-dt / 420);
-      to(fracToYear(at));
-      if (Math.abs(v) < 0.02 || at === 0 || at === 1) { stop(); setHeld(false); } else glide.current = requestAnimationFrame(run);
-    };
-    glide.current = requestAnimationFrame(run);
-  };
-  const key = (e: React.KeyboardEvent) => {
-    const by: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 100, PageDown: -100 };
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (by[e.key]) { e.preventDefault(); stop(); const n = by[e.key] * (e.shiftKey ? 10 : 1), y = year + n; to(year < 0 && y >= 0 ? y + 1 : year > 0 && y <= 0 ? y - 1 : y); }
-    else if (e.key === "Home") { e.preventDefault(); to(MIN_YEAR); }
-    else if (e.key === "End") { e.preventDefault(); to(MAX_YEAR); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTyping(""); }
-    else if (/^\d$/.test(e.key)) { e.preventDefault(); setTyping(e.key); }
-  };
-
-  const label = side === "a" ? "Year" : "Second year";
-  if (typing !== null) return <Typed start={typing} year={year} label={label} done={(y) => { if (y !== null) to(y); setTyping(null); }} />;
-  return (
-    <div className={`dial__one ${held ? "is-held" : ""}`}>
-      <div className="dial__year" id={side === "a" ? "year" : undefined} ref={box} role="slider" tabIndex={0} aria-label={label} aria-valuemin={MIN_YEAR} aria-valuemax={MAX_YEAR} aria-valuenow={year} aria-valuetext={formatYear(year)}
-        aria-description="Arrow keys move one year. Press Enter to type a year."
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { if (!dragged.current) setTyping(""); }} onKeyDown={key}>{formatYear(year)}</div>
-      <div className="dial__under" aria-hidden="true">
-        {!quiet && !travelled && <span className="dial__hint">drag to travel in time</span>}
-        <span className="dial__line"><i style={{ left: `${yearToFrac(year) * 100}%` }} /></span>
+      <div className="dial__years">
+        <Big clock={clock} side="a" on={two && side === "a"} pick={() => setSide("a")} />
+        {two && other.current && <Big clock={other.current} side="b" on={side === "b"} pick={() => setSide("b")} />}
+        {!two && (
+          <button className="dial__play" aria-label={playing ? "Pause" : followed ? `Play ${followed.label}` : "Play through time"} onClick={togglePlay}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{playing ? <path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /> : <path d="M8 5.200v13.600a.7.7 0 0 0 1.050.6l11.100-6.800a.7.7 0 0 0 0-1.200L9.050 4.600A.7.7 0 0 0 8 5.200z" />}</svg>
+          </button>
+        )}
       </div>
+      <Dial key={side} clock={live} side={side} />
     </div>
   );
 }
 
-function Typed({ start, year, label, done }: { start: string; year: number; label: string; done: (y: number | null) => void }) {
-  const [text, setText] = useState(start), [wrong, setWrong] = useState(false);
+/** The year in large figures. A tap lets you type one. */
+function Big({ clock, side, on, pick }: { clock: Clock; side: Side; on: boolean; pick: () => void }) {
+  const [typing, setTyping] = useState(false), box = useRef<HTMLButtonElement | null>(null);
+  // written straight to the page: at sixty times a second there is no time to ask React
+  useEffect(() => {
+    if (typing) return;
+    let was = 0;
+    return clock.listen(({ year }) => {
+      const el = box.current;
+      if (!el || year === was) return;
+      was = year;
+      el.firstElementChild!.textContent = String(Math.abs(year));
+      el.lastElementChild!.textContent = year < 0 ? "BCE" : year < 1000 ? "CE" : "";
+      el.setAttribute("aria-label", `${side === "a" ? "Year" : "Second year"} ${formatYear(year)}. Type another`);
+    });
+  }, [clock, typing, side]);
+  const to = (y: number) => { store.set({ playing: false }); if (side === "a") setYear(y); else setCompareYear(y); };
+  if (typing) return <Typed year={clock.year} label={side === "a" ? "Year" : "Second year"} done={(y) => { setTyping(false); if (y !== null) to(y); }} />;
+  return <button className={`dial__year ${on ? "is-on" : ""}`} ref={box} onClick={() => { pick(); setTyping(true); }}><b /><small /></button>;
+}
+
+function Typed({ year, label, done }: { year: number; label: string; done: (y: number | null) => void }) {
+  const [text, setText] = useState(""), [wrong, setWrong] = useState(false);
   const over = useRef(false);
   const finish = (y: number | null) => { if (!over.current) { over.current = true; done(y); } };
   return (
-    <form className="dial__one" onSubmit={(e) => { e.preventDefault(); const y = readYear(text); if (y === null) setWrong(true); else finish(y); }}>
+    <form className="dial__form" onSubmit={(e) => { e.preventDefault(); const y = readYear(text); if (y === null) setWrong(true); else finish(y); }}>
       <input className="dial__type" autoFocus value={text} placeholder={formatYear(year)} aria-label={label} aria-invalid={wrong} aria-describedby="year-help" autoComplete="off" spellCheck={false} enterKeyHint="go" maxLength={9}
         onChange={(e) => { setText(e.target.value); setWrong(false); }}
         onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); } }}
         onBlur={() => finish(readYear(text))} />
-      <div className="dial__under" id="year-help" role={wrong ? "alert" : undefined}><span className="dial__hint">{wrong ? "Type a year from 3000 BCE to 2024" : "like 500 BCE or 1492"}</span></div>
+      <span className="dial__help" id="year-help" role={wrong ? "alert" : undefined}>{wrong ? "Type a year from 3000 BCE to 2024" : "Like 500 BCE or 1492"}</span>
     </form>
   );
+}
+
+/** Every mark is ten years, or twenty before 1000 BCE. */
+const TICKS: [number, number][] = [];
+for (let y = MIN_YEAR; y <= 2020; y += y < -1000 ? 20 : 10) TICKS.push([placeOf(y || 1), y || 1]);
+const NAMED: [number, string][] = [-3000, -2500, -2000, -1500, -1000, -800, -600, -400, -200, 1, 200, 400, 600, 800, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1850, 1900, 1950, 2000].map((y) => [placeOf(y), formatYear(y)]);
+const H = 58;
+
+/** The marks move along under a pointer that stays still. */
+function Dial({ clock, side }: { clock: Clock; side: Side }) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const atlas = useAtlas((s) => s.atlas);
+  useEffect(() => {
+    const el = ref.current, g = el?.getContext("2d");
+    if (!el || !g) return;
+    let w = 0, pos = 0, ink = "", hit = "", drawn = 0;
+    const size = () => {
+      const d = Math.min(2, window.devicePixelRatio || 1);
+      w = el.clientWidth;
+      el.width = Math.round(w * d); el.height = H * d;
+      g.setTransform(d, 0, 0, d, 0, 0);
+      const c = getComputedStyle(el);
+      ink = c.getPropertyValue("--ink").trim(); hit = c.getPropertyValue("--hit").trim();
+      draw();
+    };
+    const draw = () => {
+      const G = gap(), fade = (x: number) => Math.max(0, 1 - Math.abs((x - w / 2) / (w / 2)) ** 2.4);
+      g.clearRect(0, 0, w, H);
+      g.textAlign = "center"; g.lineCap = "round"; g.font = "500 13.5px Geist, system-ui, sans-serif";
+      g.strokeStyle = g.fillStyle = ink; g.lineWidth = 1.6;
+      for (const [t, y] of TICKS) {
+        const x = w / 2 + (t - pos) * G;
+        if (x < 0 || x > w) continue;
+        const near = Math.exp(-(((x - w / 2) / 26) ** 2)), big = y % 100 === 0 || y === 1;
+        g.globalAlpha = Math.min(1, fade(x) * (big ? 0.75 : 0.34) + near * 0.2);
+        g.beginPath(); g.moveTo(x, 8); g.lineTo(x, 8 + (big ? 15 : 8) + near * 5); g.stroke();
+      }
+      for (const [t, l] of NAMED) {
+        const x = w / 2 + (t - pos) * G;
+        if (x < 14 || x > w - 14) continue;
+        g.globalAlpha = fade(x) * 0.82;
+        g.fillText(l, x, 48);
+      }
+      g.globalAlpha = 1; g.strokeStyle = hit; g.lineWidth = 2.6;
+      g.beginPath(); g.moveTo(w / 2, 4); g.lineTo(w / 2, 30); g.stroke();
+    };
+    size();
+    const look = new ResizeObserver(size);
+    look.observe(el);
+    void document.fonts?.ready.then(size);
+    const stop = clock.listen((c) => {
+      pos = c.pos;
+      draw();
+      if (c.year !== drawn) { drawn = c.year; el.setAttribute("aria-valuenow", String(c.year)); el.setAttribute("aria-valuetext", formatYear(c.year)); }
+    });
+    const letGo = holdTime(el, clock, { begin: () => store.set({ playing: false, opening: false }), held: (on) => el.classList.toggle("is-held", on) });
+    return () => { look.disconnect(); stop(); letGo(); };
+  }, [clock, atlas]);
+  return <canvas className="dial__dial" ref={ref} id="year" tabIndex={0} role="slider" aria-label={side === "a" ? "Year" : "Second year"} aria-valuemin={MIN_YEAR} aria-valuemax={MAX_YEAR} aria-valuenow={clock.year} aria-valuetext={formatYear(clock.year)} aria-description="The left and right arrow keys move one year, page up and page down a hundred." />;
 }

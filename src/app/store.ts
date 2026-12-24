@@ -21,6 +21,8 @@ export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
 export interface AtlasState {
   /** the year the user has chosen */
   year: number;
+  /** goes up each time something other than the clock asks for a year, even for the one it already is */
+  asked: number;
   /** the year actually drawn (nearest mapped snapshot <= year) */
   snapshotYear: number | null;
   zoom: number;
@@ -41,6 +43,10 @@ export interface AtlasState {
   sky: SkyRound | null;
   /** the globe turns by itself until anything is touched */
   opening: boolean;
+  /** the pale look instead of the satellite one */
+  atlas: boolean;
+  /** how much of the first download has come, 0 to 1 */
+  loaded: number;
   /** the games have slid out */
   games: boolean;
   /** rivers from OpenStreetMap are on the map, so it says so for a while */
@@ -64,7 +70,8 @@ export interface AtlasState {
 }
 
 const initial: AtlasState = {
-  year: 117,
+  year: 1581,
+  asked: 0,
   snapshotYear: null,
   zoom: 2,
   playing: false,
@@ -81,6 +88,8 @@ const initial: AtlasState = {
   here: null,
   sky: null,
   opening: false,
+  atlas: (() => { try { return localStorage.getItem("atlas.look") === "atlas"; } catch { return false; } })(),
+  loaded: 0,
   games: false,
   onLoan: false,
   said: null,
@@ -155,11 +164,20 @@ export function useAtlas<S>(
 export const MIN_YEAR = -3000;
 export const MAX_YEAR = 2024;
 
+/** Goes to a year. The clock takes the globe there (timeline/clock.ts). */
 export function setYear(year: number): void {
   if (TRY) year = tryYear(year);
   // There was no year 0: 1 BCE is followed by 1 CE.
   const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || (store.get().year < 0 ? 1 : -1);
-  store.set({ year: clamped });
+  store.set((s) => ({ year: clamped, asked: s.asked + 1 }));
+}
+/** The clock has come to rest here. */
+export function keepYear(year: number): void { store.set({ year }); }
+
+/** Satellite or Atlas, kept for the next visit. */
+export function wear(atlas: boolean): void {
+  store.set({ atlas });
+  try { localStorage.setItem("atlas.look", atlas ? "atlas" : "satellite"); } catch { /* private window */ }
 }
 
 /** Playing leaves a story: its card would go on talking about a year long gone. */

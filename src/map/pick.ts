@@ -1,7 +1,7 @@
 import type { Map as GLMap, MapMouseEvent } from "maplibre-gl";
 import { select, store } from "../app/store";
 import { peoplesUnder, siteUnder, whyBlank } from "./ground";
-import { stateUnder } from "./mapStyle";
+import { atSea, stateUnder } from "./world";
 import { polityAt } from "./pointLookup";
 import { loadSnapshot } from "./borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -26,7 +26,7 @@ export function pickAt(map: GLMap, ev: MapMouseEvent, year: number, snapshotYear
     const { layers } = store.get();
     select(null);
     // the sea clears the selection; blank land says why it is blank
-    const sea = map.queryRenderedFeatures(ev.point, { layers: ["sea"] }).length > 0;
+    const sea = atSea(map, ev.lngLat.lng, ev.lngLat.lat);
     if (sea || !layers.political || !layers.peoples) return;
     // the borders may not be drawn yet, so the file has the last word on whether the land is blank
     const { lng, lat } = ev.lngLat;

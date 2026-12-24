@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import HistoricalMap from "./map/HistoricalMap";
-import Sky from "./hud/Sky";
 import Credit from "./hud/Credit";
-import Find from "./hud/Find";
+import Looks, { steer, Zoom } from "./hud/Looks";
 import Games from "./hud/Games";
 import Year from "./hud/Year";
 import Pages from "./panels/Pages";
@@ -11,13 +10,14 @@ import Compare from "./compare/Compare";
 import StoryPlayer from "./stories/StoryPlayer";
 import EntityPanel from "./panels/EntityPanel";
 import About from "./panels/About";
-import CommandPalette from "./search/CommandPalette";
+import Search from "./search/Search";
 import { loadEntities, lostSome } from "./data/entities";
 import { store, useAtlas, setYear, select } from "./app/store";
 import { Trouble } from "./hud/Trouble";
 import { startLinks, open } from "./app/link";
 import { startSound } from "./app/sound";
 import { watchSeen } from "./app/kept";
+import { loadShifts } from "./timeline/play";
 import SameSky, { closeSky, openSky } from "./sky/SameSky";
 import { NAME } from "./name";
 import Said, { Spoken } from "./hud/Said";
@@ -55,6 +55,8 @@ export default function App() {
     mapDrawn().then(loadEntities)
       .then((entities) => store.set(lostSome() ? { entities, booted: true, fault: store.get().fault ?? "people" } : { entities, booted: true }))
       .catch(() => store.set({ booted: true }));
+    // so that nothing has to be fetched once history plays
+    void mapDrawn().then(() => loadShifts()).catch(() => {});
   }, [attempt]);
 
   useEffect(() => {
@@ -69,7 +71,8 @@ export default function App() {
       if (isTyping(e.target) && document.activeElement === e.target) return;
 
       if (e.key === "/" && !s.commandOpen && !s.aboutOpen) { e.preventDefault(); store.set({ commandOpen: true }); return; }
-      if (e.key !== "Escape") return; // the arrows belong to whatever has the focus: the year, or the globe
+      if (!s.commandOpen && !s.aboutOpen && !s.sky && steer(e)) return;
+      if (e.key !== "Escape") return;
       if (s.commandOpen) store.set({ commandOpen: false });
       else if (s.aboutOpen) store.set({ aboutOpen: false });
       else if (s.games) store.set({ games: false });
@@ -105,13 +108,13 @@ export default function App() {
     <div className="app">
       <a className="skip" href="#year" onClick={(e) => { e.preventDefault(); document.getElementById("year")?.focus(); }}>Skip the map and go to the year</a>
       <h1 className="unseen">{NAME}</h1>
-      <Sky />
       <HistoricalMap />
       <Compare />
-      <div className="shade" aria-hidden="true" />
       <Year />
       <Games />
-      <Find />
+      <Search />
+      <Looks />
+      <Zoom />
       <Credit />
       <StoryPlayer />
       <Pages />
@@ -119,7 +122,6 @@ export default function App() {
       <EntityPanel />
 
       <Tooltip />
-      <CommandPalette />
       <About />
       <Trouble />
       <Said />

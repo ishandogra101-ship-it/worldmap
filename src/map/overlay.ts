@@ -6,14 +6,15 @@ import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
 import { face, facing, onGlobe } from "./frame";
-import { stateUnder } from "./mapStyle";
+import { SEAS } from "./seas";
+import { statesOf, stateUnder } from "./world";
 
 /** What lasted for centuries: its label carries no year, which would read as if it were a single event. */
 const LASTING = new Set(["ancient city", "lost city", "culture"]);
 
 /**
- * Everything drawn *above* the map canvas: realm labels, ruler and figure
- * markers, event markers.
+ * Everything drawn *above* the map canvas: the names of states and seas, and
+ * close in the people, events and cities.
  *
  * All of it lives in one absolutely-positioned overlay that we project and
  * place ourselves, rather than one MapLibre Marker per item. That buys three
@@ -49,33 +50,33 @@ function nameOf(e: Entity): string {
   return e.kind === "event" && !LASTING.has(e.category ?? "") && !e.name.includes(String(Math.abs(e.startYear)))
     ? `${e.name}, ${formatYearShort(e.startYear)}` : e.name;
 }
-const small = () => window.innerWidth <= 700;
+const small = () => window.innerWidth <= 760;
 /** Names longer than this take a second line; .ov-marker__name in index.css has the same width. */
 const nameWidth = () => (small() ? 124 : 150);
 
-/** The letters of index.css, so that the room kept for a name is the room it takes. */
+/** The letters of index.css, so that the room kept for a name is the room it takes: weight, size, size on a phone, space between letters, height of a line. */
 const LETTERS = {
-  t0: ["500 21px 'Alegreya Sans'", "500 17px 'Alegreya Sans'", 23], t1: ["500 17px 'Alegreya Sans'", "500 15px 'Alegreya Sans'", 19], t2: ["500 15px 'Alegreya Sans'", "500 14px 'Alegreya Sans'", 17],
-  sub: ["500 14px 'Alegreya Sans'", "500 13px 'Alegreya Sans'", 16], people: ["italic 500 15px 'Alegreya Sans'", "italic 500 14px 'Alegreya Sans'", 17],
-  name: ["700 14px 'Alegreya Sans'", "700 13px 'Alegreya Sans'", 16], pin: ["700 17px 'Alegreya Sans'", "700 17px 'Alegreya Sans'", 20],
+  t0: [600, 18, 15.5, 0.08, 20], t1: [600, 15, 13.5, 0.045, 17], t2: [500, 13.5, 12.5, 0.025, 15],
+  sub: [500, 13, 12, 0.025, 15], people: [400, 13.5, 12.5, 0.02, 15],
+  name: [500, 13, 12, 0, 15], pin: [600, 15, 15, 0, 18],
 } as const;
 type Letters = keyof typeof LETTERS;
 const pen = document.createElement("canvas").getContext("2d");
 const widths = new Map<string, number>();
 document.fonts?.addEventListener?.("loadingdone", () => widths.clear());
 function wide(text: string, l: Letters): number {
-  const font = LETTERS[l][small() ? 1 : 0], key = font + text;
+  const [weight, big, little, apart] = LETTERS[l], size = small() ? little : big, key = `${l}${size}${text}`;
   let w = widths.get(key);
   if (w === undefined) {
-    if (pen) pen.font = font;
-    w = (pen ? pen.measureText(text).width : text.length * 8) * (l === "t0" || l === "t1" || l === "t2" ? 1.07 : 1); // the names of states are set a little apart
+    if (pen) pen.font = `${weight} ${size}px Geist, system-ui, sans-serif`;
+    w = (pen ? pen.measureText(text).width : text.length * 8) + text.length * size * apart;
     widths.set(key, w);
   }
   return w;
 }
 /** A long name goes on two lines, split at the space nearest its middle. */
 function lines(text: string, l: Letters): { text: string; w: number; h: number } {
-  const w = wide(text, l), one = LETTERS[l][2];
+  const w = wide(text, l), one = LETTERS[l][4];
   if (w < 130 || !text.includes(" ")) return { text, w: w + 12, h: one + 4 };
   let at = -1;
   for (let i = text.indexOf(" "); i > 0; i = text.indexOf(" ", i + 1)) if (at < 0 || Math.abs(i - text.length / 2) < Math.abs(at - text.length / 2)) at = i;
@@ -91,7 +92,7 @@ const markSize = (e: Entity) => (e.kind === "event" ? 12 : e.kind === "city" ? 8
 export const onMap = (lat: number) => Math.max(-85, Math.min(85, lat));
 
 /** What lies on top of the map. A label half under one of these reads as cut off. */
-const COVERS = ".dial__year, .games, .find, .year--sky, .sheet, .meet__end, .meet > figure, .story, .boot";
+const COVERS = ".dial, .games > *, .search, .looks, .zoom, .year--sky, .sheet, .meet__end, .meet > figure, .story";
 interface Box { l: number; t: number; r: number; b: number }
 
 export interface OverlayCallbacks {
@@ -102,20 +103,20 @@ export interface OverlayCallbacks {
 }
 
 /**
- * What comes in at which zoom: big states and a few of the best known, then more
- * states with cities and famous people, then the smaller names and places.
+ * What comes in at which zoom: from afar only the names of states and seas,
+ * then the cities, and closer still the people and events of the year.
  *
  * Each kind takes its best-documented first, so a thin century shows its thin
  * best instead of nothing. Being well documented decides who is drawn first when
  * space runs out. It never says who mattered.
  */
 const inSteps = (zoom: number, ...steps: [upTo: number, many: number][]) => steps.find(([z]) => zoom < z)?.[1] ?? MAX_MARKERS;
-const peopleBudget = (zoom: number) => inSteps(zoom, [2.2, 6], [2.9, 9], [3.7, 14], [4.6, 18], [5.6, 24], [6.6, 36], [9.1, 60]);
-const eventBudget = (zoom: number) => inSteps(zoom, [2.9, 0], [3.7, 2], [4.6, 4], [5.6, 6], [6.6, 14], [9.1, 40]);
-const cityBudget = (zoom: number) => inSteps(zoom, [2.2, 2], [2.9, 4], [3.7, 8], [4.6, 12], [5.6, 16], [6.6, 26], [9.1, 60]);
-const labelBudget = (zoom: number) => inSteps(zoom, [2.2, 5], [2.9, 12], [3.7, 24], [9.1, MAX_LABELS]);
+const peopleBudget = (zoom: number) => inSteps(zoom, [4, 0], [4.6, 8], [5.6, 18], [6.6, 32], [9.1, 60]);
+const eventBudget = (zoom: number) => inSteps(zoom, [4.6, 0], [5.6, 6], [6.6, 14], [9.1, 40]);
+const cityBudget = (zoom: number) => inSteps(zoom, [3.4, 0], [3.9, 8], [4.6, 14], [5.6, 18], [6.6, 26], [9.1, 60]);
+const labelBudget = (zoom: number) => inSteps(zoom, [2, 6], [2.7, 9], [3.2, 15], [3.8, 26], [9.1, MAX_LABELS]);
 /** Someone without a picture is only a dot and a name, and waits until there is room to read it. */
-const FACES_ONLY = 4.4;
+const FACES_ONLY = 5;
 /** From this far out only the big states are named, each on its own land. */
 const FAR = 2.4;
 
@@ -127,7 +128,7 @@ const RIM = 0.36;
 /** A name runs on beside its place, so it has to stand further in than a face. */
 const leastFace = (kind: Kind | "label") => (kind === "label" ? 0.55 : kind === "city" ? 0.62 : RIM);
 /** How long a mark takes to fade away, in milliseconds. The same as in index.css. */
-const GONE = 700;
+const GONE = 350;
 const MAX_MARKERS = 130;
 const MAX_LABELS = 60;
 const EVENT_WINDOW = 2; // years either side; the label always carries the real year
@@ -209,6 +210,7 @@ export class OverlayEngine {
   private later = 0;
   /** what is chosen depends on the zoom, in quarter steps */
   private band = -1;
+  private seas: { el: HTMLElement; at: (typeof SEAS)[number]; w: number; h: number }[] = [];
   private sweep = 0;
   /** a place the reader searched for */
   private pin: { name: string; lng: number; lat: number } | null = null;
@@ -219,27 +221,34 @@ export class OverlayEngine {
     this.root = document.createElement("div");
     this.root.className = "overlay";
     map.getContainer().appendChild(this.root);
+    for (const at of SEAS) {
+      const el = document.createElement("div"), two = at[0].split("\n");
+      el.className = "ov-sea";
+      el.textContent = at[0];
+      el.style.opacity = "0";
+      this.root.appendChild(el);
+      this.seas.push({ el, at, w: Math.max(...two.map((t) => t.length)) * 8, h: two.length * 17 });
+    }
 
     const onMove = () => this.schedule();
     map.on("move", onMove);
     map.on("zoom", onMove);
-    const onSettle = () => { this.sampleVisibleRealms(); this.schedule(); };
+    const onSettle = () => this.look();
     map.on("moveend", onSettle);
     map.on("zoomend", onSettle);
-    // setData is asynchronous: querying before the frame is drawn returns nothing,
-    // so wait for the map to report itself fully rendered.
-    map.on("idle", onSettle);
-    // "idle" also waits for the terrain, which comes from elsewhere and may be slow.
-    // The names need only our own borders: look again on the frame after those are in.
-    let due = false;
-    map.on("sourcedata", (e) => {
-      if (due || (e.sourceId !== "borders" && e.sourceId !== "peoples") || !map.isSourceLoaded(e.sourceId)) return;
-      due = true;
-      map.once("render", () => { due = false; if (!map.isMoving()) onSettle(); });
-      map.triggerRepaint();
-    });
     map.on("resize", () => { this.sampleVisibleRealms(); this.schedule(); });
     this.schedule();
+  }
+
+  /** Looks again at what is where, and writes the names anew. */
+  look(): void { if (!this.away) { this.sampleVisibleRealms(); this.schedule(); } }
+
+  private away = false;
+  /** While time moves only the seas are named, and nothing is read. */
+  hush(away: boolean): void {
+    this.away = away;
+    this.root.classList.toggle("is-away", away);
+    if (away) this.clearHover(); else this.look();
   }
 
   setEntities(entities: Entity[]): void {
@@ -283,7 +292,7 @@ export class OverlayEngine {
     this.clearHover();
     this.schedule();
   }
-  setSelectedKey(key: string | null): void { this.selectedKey = key; this.schedule(); }
+  setSelectedKey(key: string | null): void { this.selectedKey = key; this.root.classList.toggle("has-chosen", key?.startsWith("L:") ?? false); this.schedule(); }
 
   setPin(pin: { name: string; lng: number; lat: number } | null): void {
     if (pin === this.pin) return;
@@ -324,7 +333,7 @@ export class OverlayEngine {
    */
   private sampleVisibleRealms(): void {
     const map = this.map;
-    if (!map || !map.getLayer || !map.getLayer("polity-fill")) {
+    if (!map || statesOf(map) === null) {
       this.visibleSov = []; this.visibleSub = []; this.visiblePeople = []; return;
     }
     const canvas = map.getCanvas();
@@ -378,7 +387,7 @@ export class OverlayEngine {
     }
 
     // room for the whole name, and not under the year or the corners
-    const roomy = (x: number, y: number) => x > 110 && x < vw - 110 && y > 50 && y < vh - 130;
+    const roomy = (x: number, y: number) => x > 110 && x < vw - 110 && y > 50 && y < vh - 150;
     /** The spot really held by the state that is nearest the middle of all of them, so never in the sea between them. */
     const middle = (cells: [number, number][]) => {
       const mx = cells.reduce((s, c) => s + c[0], 0) / cells.length, my = cells.reduce((s, c) => s + c[1], 0) / cells.length;
@@ -453,7 +462,7 @@ export class OverlayEngine {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
-      this.render();
+      if (this.away) this.drawSeas([]); else this.render();
     });
   }
 
@@ -665,6 +674,8 @@ export class OverlayEngine {
       if (isLabel) labelCount++; else markerCount++;
     }
 
+    this.drawSeas(placed);
+
     // 3. put it on the page. Nothing pops: what is new comes in slowly, and what
     //    has to go fades where it stands before it is taken away.
     const keep = new Set<string>(), now = performance.now();
@@ -702,6 +713,22 @@ export class OverlayEngine {
       this.put(n.el, { ...n.item, x: at.x, y: at.y }, 0);
     }
     if (fading) { window.clearTimeout(this.sweep); this.sweep = window.setTimeout(() => this.schedule(), GONE + 30); }
+  }
+
+  /** The seas give way to every other name. */
+  private drawSeas(placed: Placed[]): void {
+    const zoom = this.map.getZoom();
+    for (const { el, at: [, lng, lat], w, h } of this.seas) {
+      const o = zoom > 6 || !this.layers.labels ? 0 : Math.min(1, (face(this.map, lng, lat) - 0.5) / 0.14) * 0.9;
+      let on = o > 0;
+      if (on) {
+        const { x, y } = this.map.project([lng, lat]);
+        const over = (l: number, t: number, r: number, b: number) => x - w / 2 < r && x + w / 2 > l && y - h / 2 < b && y + h / 2 > t;
+        on = !this.covers.some((q) => over(q.l, q.t, q.r, q.b)) && !placed.some((q) => over(q.x + q.ox - q.w / 2, q.y + q.oy - q.h / 2, q.x + q.ox + q.w / 2, q.y + q.oy + q.h / 2));
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+      el.style.opacity = on ? o.toFixed(2) : "0";
+    }
   }
 
   /** Puts a mark where it belongs. Towards the edge of the globe it gets fainter, and is gone before it could hang over the rim. */

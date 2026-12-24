@@ -18,8 +18,6 @@ interface Mem {
   birth?: number;
   /** stories read to the end */
   told?: string[];
-  /** has dragged the year, so the hint under it can go */
-  travelled?: boolean;
   sound: boolean;
 }
 

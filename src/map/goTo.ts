@@ -39,7 +39,7 @@ export async function goToState(s: State): Promise<void> {
     kind: "polity", name: String(f.properties!.__name ?? s.name), group: whole.group, color: whole.color, tier: whole.tier, area: whole.area, ...spot,
     subjectTo: f.properties!.SUBJECTO ? String(f.properties!.SUBJECTO) : undefined, snapshotYear: snap.year,
   });
-  mapController.framePolity({ ...whole, ...spot, area: own ? whole.area : s.km2 / 12_000 });
+  mapController.framePolity(own ? whole : { ...spot, area: s.km2 / 12_000 });
 }
 
 /** Open a present-day town, in the year already on screen. */

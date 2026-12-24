@@ -1,0 +1,7 @@
+[
+  {"name": "Pong Dam lake", "at": [76.03, 31.99], "from": 1974, "why": "Made by the Pong Dam on the Beas, finished on 30 June 1974.", "source": "https://www.tribuneindia.com/2003/20030712/windows/main5.htm"},
+  {"name": "Salton Sea", "from": 1905, "why": "The Colorado River broke through an irrigation canal in 1905 and filled it.", "source": "https://www.usgs.gov/media/images/looking-south-salton-sea"},
+  {"name": "IJsselmeer", "from": 1170, "why": "Water since the flood of 1170, as the Zuiderzee. The dam of 1932 made the lake of today.", "source": "https://en.wikipedia.org/wiki/Zuiderzee"},
+  {"name": "Lake Argyle", "from": 1972, "why": "Made by the Ord River Dam, though Wikidata calls it only a lake. The year is Natural Earth's.", "source": "https://en.wikipedia.org/wiki/Lake_Argyle"},
+  {"name": "Lake Hume", "from": 1936, "why": "Made by the Hume Dam, though Wikidata calls it only a lake. The year is Natural Earth's.", "source": "https://en.wikipedia.org/wiki/Lake_Hume"}
+]

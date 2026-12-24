@@ -2,14 +2,15 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import { onGlobe } from "../map/frame";
 import { pickAt } from "../map/pick";
-import { baseStyle, showChosen, stateUnder } from "../map/mapStyle";
+import { baseStyle, dress } from "../map/mapStyle";
+import { GlobeLayer } from "../map/globe/layer";
+import { setStates, statesOf, stateUnder } from "../map/world";
 import { bringInTerrain } from "../map/terrain";
-import { BorderPainter } from "../map/draw";
-import { GroundPainter, peoplesUnder } from "../map/ground";
+import { GroundPainter, partFor, peoplesUnder } from "../map/ground";
 import { loadSnapshot } from "../map/borders";
 import { OverlayEngine } from "../map/overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
-import { mapController } from "../map/HistoricalMap";
+import { mapController, pictures } from "../map/HistoricalMap";
 import { store, useAtlas, select } from "../app/store";
 import { Icon } from "../design/icons";
 import { formatYear } from "../util";
@@ -21,7 +22,7 @@ const MAX_SPLIT = 0.94;
 interface Held { name: string; group: string; color: string }
 
 function polityAt(m: maplibregl.Map, lngLat: maplibregl.LngLat): Held | null {
-  if (!m.getLayer("polity-fill")) return null;
+  if (statesOf(m) === null) return null;
   const f = stateUnder(m, m.project(lngLat));
   if (!f) {
     const p = peoplesUnder(m, m.project(lngLat))[0];
@@ -101,7 +102,7 @@ function Split() {
 
     // --- the readout: what each year holds under the cursor, wherever it is ---
     const readout = (ev: maplibregl.MapMouseEvent) => {
-      if (!map.getSource("borders") || !map.isSourceLoaded("borders") || host.style.opacity !== "1") return;
+      if (statesOf(map) === null || host.style.opacity !== "1") return;
       const left = polityAt(a, ev.lngLat);
       const right = polityAt(map, ev.lngLat);
       if (!left && !right) { store.set({ hover: null }); return; }
@@ -176,49 +177,54 @@ function Split() {
     seam?.addEventListener("keydown", key);
 
     // --- the right-hand year's borders ---
-    const painter = new BorderPainter(map);
-    bringInTerrain(map);
+    const light = bringInTerrain(map);
     const ground = new GroundPainter(map);
+    let globe: GlobeLayer | null = null;
     let asked = 0;
     const applyYear = async (year: number) => {
       const mine = ++asked;
       overlay.setYear(year);
       void ground.show(year);
-      const manifest = await loadManifest();
+      const [manifest, peoples] = await Promise.all([loadManifest(), partFor("peoples", year).catch(() => undefined)]);
       const snap = nearestSnapshot(manifest, year);
-      if (snap.year === shown.current) return;
-      const drawn = await loadSnapshot(snap.file);
-      if (mine !== asked || !painter.show(snap.file, drawn)) return;
+      if (mine !== asked) return;
+      globe?.show({ year, file: snap.file, peoples: peoples && `data/${peoples}` });
+      const { fc, polities } = await loadSnapshot(snap.file);
+      if (mine !== asked) return;
       shown.current = snap.year;
-      overlay.setPolities(drawn.polities);
-      // the first time, wait for the borders: bare land would look like a year with nobody in it
-      const since = performance.now();
-      const reveal = () => {
-        if (map.isSourceLoaded("borders") || performance.now() - since > 4000) { host.style.opacity = "1"; return; }
-        window.setTimeout(reveal, 60);
-      };
-      reveal();
+      setStates(map, fc, year);
+      overlay.setPolities(polities);
     };
 
-    const light = () => {
+    const choose = () => {
       const x = store.get().selection;
-      showChosen(map, { group: x?.kind === "polity" ? x.group : undefined, people: x?.kind === "people" ? x.people.name : undefined });
+      globe?.choose({ group: x?.kind === "polity" ? x.group : undefined, people: x?.kind === "people" ? x.people.name : undefined });
     };
     let lastChosen = store.get().selection;
     let lastCompare = store.get().compareYear;
+    let atlas = store.get().atlas;
     const unsub = store.subscribe(() => {
       const s = store.get();
-      if (s.selection !== lastChosen) { lastChosen = s.selection; if (map.getLayer("polity-fill")) light(); }
+      if (s.selection !== lastChosen) { lastChosen = s.selection; choose(); }
+      if (s.atlas !== atlas) { atlas = s.atlas; globe?.wear(atlas); dress(map, atlas); light(atlas); }
       if (s.compareYear !== null && s.compareYear !== lastCompare) {
         lastCompare = s.compareYear;
         void applyYear(s.compareYear);
       }
     });
 
-    map.once("style.load", () => {
+    const styled = new Promise<void>((done) => map.once("style.load", () => done()));
+    void Promise.all([styled, pictures()]).then(([, p]) => {
+      if (mapRef.current !== map) return;
+      // the first time, wait for the borders: bare land would look like a year with nobody in it
+      globe = new GlobeLayer(p, false, { shown: () => { host.style.opacity = "1"; overlay.look(); } });
+      globe.failed = () => { host.style.opacity = "1"; };
+      globe.wear(atlas); dress(map, atlas); light(atlas);
+      map.addLayer(globe, map.getStyle().layers[0]?.id);
+      choose();
       overlay.setEntities(store.get().entities);
       void applyYear(store.get().compareYear ?? store.get().year);
-    });
+    }).catch(() => store.set({ fault: "borders" }));
 
     return () => {
       unsub();

@@ -86,6 +86,8 @@ export interface PolitySummary {
    * India, which would otherwise place the United Kingdom in South Asia.
    */
   hasHome: boolean;
+  /** the middle of all its own land, which may lie in the sea */
+  mid?: [number, number];
 }
 
 export interface PolitySelection {

@@ -1,7 +1,6 @@
 import { useEffect, type RefObject } from "react";
+import { PHONE } from "../map/frame";
 
-/** The phone held upright, where a panel is a sheet at the bottom. The same line as in index.css. */
-const PHONE = "(max-width: 700px)";
 
 /**
  * Lets a finger pull a sheet up to nearly the whole screen, back to half, or away.

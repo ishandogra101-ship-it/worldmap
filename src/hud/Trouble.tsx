@@ -28,26 +28,22 @@ function Card({ fault }: { fault: Fault }) {
   );
 }
 
-/** What went wrong, in plain words, with a way out. */
+/** What went wrong, in plain words, with a way out. Before the first picture, a line that fills. */
 export function Trouble() {
-  const fault = useAtlas((s) => s.fault);
-  const loading = useAtlas((s) => s.loadingMap);
-  const attempt = useAtlas((s) => s.attempt);
-  const [slow, setSlow] = useState(false);
+  const fault = useAtlas((s) => s.fault), loading = useAtlas((s) => s.loadingMap), attempt = useAtlas((s) => s.attempt), loaded = useAtlas((s) => s.loaded);
+  const [slow, setSlow] = useState(false), [away, setAway] = useState(false);
   useEffect(() => {
     setSlow(false);
-    if (!loading) return;
-    const t = window.setTimeout(() => setSlow(true), 12_000);
+    const t = window.setTimeout(() => (loading ? setSlow(true) : setAway(true)), loading ? 12_000 : 900);
     return () => window.clearTimeout(t);
   }, [loading, attempt]);
 
   if (fault) return <Card fault={fault} />;
-  if (!loading) return null;
+  if (away) return null;
   return (
-    <div className="boot" role="status" aria-live="polite">
-      <span className="boot__pulse" />
-      <span className="boot__text">{slow ? "Still loading. The connection may be slow." : "Drawing the world"}</span>
-      {slow && <button className="btn" onClick={reload}>Try again</button>}
+    <div className={`boot ${loading ? "" : "is-done"}`} role="status" aria-label="Loading">
+      <span className="boot__line"><i style={{ width: `${Math.round(loaded * 100)}%` }} /></span>
+      {loading && slow && <><p>Still loading. The connection may be slow.</p><button className="btn" onClick={reload}>Try again</button></>}
     </div>
   );
 }

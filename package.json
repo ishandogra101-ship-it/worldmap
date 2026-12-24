@@ -15,7 +15,10 @@
     "facts:check": "node scripts/facts/check.mjs && node scripts/facts/check-people.mjs && node scripts/facts/check-sky.mjs"
   },
   "dependencies": {
+    "@mapbox/vector-tile": "^2.0.5",
+    "earcut": "^3.3.0",
     "maplibre-gl": "^5.24.2",
+    "pbf": "^4.0.2",
     "pmtiles": "^4.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

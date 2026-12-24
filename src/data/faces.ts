@@ -5,6 +5,9 @@ import { getJson, keep } from "./fetch";
 let faces: Record<string, [number, number, number]> = {};
 export const loadFaces = keep(async () => { faces = await getJson<typeof faces>("portraits/faces.json"); });
 
+/** Whether there is a portrait with a face in it. */
+export const hasFace = (id: string) => `${id}.jpg` in faces;
+
 /** The one-round version carries its small portraits in two files, because it may not have hundreds of them. */
 let pack = new Map<string, string>();
 export async function loadPack(): Promise<void> {

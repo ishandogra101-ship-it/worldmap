@@ -6,6 +6,7 @@ import type { Topology, GeometryCollection } from "topojson-specification";
 import { getJson } from "../data/fetch";
 import { colorForPeople, loadColours } from "./palette";
 import { SITE_ZOOM } from "./mapStyle";
+import { homelandsUnder, setPeoples } from "./world";
 import type { PeopleInfo, SiteInfo, Selection } from "../types";
 
 /**
@@ -33,7 +34,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
 
 const json = once((file: string) => getJson<any>(`data/${file}`));
 
-async function partFor(kind: "peoples" | "sites", year: number): Promise<string | undefined> {
+export async function partFor(kind: "peoples" | "sites", year: number): Promise<string | undefined> {
   const parts = (await json(`${kind}/index.json`)) as Part[];
   return parts.find((p) => p.from <= year && year <= p.to)?.file;
 }
@@ -84,7 +85,7 @@ export class GroundPainter {
     const seq = ++this.seq;
     const [peoples, sites] = await Promise.all([loadPeoples(year).catch(() => EMPTY), loadSites(year).catch(() => EMPTY)]);
     if (seq !== this.seq) return;
-    (this.map.getSource("peoples") as maplibregl.GeoJSONSource | undefined)?.setData(peoples);
+    setPeoples(this.map, peoples);
     (this.map.getSource("sites") as maplibregl.GeoJSONSource | undefined)?.setData(sites);
     this.done();
   }
@@ -109,13 +110,9 @@ export function shortName(p: PeopleInfo): string {
 
 /** Every homeland at a point, smallest first: the most particular answer leads. */
 export function peoplesUnder(map: maplibregl.Map, point: PointLike): PeopleInfo[] {
-  if (!map.getLayer("people-fill")) return [];
-  const hits = map.queryRenderedFeatures(point, { layers: ["sea", "people-fill", "people-broad"] });
-  if (!hits.length || hits[0].layer.id === "sea") return [];
   const out = new Map<string, PeopleInfo>();
-  for (const h of hits) {
-    if (h.layer.id === "sea") continue;
-    const p = peopleFrom(h.properties);
+  for (const f of homelandsUnder(map, point)) {
+    const p = peopleFrom(f.properties as Record<string, unknown>);
     out.set(`${p.name}|${p.from}`, p);
   }
   return [...out.values()].sort((a, b) => Number(a.kind === "broad") - Number(b.kind === "broad") || a.km2 - b.km2);

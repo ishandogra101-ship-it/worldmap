@@ -2,22 +2,26 @@ import { loadFor, lostSome } from "../data/entities";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { baseStyle, LAYER_IDS, NO_MATCH, showChosen, stateUnder } from "./mapStyle";
+import { baseStyle, dress } from "./mapStyle";
 import { between, homeZoom, onGlobe, padding } from "./frame";
-import { GroundPainter, peoplesUnder, siteUnder } from "./ground";
+import { GroundPainter, partFor, peoplesUnder, siteUnder } from "./ground";
+import { GlobeLayer } from "./globe/layer";
+import { loadPictures } from "./globe/baked";
+import { readCoast, setStates, stateNames, statesOf, stateUnder } from "./world";
 import { storyById } from "../data/stories";
 import { pickAt } from "./pick";
-import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
 import { OverlayEngine, onMap } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { store, select } from "../app/store";
+import { clock } from "../timeline/clock";
+import { holdTime } from "../timeline/hand";
 import { peopleKind } from "./kinds";
 import { goHere } from "../here/go";
-import { Fader } from "./fade";
 import { spin } from "./spin";
 import { bringInTerrain } from "./terrain";
 import { spanYears, still } from "../util";
+import { keep } from "../data/fetch";
 import type { Entity, PolitySummary } from "../types";
 
 /** Once the page has put its panels where they belong. */
@@ -27,6 +31,7 @@ const settled = (f: () => void) => requestAnimationFrame(() => requestAnimationF
 export const mapController = {
   map: null as maplibregl.Map | null,
   overlay: null as OverlayEngine | null,
+  globe: null as GlobeLayer | null,
   /** counts the moves asked for, so that making room for a panel never interrupts one */
   moves: 0,
   flyTo(lng: number, lat: number, zoom?: number, atOnce = false) {
@@ -58,15 +63,13 @@ export const mapController = {
     const to: [number, number] = [lng, far ? Math.max(-35, Math.min(42, lat)) : onMap(lat)];
     m.easeTo({ center: to, ...(far ? { zoom: homeZoom(to[1]) } : {}), duration: still() ? 0 : ms, essential: true });
   },
-  /** the year whose borders were last handed to the map */
-  drawn: null as number | null,
-  /** Resolves once the year on screen is really on the map. Gives up after four seconds. */
+  /** Resolves once the year on screen is really on the globe. Gives up after four seconds. */
   caughtUp(): Promise<void> {
     const since = performance.now();
     return new Promise((done) => {
       const look = () => {
-        const m = this.map;
-        if ((this.drawn === store.get().year && m?.getSource("borders") && m.isSourceLoaded("borders")) || performance.now() - since > 4000) done();
+        const y = store.get().year;
+        if ((this.globe?.holds(y) && !clock.moving && this.map && statesOf(this.map) === y) || performance.now() - since > 4000) done();
         else window.setTimeout(look, 60);
       };
       look();
@@ -93,14 +96,16 @@ export const mapController = {
   },
   /** Frame a state on its own land; its size gives a sensible zoom. */
   frameEntity(e: Entity) { if (!e.wide) this.flyTo(e.lng, e.lat, 4.6); },
-  framePolity(p: PolitySummary) {
+  framePolity(p: Pick<PolitySummary, "lng" | "lat" | "area" | "mid">) {
     const z = p.area > 400 ? 2.6 : p.area > 80 ? 3.6 : p.area > 12 ? 4.6 : 5.6;
-    this.flyTo(p.lng, p.lat, z);
+    this.flyTo(...(p.mid ?? [p.lng, p.lat]), z);
   },
 };
 
 /** Where the globe faces when nothing else says so. */
-const START: [number, number] = [58, 22];
+const START: [number, number] = [58, 20];
+/** The pictures of the prepared years, asked for as soon as the page opens. Both maps are painted from them. */
+export const pictures = keep(async () => { const p = await loadPictures((part) => store.set({ loaded: part })); readCoast(p.land); return p; });
 
 export default function HistoricalMap() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -127,6 +132,8 @@ export default function HistoricalMap() {
         dragRotate: false,
         pitchWithRotate: false,
         maxPitch: 0,
+        // the arrow keys belong to time. App.tsx turns the globe with shift
+        keyboard: false,
       });
     } catch (e) {
       console.error(e);
@@ -142,7 +149,8 @@ export default function HistoricalMap() {
     });
     mapRef.current = map;
     mapController.map = map;
-    (window as unknown as { __map?: maplibregl.Map }).__map = map;
+    // for the tests: what is on the globe, and where the clock is
+    Object.assign(window, { __map: map, __states: () => stateNames(map), __clock: clock });
     map.touchZoomRotate.disableRotation();
     map.scrollZoom.setWheelZoomRate(1 / 620);
     map.setPadding(padding());
@@ -152,7 +160,7 @@ export default function HistoricalMap() {
       // when the last piece awaited is one that failed, the map stops without ever saying that it is idle; one more frame makes it say so
       map.triggerRepaint();
     });
-    bringInTerrain(map);
+    const light = bringInTerrain(map);
     let rest: (() => void) | null = null;
 
     const overlay = new OverlayEngine(map, {
@@ -172,6 +180,11 @@ export default function HistoricalMap() {
 
     map.on("zoom", () => store.set({ zoom: map.getZoom() }));
 
+    // the room around the globe belongs to time
+    const letGo = holdTime(ref.current, clock, {
+      free: (x, y) => !store.get().sky && !onGlobe(map, [x, y]),
+      begin: () => store.set({ playing: false, opening: false }),
+    });
     let clicks = 0;
     map.on("click", (ev) => {
       const click = ++clicks;
@@ -184,16 +197,13 @@ export default function HistoricalMap() {
     const unhover = () => {
       hoverGroup = "";
       map.getCanvas().style.cursor = "";
-      if (map.getLayer("polity-hover")) {
-        map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
-        map.setFilter("people-hover", ["==", ["get", "N"], NO_MATCH]);
-      }
+      mapController.globe?.hover({});
       if (store.get().compareYear === null) store.set({ hover: null });
     };
     map.on("mousemove", (ev) => {
       if (store.get().sky) return;
-      if (!map.getLayer("polity-fill")) return;
-      if (!onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
+      if (statesOf(map) === null) return;
+      if (clock.moving || !onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
       const site = siteUnder(map, ev.point);
       const f = site ? null : stateUnder(map, ev.point);
       if (!f) {
@@ -203,8 +213,7 @@ export default function HistoricalMap() {
         if (key !== hoverGroup) {
           hoverGroup = key;
           map.getCanvas().style.cursor = "pointer";
-          map.setFilter("polity-hover", ["==", ["get", "__group"], NO_MATCH]);
-          map.setFilter("people-hover", ["==", ["get", "N"], people?.name ?? NO_MATCH]);
+          mapController.globe?.hover({ people: people?.name });
         }
         if (store.get().compareYear === null) {
           store.set({ hover: {
@@ -221,10 +230,7 @@ export default function HistoricalMap() {
       map.getCanvas().style.cursor = group ? "pointer" : "";
       if (group !== hoverGroup) {
         hoverGroup = group;
-        if (map.getLayer("polity-hover")) {
-          map.setFilter("polity-hover", ["==", ["get", "__group"], group || NO_MATCH]);
-          map.setFilter("people-hover", ["==", ["get", "N"], NO_MATCH]);
-        }
+        mapController.globe?.hover({ group: group || undefined });
       }
       if (group && store.get().compareYear === null) {
         store.set({
@@ -246,34 +252,14 @@ export default function HistoricalMap() {
     let lastSelection = s.selection;
 
     /**
-     * Swap the borders to the snapshot nearest this year.
-     *
-     * Every await here is a chance for the answer to arrive out of order, and
-     * it did. Scrubbing 1815 -> 1790 -> 1815 started a fetch for 1800 that
-     * landed after the one for 1815, so the map drew 1800 while the readout,
-     * the panel headers and the before-and-after rows all said 1815. The atlas
-     * was stating a year it was not showing, which is the one failure that
-     * makes every other fact on screen unsafe: the Sikh Empire appeared under a
-     * header reading "As drawn in 1815 CE" beside a note saying it is mapped
-     * only in 1800.
-     *
-     * Two rules fix it. A sequence token taken before the first await, so a
-     * superseded load cannot write anything. And shownSnapshot moves only once
-     * the geometry is actually on the map, so it always names what is drawn —
-     * previously it was set on intent, which let the early-return path keep
-     * re-asserting a year whose data had been overwritten.
+     * Everything that keeps to the year in the store: the true borders, the
+     * names, what can be tapped. Every await is a chance for an answer to come
+     * out of order, so each load takes a number first and a superseded one
+     * writes nothing.
      */
-    const painter = new BorderPainter(map);
-    const ground = new GroundPainter(map);
-    const fader = new Fader(map);
-    const showLayers = (on: typeof s.layers) => {
-      for (const [k, ids] of Object.entries(LAYER_IDS)) for (const id of ids) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on[k as keyof typeof LAYER_IDS] ? "visible" : "none");
-      }
-    };
-    let loadSeq = 0, drawnSeq = 0, drawnAt = 0;
-    // while the years run, a slow phone still shows the maps it manages to load on the way
-    const tooLate = (seq: number) => seq !== loadSeq && (seq < drawnSeq || performance.now() - drawnAt < 600);
+    const ground = new GroundPainter(map, () => overlay.look());
+    const showLayers = (on: typeof s.layers) => { if (map.getLayer("sites")) map.setLayoutProperty("sites", "visibility", on.sites ? "visible" : "none"); };
+    let loadSeq = 0;
     const applyYear = async (year: number) => {
       const seq = ++loadSeq;
       try {
@@ -287,44 +273,37 @@ export default function HistoricalMap() {
     const drawYear = async (year: number, seq: number) => {
       overlay.setYear(year);
       void ground.show(year);
-      const manifest = await loadManifest();
+      const [manifest, peoples] = await Promise.all([loadManifest(), partFor("peoples", year).catch(() => undefined)]);
       if (seq !== loadSeq) return;
       const snap = nearestSnapshot(manifest, year);
-      if (snap.year === shownSnapshot.current) {
-        mapController.drawn = year;
-        store.set({ snapshotYear: snap.year, loadingMap: false });
-        return;
-      }
-      const drawn = await loadSnapshot(snap.file);
-      const { polities } = drawn;
-      if (tooLate(seq)) return;
-      if (shownSnapshot.current !== null && !still()) await fader.hold();
-      if (tooLate(seq)) return;
-      // a map that is not ready takes nothing; its "style.load" asks for the year again
-      if (!painter.show(snap.file, drawn)) { fader.release(); return; }
-      drawnSeq = seq; drawnAt = performance.now();
+      mapController.globe?.show({ year, file: snap.file, peoples: peoples && `data/${peoples}` });
+      const { fc, polities } = await loadSnapshot(snap.file);
+      if (seq !== loadSeq) return;
       shownSnapshot.current = snap.year;
-      mapController.drawn = year;
-      fader.release();
+      setStates(map, fc, year);
       overlay.setPolities(polities);
-      store.set({ snapshotYear: snap.year, polities, loadingMap: false });
+      store.set({ snapshotYear: snap.year, polities });
     };
 
-    const light = () => {
+    // nothing is read while the clock is on its way: its picture of the time between is all that shows
+    const settle = () => { const y = store.get().year; if (y !== lastYear && mapController.globe) { lastYear = y; void applyYear(y); } };
+
+    const choose = () => {
       const sel = store.get().selection;
-      showChosen(map, { group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
+      mapController.globe?.choose({ group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
     };
     const sideOf = (x: typeof s) => (x.sky ? "sky" : x.selection || x.page ? "sheet" : x.story ? "story" : "");
     let side = sideOf(s);
     let lastAttempt = s.attempt;
     let lastCover = "";
     let lastTold = "";
+    let atlas = s.atlas;
     const unsub = store.subscribe(() => {
       const st = store.get();
       const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.page}|${st.here?.at}`;
       if (cover !== lastCover) { lastCover = cover; overlay.refresh(); }
       if (st.attempt !== lastAttempt) { lastAttempt = st.attempt; void applyYear(st.year); }
-      if (st.year !== lastYear) { lastYear = st.year; void applyYear(st.year); }
+      if (!clock.moving) settle();
       if (st.layers !== lastLayers) {
         lastLayers = st.layers;
         overlay.setLayers(st.layers);
@@ -333,7 +312,7 @@ export default function HistoricalMap() {
       if (st.selection !== lastSelection) {
         lastSelection = st.selection;
         const sel = st.selection;
-        light();
+        choose();
         if (!st.story) overlay.setPin(sel?.kind === "place" ? sel : null);
         overlay.setSelectedKey(
           sel
@@ -354,6 +333,7 @@ export default function HistoricalMap() {
         if (st.compareYear === null) overlay.setLabelsOnly(!!stop);
         overlay.setPin(stop ? { name: stop.place ?? "", lng: stop.lng, lat: stop.lat } : null);
       }
+      if (st.atlas !== atlas) { atlas = st.atlas; mapController.globe?.wear(atlas); dress(map, atlas); light(atlas); }
       if (!st.opening && rest) { rest(); rest = null; }
       if (sideOf(st) !== side) { side = sideOf(st); mapController.makeRoom(); }
     });
@@ -361,24 +341,43 @@ export default function HistoricalMap() {
     const onResize = () => { map.resize(); mapController.makeRoom(); };
     window.addEventListener("resize", onResize);
 
-    // not "load": that one also waits for the terrain and the rivers, which are not ours and may be slow or missing
-    map.once("style.load", () => {
-      light();
-      overlay.setEntities(store.get().entities);
-      void applyYear(store.get().year);
-      if (store.get().opening) rest = spin(map);
+    // the globe follows the clock, and names stand back while it moves
+    let away = false;
+    const unclock = clock.listen((c) => {
+      mapController.globe?.at(c.pos, c.moving);
+      if (c.moving !== away) { away = c.moving; overlay.hush(away); if (away) unhover(); else window.setTimeout(() => { if (!clock.moving) settle(); }); }
     });
+
+    // not "load": that one also waits for the terrain and the rivers, which are not ours and may be slow or missing
+    const styled = new Promise<void>((done) => map.once("style.load", () => done()));
+    void Promise.all([styled, pictures()]).then(([, p]) => {
+      if (mapRef.current !== map) return;
+      const globe = new GlobeLayer(p, true, { shown: () => { if (store.get().loadingMap) store.set({ loadingMap: false }); overlay.look(); } });
+      globe.failed = (e) => { console.error(e); store.set({ fault: "borders", loadingMap: false, playing: false }); };
+      mapController.globe = globe;
+      globe.at(clock.pos, clock.moving);
+      const st = store.get();
+      globe.wear(st.atlas); dress(map, st.atlas); light(st.atlas);
+      map.addLayer(globe, map.getStyle().layers[0]?.id);
+      showLayers(st.layers);
+      choose();
+      overlay.setEntities(st.entities);
+      settle();
+      if (st.opening) rest = spin(map);
+    }).catch((e) => { console.error(e); store.set({ fault: "borders", loadingMap: false }); });
 
     return () => {
       unsub();
+      unclock();
+      letGo();
       rest?.();
-      fader.destroy();
       window.removeEventListener("resize", onResize);
       overlay.destroy();
       map.remove();
       mapRef.current = null;
       mapController.map = null;
       mapController.overlay = null;
+      mapController.globe = null;
     };
   }, []);
 
@@ -390,6 +389,7 @@ export default function HistoricalMap() {
       timer = window.setTimeout(async () => {
         const map = mapRef.current;
         if (!map) return;
+        if (clock.moving) { ask(); return; }
         const b = map.getBounds(), st = store.get(), mine = ++asked;
         const years = st.compareYear === null ? [st.year] : [st.year, st.compareYear];
         const list = await loadFor(years, { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth(), zoom: map.getZoom() });
