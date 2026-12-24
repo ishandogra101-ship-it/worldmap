@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three looks for the atlas</title>
+<meta name="claude:search" content="Three trial designs for an interactive history globe. Switch between a satellite Earth, a painted globe under a Renaissance star ceiling, and a globe under a full-screen painting. Spin the globe, tap a country, open a person, and jump between 1492 and 1969.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="looks.css">
+</head>
+<body data-look="1" data-year="1492" data-view="open">
+<nav class="pick" aria-label="Choose a look">
+  <button data-go="1">1 <b>From space</b></button><button data-go="2">2 <b>Painted sky</b></button><button data-go="3">3 <b>Big picture</b></button>
+  <button class="who-made">Credits</button>
+</nav>
+<main>
+  <div class="sky" aria-hidden="true"></div>
+  <div id="map" role="application" aria-label="Globe. Drag to spin, tap a place to see who held it"></div>
+  <div class="ground" aria-hidden="true"></div>
+  <header><span class="brand"></span><button class="ask">What was here?</button></header>
+  <section class="tale"><p class="year" aria-live="polite"></p><h1></h1><button class="go"></button><a class="src" target="_blank" rel="noopener">Source</a></section>
+  <div class="zoom"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="0" aria-label="Back to the whole world"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button></div>
+  <div class="line"><div class="track"></div></div>
+  <aside class="place" hidden aria-live="polite"></aside>
+  <article class="person" hidden tabindex="-1" aria-labelledby="who">
+    <figure><img alt=""></figure>
+    <div class="words">
+      <button class="back">Back</button>
+      <h2 id="who"></h2><p class="why"></p><p class="fact"></p><a class="src" target="_blank" rel="noopener">Source</a>
+      <button class="next">What happened next</button>
+      <p class="credit"></p>
+    </div>
+  </article>
+  <p class="wait">Drawing the world</p>
+</main>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
