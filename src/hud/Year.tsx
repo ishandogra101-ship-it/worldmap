@@ -117,36 +117,40 @@ function Dial({ clock, side }: { clock: Clock; side: Side }) {
   useEffect(() => {
     const el = ref.current, g = el?.getContext("2d");
     if (!el || !g) return;
-    let w = 0, pos = 0, ink = "", hit = "", drawn = 0;
+    let w = 0, pos = 0, ink = "", hit = "", halo = "", drawn = 0;
     const size = () => {
       const d = Math.min(2, window.devicePixelRatio || 1);
       w = el.clientWidth;
       el.width = Math.round(w * d); el.height = H * d;
       g.setTransform(d, 0, 0, d, 0, 0);
       const c = getComputedStyle(el);
-      ink = c.getPropertyValue("--ink").trim(); hit = c.getPropertyValue("--hit").trim();
+      ink = c.getPropertyValue("--ink").trim(); hit = c.getPropertyValue("--hit").trim(); halo = c.getPropertyValue("--halo").trim();
       draw();
     };
     const draw = () => {
       const G = gap(), fade = (x: number) => Math.max(0, 1 - Math.abs((x - w / 2) / (w / 2)) ** 2.4);
       g.clearRect(0, 0, w, H);
       g.textAlign = "center"; g.lineCap = "round"; g.font = "500 13.5px Geist, system-ui, sans-serif";
-      g.strokeStyle = g.fillStyle = ink; g.lineWidth = 1.6;
+      g.lineJoin = "round"; g.fillStyle = ink;
+      // a line, and round it a little of the ground colour, so that it reads over desert and snow too
+      const line = (x: number, y: number, long: number, colour: string, wide: number, seen: number) => {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + long);
+        g.globalAlpha = seen * 0.5; g.strokeStyle = halo; g.lineWidth = wide + 3; g.stroke();
+        g.globalAlpha = seen; g.strokeStyle = colour; g.lineWidth = wide; g.stroke();
+      };
       for (const [t, y] of TICKS) {
         const x = w / 2 + (t - pos) * G;
         if (x < 0 || x > w) continue;
         const near = Math.exp(-(((x - w / 2) / 26) ** 2)), big = y % 100 === 0 || y === 1;
-        g.globalAlpha = Math.min(1, fade(x) * (big ? 0.75 : 0.34) + near * 0.2);
-        g.beginPath(); g.moveTo(x, 8); g.lineTo(x, 8 + (big ? 15 : 8) + near * 5); g.stroke();
+        line(x, 8, (big ? 15 : 8) + near * 5, ink, 1.6, Math.min(1, fade(x) * (big ? 0.85 : 0.45) + near * 0.2));
       }
       for (const [t, l] of NAMED) {
         const x = w / 2 + (t - pos) * G;
         if (x < 14 || x > w - 14) continue;
-        g.globalAlpha = fade(x) * 0.82;
-        g.fillText(l, x, 48);
+        g.globalAlpha = fade(x) * 0.6; g.strokeStyle = halo; g.lineWidth = 4; g.strokeText(l, x, 48);
+        g.globalAlpha = fade(x) * 0.9; g.fillText(l, x, 48);
       }
-      g.globalAlpha = 1; g.strokeStyle = hit; g.lineWidth = 2.6;
-      g.beginPath(); g.moveTo(w / 2, 4); g.lineTo(w / 2, 30); g.stroke();
+      line(w / 2, 4, 26, hit, 2.6, 1);
     };
     size();
     const look = new ResizeObserver(size);

@@ -3,7 +3,7 @@ import { openPage, select, setYear, startStory, store, toggleLayer, useAtlas } f
 import { loadCover, peopleIn, type Cover } from "../data/entities";
 import { picOf, STORIES } from "../data/stories";
 import { mapController } from "../map/HistoricalMap";
-import { aliveIn, formatYear, lifeText, seenFrom, spanText } from "../util";
+import { aliveIn, formatYear, lifeText, spanText, wasIn } from "../util";
 import type { Entity, LayerId, PolitySummary } from "../types";
 import { SOUNDS } from "../app/sound";
 import { ageOf } from "../look/ages";
@@ -51,7 +51,7 @@ function YearPage() {
   const states = useMemo(() => [...polities].sort((a, b) => b.area - a.area), [polities]);
   const { rulers, people, events } = useMemo(() => {
     const best = (l: Entity[]) => l.sort((a, b) => b.prominence - a.prominence);
-    const there = entities.filter((e) => seenFrom(e) <= year && year <= e.endYear);
+    const there = entities.filter((e) => wasIn(e, year));
     const ruling = there.filter((e) => e.kind === "ruler"), base = (e: Entity) => e.id.split("#")[0], seen = new Set(ruling.map(base));
     // alive: the figures, and those who had not ruled yet or no longer did
     const others = entities.filter((e) => e.kind === "ruler" && aliveIn(e, year) && !seen.has(base(e)) && !!seen.add(base(e)));
@@ -77,7 +77,7 @@ function YearPage() {
       <h3 className="page__h">What the map shows</h3>
       <ul className="key">
         <li><i className="chip" style={{ background: "#c4533c" }} />A state. Each one keeps its own colour.</li>
-        <li><i className="chip" style={{ background: "#6b5c42" }} />A people, not a state. Its name is in slanted letters.</li>
+        <li><i className="chip" style={{ background: "#6b5c42" }} />A people, not a state. Its name is written lighter.</li>
         <li><i className="chip chip--soft" />Colours that melt into each other: the border is only roughly known.</li>
         <li><i className="chip chip--site" />A yellow dot, close in: a place dated by radiocarbon.</li>
         <li><i className="chip" style={{ background: "#35352a" }} />Bare land: no source. Tap it to see why.</li>

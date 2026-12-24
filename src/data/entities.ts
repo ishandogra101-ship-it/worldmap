@@ -9,7 +9,7 @@ import { loadFaces } from "./faces";
  * split by period, and within a period by area, so a phone never downloads the
  * hundreds of thousands of records it is not looking at.
  */
-interface Period { from: number; to: number; cells: [number, number, number, number][] }
+export interface Period { from: number; to: number; cells: [number, number, number, number][] }
 export interface View { west: number; south: number; east: number; north: number; zoom: number }
 
 /** Below this zoom the best known of the period fill the screen on their own. */
@@ -65,7 +65,7 @@ function merged(): Entity[] {
 }
 
 let index: Promise<Period[]> | null = null;
-const periods = () => (index ??= json<Period[]>("data/time/index.json", []).then((l) => { if (!l.length) index = null; return l; }));
+export const periods = () => (index ??= json<Period[]>("data/time/index.json", []).then((l) => { if (!l.length) index = null; return l; }));
 
 function file(key: string): Promise<Entity[]> {
   let p = files.get(key);

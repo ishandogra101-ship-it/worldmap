@@ -63,6 +63,7 @@ function Split() {
       maxZoom: 9,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       attributionControl: false,
+      keyboard: false,
       dragRotate: false,
       pitchWithRotate: false,
       maxPitch: 0,

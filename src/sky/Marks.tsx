@@ -1,3 +1,4 @@
+import { store } from "../app/store";
 import { useEffect } from "react";
 import maplibregl from "maplibre-gl";
 import type { Feature } from "geojson";
@@ -60,7 +61,7 @@ export default function Marks({ light, shown, guesses, over }: { light: At; show
       if (!map.isStyleLoaded() && !map.getLayer("sites")) { map.once("style.load", draw); return; }
       if (!map.getSource("sky-way")) {
         map.addSource("sky-way", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({ id: "sky-way", type: "line", source: "sky-way", layout: { "line-cap": "round" }, paint: { "line-color": "#fff6dc", "line-width": ["case", ["==", ["get", "last"], 1], 3, 1.5], "line-opacity": ["case", ["==", ["get", "last"], 1], 0.95, 0.4], "line-dasharray": [0.2, 2.2] } });
+        map.addLayer({ id: "sky-way", type: "line", source: "sky-way", layout: { "line-cap": "round" }, paint: { "line-color": store.get().atlas ? "#18222c" : "#ffffff", "line-width": ["case", ["==", ["get", "last"], 1], 3, 1.5], "line-opacity": ["case", ["==", ["get", "last"], 1], 0.95, 0.4], "line-dasharray": [0.2, 2.2] } });
       }
       const src = map.getSource("sky-way") as maplibregl.GeoJSONSource, quiet = window.matchMedia("(prefers-reduced-motion: reduce)").matches, since = performance.now(), wait = over ? 900 : 150, long = over ? 1500 : 900;
       const step = () => {

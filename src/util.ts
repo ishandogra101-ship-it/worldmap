@@ -61,20 +61,36 @@ export function spanYears(a: number, b: number): string {
 
 /** Somebody known only by the place they died was not standing there all their life. */
 export const seenFrom = (e: { startYear: number; endYear: number; placeRole?: string }) => (e.placeRole === "died" ? e.endYear : e.startYear);
-export const midYear = (e: { startYear: number; endYear: number; placeRole?: string }) => Math.round((seenFrom(e) + e.endYear) / 2);
+export const midYear = (e: { startYear: number; endYear: number; placeRole?: string; sure?: number[] }) => (e.sure?.length ? Math.round((e.sure[0] + e.sure[1]) / 2) : Math.round((seenFrom(e) + e.endYear) / 2)) || 1;
+/**
+ * Whether this belongs in one exact year. "15th century" does not say that
+ * somebody was alive in 1450, so with vague dates only the years that hold
+ * whichever way the dates fall count, and sometimes there are none.
+ */
+export function wasIn(e: { startYear: number; endYear: number; placeRole?: string; sure?: number[] }, year: number): boolean {
+  if (!e.sure) return seenFrom(e) <= year && year <= e.endYear;
+  return e.sure.length > 0 && e.sure[0] <= year && year <= e.sure[1] && (e.placeRole !== "died" || year === e.endYear);
+}
 
-interface Alive { kind: string; startYear: number; endYear: number; placeRole?: string; ongoing?: boolean; born?: number; died?: number; living?: boolean; lifeApprox?: boolean; lifeVague?: boolean }
+interface Alive { kind: string; sure?: number[]; startYear: number; endYear: number; placeRole?: string; ongoing?: boolean; born?: number; died?: number; living?: boolean; lifeApprox?: boolean; lifeVague?: boolean }
 /**
  * The years somebody was certainly alive, for every question of who lived at the
  * same time as whom. A ruler's own dates are a reign; where the birth or the
  * death is unknown, the reign is all that is certain.
  */
 export function lifeOf(e: Alive): { from: number; to: number } {
-  if (e.kind !== "ruler") return { from: e.startYear, to: e.endYear };
-  if (e.lifeVague) return { from: e.startYear, to: e.endYear };
+  if (e.kind !== "ruler" || e.lifeVague || e.lifeApprox) return e.sure ? { from: e.sure[0] ?? Infinity, to: e.sure[1] ?? -Infinity } : { from: e.startYear, to: e.endYear };
   return { from: e.born ?? e.startYear, to: e.died ?? (e.living ? MAX_YEAR : e.endYear) };
 }
 export const aliveIn = (e: Alive, year: number) => { const l = lifeOf(e); return l.from <= year && year <= l.to; };
+
+/** "aged 54", from the year of birth alone, so it can be one too many. Nothing when the birth is not known well enough. */
+export function ageIn(e: Alive & { approx?: boolean; vague?: boolean }, year: number): string {
+  const ruler = e.kind === "ruler", born = ruler ? e.born : e.startYear;
+  if (born === undefined || born > year || (ruler ? e.lifeVague : e.vague)) return "";
+  const n = year - born - (born < 0 && year > 0 ? 1 : 0);
+  return `${(ruler ? e.lifeApprox : e.approx) ? "about" : "aged"} ${n}`;
+}
 
 /** A ruler's birth and death in words, or nothing if neither is known. */
 export function lifeText(e: Alive): string | null {

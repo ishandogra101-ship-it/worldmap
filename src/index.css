@@ -144,7 +144,7 @@ ul, ol { list-style: none; padding: 0 }
 @keyframes come { from { opacity: 0 } }
 .sheet__bar { flex: none; display: flex; align-items: center; height: 52px; padding: 8px 10px 0 18px; color: var(--dim) }
 .sheet__bar > span { flex: 1 }
-.sheet__tool { min-width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-weight: 500 }
+.sheet__tool { min-width: 40px; padding: 0 9px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-weight: 500 }
 .sheet__tool:hover, .sheet__tool.is-on { color: var(--ink) }
 .sheet__tool svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .sheet__tool.is-on svg { fill: currentColor }
@@ -180,6 +180,8 @@ ul, ol { list-style: none; padding: 0 }
 .erow__name { flex: 1; min-width: 0; font-weight: 500; line-height: 1.3 }
 .erow__name small { display: block; font-size: 13.5px; font-weight: 400; color: var(--dim) }
 .erow__years { max-width: 45%; font-size: 14px; line-height: 1.3; color: var(--dim); text-align: right }
+.erow--none:hover { background: none } .erow--none .erow__name { font-weight: 400; color: var(--dim) }
+.linky { font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dim) }
 .erow .tinyface { width: 38px; height: 38px }
 .chip, .ba__swatch, .tip__swatch { display: inline-block; flex: none; width: 13px; height: 13px; border-radius: 50% }
 .page__more { min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim) }

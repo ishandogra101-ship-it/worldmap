@@ -1,6 +1,7 @@
 import { store, select, setYear, MAX_YEAR } from "../app/store";
+import { landsOf } from "../data/elsewhere";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
-import { loadSnapshot } from "./borders";
+import { loadSnapshot, namesOf } from "./borders";
 import { mapController } from "./HistoricalMap";
 import type { State, Town } from "../search/find";
 import type { Polygon, MultiPolygon } from "geojson";
@@ -17,29 +18,29 @@ function middle(g: Polygon | MultiPolygon): { lng: number; lat: number } {
   return best;
 }
 
+/** Opens a state that is on the map in this year, and turns the globe to it. False when it is not there. */
+export async function showState(name: string, year: number): Promise<boolean> {
+  const snap = nearestSnapshot(await loadManifest(), year);
+  const { fc, byGroup } = await loadSnapshot(snap.file);
+  const names = namesOf(fc, name), f = fc.features.find((x) => names.has(x.properties?.NAME)), whole = f && byGroup.get(String(f.properties!.__group));
+  if (!f || !whole) return false;
+  const p = f.properties!, own = name === whole.name;
+  const spot = own ? { lng: whole.lng, lat: whole.lat } : middle(f.geometry as Polygon | MultiPolygon);
+  if (year !== store.get().compareYear) setYear(year);
+  select({
+    kind: "polity", name, group: whole.group, color: whole.color, tier: whole.tier, area: whole.area, ...spot,
+    subjectTo: p.SUBJECTO ? String(p.SUBJECTO) : undefined, partOf: p.PARTOF ? String(p.PARTOF) : undefined, snapshotYear: snap.year,
+  });
+  mapController.framePolity(own ? whole : { ...spot, area: landsOf(fc).find((l) => l.name === name)?.size ?? 40 });
+  return true;
+}
+
 /** Open a state. The year only moves if the state is not on the map in the year shown. */
 export async function goToState(s: State): Promise<void> {
   const now = store.get().year;
   const year = now >= s.from && now <= s.to ? now : s.to >= MAX_YEAR ? MAX_YEAR : s.peak;
-  const show = async (y: number) => {
-    const snap = nearestSnapshot(await loadManifest(), y);
-    const { fc, byGroup } = await loadSnapshot(snap.file);
-    const f = fc.features.find((x) => x.properties?.NAME === s.name);
-    return f ? { f, snap, whole: byGroup.get(String(f.properties!.__group)) } : null;
-  };
   // some states leave the map for a while and come back
-  let at = year, got = await show(at);
-  if (!got && at !== s.peak) { at = s.peak; got = await show(at); }
-  if (!got?.whole) return;
-  const { f, snap, whole } = got, here = middle(f.geometry as Polygon | MultiPolygon);
-  const own = f.properties!.NAME === whole.name;
-  const spot = own ? { lng: whole.lng, lat: whole.lat } : here;
-  setYear(at);
-  select({
-    kind: "polity", name: String(f.properties!.__name ?? s.name), group: whole.group, color: whole.color, tier: whole.tier, area: whole.area, ...spot,
-    subjectTo: f.properties!.SUBJECTO ? String(f.properties!.SUBJECTO) : undefined, snapshotYear: snap.year,
-  });
-  mapController.framePolity(own ? whole : { ...spot, area: s.km2 / 12_000 });
+  if (!(await showState(s.name, year)) && year !== s.peak) await showState(s.name, s.peak);
 }
 
 /** Open a present-day town, in the year already on screen. */

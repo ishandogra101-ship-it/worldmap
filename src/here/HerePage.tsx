@@ -92,7 +92,7 @@ function Spot() {
         ))}
       </ol>
       <p className="page__fine">
-        This reads our own map, so near an old border it can be off by some kilometres. Where no state is recorded we show the people, in slanted letters.
+        This reads our own map, so near an old border it can be off by some kilometres. Where no state is recorded we show the people, with a lighter name.
       </p>
     </div>
   );

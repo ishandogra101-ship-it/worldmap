@@ -6,6 +6,7 @@ gives it a date and a place. Everything refused is counted, with the reason.
 public/data/people.json, events.json   the best known of all periods, loaded first
 public/data/time/                      everything, by period and then by area
 public/data/names/                     every name, for search
+public/data/reigns/                    everybody in power, with the state they ruled as the map names it
 """
 import html, json, math, re, shutil, sys
 from collections import Counter, defaultdict
@@ -225,7 +226,7 @@ def reigns(r, w, offices, heads):
         elif b and (rules.gap(a[0], b[1]) < 0 or rules.gap(a[0], b[1]) > 75):
             t["why"] = "reign dates do not fit one life"
         else:
-            t.update(startYear=a[0], endYear=b[1] if b else LAST, **({} if b else {"ongoing": True}), **rules.how_sure(a, b or a))
+            t.update(startYear=a[0], endYear=b[1] if b else LAST, **({} if b else {"ongoing": True}), **rules.how_sure(a, b or a), **rules.certain(a, b or (LAST, LAST)))
         good.append(t)
     return good
 
@@ -332,6 +333,40 @@ def seat(t, w, atlas, citizen):
     return None, why
 
 
+def on_map(t, w, atlas):
+    """What the map calls the state this office belongs to, in each year of the reign. The same
+    check as in seat(): the drawn state must be the office's own, by record or by name."""
+    s, out, before = w.of[t["realmQ"]], [], None
+    for y in range(max(t["startYear"], -3000), min(t["endYear"], LAST) + 1):
+        held = atlas.holder(y, t["at"]) if y else before
+        if held and held != before and held[0] not in out and same_state(t["realmQ"], s, t["at"], y, held, w, atlas):
+            out.append(held[0])
+        before = held
+    return out
+
+
+def stays_of(q, stays, spots, life):
+    """[first year, last year, place, "lived" or "worked", and its position unless it is a whole region]."""
+    out = []
+    for place, a, b, how in stays.get(q, ()):
+        p = spots.get(place, {})
+        if not p.get("n") or rules.gap(life["startYear"], a) < 0 or rules.gap(b, life["endYear"]) < 0:
+            continue        # outside the life the same record gives: one of the two is wrong
+        small = p.get("at") and not p.get("seat") and p.get("km2", 0) <= TOO_BIG
+        out.append([a, b, p["n"], how, *(p["at"] if small else ())])
+    return sorted(out, key=lambda s: (s[0], s[1], s[2]))
+
+
+def trim(people):
+    """A description of one word counts only if others are described by it too. "Buddhism" is
+    not what a person is, and "(1738-1789)" says nothing the dates do not."""
+    one = lambda p: len((p.get("description") or "x x").split()) == 1
+    often = Counter(p["description"].lower() for p in people if one(p))
+    for p in people:
+        if one(p) and (often[p["description"].lower()] < 3 or not re.search(r"[^\W\d]{3}", p["description"])):
+            del p["description"]
+
+
 def one_seat(terms, barred):
     """Somebody with several thrones at once is shown once: in their own country, or else at the best known."""
     terms.sort(key=lambda t: (not t["own"], -t["fame"], -t["area"], t["startYear"]))
@@ -404,6 +439,8 @@ def main():
     portraits = json.loads((ROOT / "facts/portraits.json").read_text())
     hidden = {r["q"] for r in rows(READ / "family.jsonl")}
     citizen = {r["q"]: r["c"] for r in rows(READ / "citizen.jsonl")}
+    stays = {r["q"]: r["s"] for r in rows(READ / "stays.jsonl") if r["s"]}
+    spots = {r["q"]: r for r in rows(READ / "places.jsonl")}
     offices, heads = set(), defaultdict(list)
     for r in rows(FOUND / "rulers.jsonl"):
         if "offices" in r:
@@ -470,8 +507,8 @@ def main():
                 for i, t in enumerate(shown):
                     if w.crown(t.get("officeQ")):
                         thrones[t["drawn"], tuple(t["at"])].append((t["exact"], t["startYear"], min(t["endYear"], LAST), len(people), r))
-                    people.append(dict(base(r, portraits, hidden, i), kind="ruler", category=t["realm"], office=t["office"], startYear=t["startYear"], endYear=min(t["endYear"], LAST),
-                                       **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat", **own))
+                    people.append(dict(base(r, portraits, hidden, i), kind="ruler", category=t["realm"], drawn=on_map(t, w, atlas) or [t["drawn"]], office=t["office"], startYear=t["startYear"], endYear=min(t["endYear"], LAST),
+                                       **{k: True for k in ("ongoing", "approx", "vague", "oneOf") if t.get(k)}, **({"sure": t["sure"]} if "sure" in t else {}), lng=t["at"][0], lat=t["at"][1], place=t["place"], placeRole="seat", **own))
                 if shown:
                     continue
                 if r["f"] < WIKIS:
@@ -489,7 +526,8 @@ def main():
                     no(why, r)
                     continue
                 doubt = {"disputed": True} if any(s[0] == "Q21070568" for s in c["P31"]) else {}
-                people.append(dict(base(r, portraits, hidden), kind="figure", **life, **doubt, lng=p["at"][0], lat=p["at"][1], place=p["name"], placeRole=p["role"]))
+                went = stays_of(r["q"], stays, spots, life)
+                people.append(dict(base(r, portraits, hidden), kind="figure", **life, **doubt, **({"stays": went} if went else {}), lng=p["at"][0], lat=p["at"][1], place=p["name"], placeRole=p["role"]))
             elif r["q"] in roots:
                 kind = next(k for q, k in KINDS if q in roots[r["q"]])
                 # an object is dated by when it was found, not by when it was made
@@ -515,6 +553,7 @@ def main():
                 e.update({"wide": p == "wide" or p} if isinstance(p, str) else {k: v for k, v in dict(lng=p["at"][0], lat=p["at"][1], place=p["place"]).items() if v is not None})
                 events.append(e)
     people = without_guests(people, thrones)
+    trim(people)
     write(people, events)
     if hidden:
         credits(portraits, hidden, names)
@@ -579,9 +618,22 @@ def rules_iso(t):
     return f"{'+' if y > 0 else '-'}{abs(y):04d}-00-00"
 
 
+def reigns_file(people, names):
+    """Who was in power, by period: enough to list them under the state on the map, and to find the whole record."""
+    (OUT / "reigns").mkdir(exist_ok=True)
+    rulers = [p for p in people if p["kind"] == "ruler"]
+    for n, (a, z) in enumerate(zip(CUTS, CUTS[1:])):
+        out = []
+        for e in sorted((p for p in rulers if p["startYear"] < z and p["endYear"] >= a), key=lambda p: (-p["prominence"], p["id"])):
+            more = {k: e[k] for k in ("born", "died", "lifeApprox", "lifeVague", "approx", "vague", "sure") if k in e}
+            out.append([e["name"], "r", e["startYear"], e["endYear"], e["prominence"], e["id"], *names[e["id"]][0], e["drawn"], e["office"], e["lng"], e["lat"], more])
+        (OUT / f"reigns/{n}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+
 def pack(e):
     """Leaves out what the app can fill in: most records are people shown at their birthplace, under the name of their article."""
     e = dict(e)
+    e.pop("drawn", None)        # reigns/ has it
     if e.get("wp") == e["name"]:
         del e["wp"]
     elif "wp" not in e:
@@ -604,7 +656,7 @@ def write(people, events):
         (OUT / d).mkdir(parents=True)
     dump = lambda p, x: p.write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     rank = lambda e: (-e["prominence"], e["id"])
-    dump(OUT / "people.json", sorted((p for p in people if p.get("wp")), key=rank)[:FIRST_PEOPLE])
+    dump(OUT / "people.json", [{k: v for k, v in p.items() if k != "drawn"} for p in sorted((p for p in people if p.get("wp")), key=rank)[:FIRST_PEOPLE]])
     dump(OUT / "events.json", sorted((e for e in events if "wide" not in e), key=rank)[:FIRST_EVENTS])
     index, names = [], defaultdict(list)
     for n, (a, z) in enumerate(zip(CUTS, CUTS[1:])):
@@ -632,6 +684,7 @@ def write(people, events):
         split(pins[TOP:], -180, -90, 180.001, 90.001)
         index.append(dict(**{"from": a, "to": z - 1}, cells=cells))
     dump(OUT / "time/index.json", index)
+    reigns_file(people, names)
     # how much there is, by place and by year
     grid = Counter((math.floor(e["lng"] / 5) * 5 + 2.5, math.floor(e["lat"] / 5) * 5 + 2.5) for e in people + events if "wide" not in e)
     ordinal = lambda y: (y - 1 if y > 0 else y) + 3000
@@ -642,7 +695,9 @@ def write(people, events):
         if q in counted:
             continue
         counted.add(q)
-        a, z = p.get("born", p["startYear"]), p.get("died", LAST if p.get("living") else p["endYear"])
+        if p["kind"] == "figure" and p.get("sure") == []:
+            continue            # no year in which they were certainly alive
+        a, z = p["sure"] if p["kind"] == "figure" and "sure" in p else (p.get("born", p["startYear"]), p.get("died", LAST if p.get("living") else p["endYear"]))
         steps[max(ordinal(a), 0)] += 1
         steps[max(ordinal(z), -1) + 1] -= 1
     dump(OUT / "time/cover.json", dict(total=len(people) + len(events), since1800=sum(e["startYear"] >= 1800 for e in people + events), first=-3000,

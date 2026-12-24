@@ -74,6 +74,14 @@ def how_sure(*pairs):
     return {} if d == 0 else {"approx": True} if d <= CLOSE else {"vague": True}
 
 
+def certain(a, b):
+    """The years that are inside the span whichever end of the vague dates is the true one:
+    from the last possible start to the first possible end. Empty when there are none."""
+    if a[0] == a[1] and b[0] == b[1]:
+        return {}
+    return {"sure": [a[1], b[0]] if gap(a[1], b[0]) >= 0 else []}
+
+
 def life(c):
     """({startYear, endYear, ...}, None) or (None, reason)."""
     b, d = date(c, "P569"), date(c, "P570")
@@ -83,7 +91,7 @@ def life(c):
         if gap(b[1], b[2]) > 9:
             return None, "no death date, and birth not known to the decade"
         if gap(b[2], LAST) <= 100 and b[2] <= LAST:
-            return dict(startYear=b[1], endYear=LAST, ongoing=True, **how_sure(b[1:])), None
+            return dict(startYear=b[1], endYear=LAST, ongoing=True, **how_sure(b[1:]), **certain(b[1:], (LAST, LAST))), None
         return None, "no death date, and born too long ago to be alive"
     if d[0] != "ok":
         return None, "death date not known, or known only to within more than a century"
@@ -92,7 +100,7 @@ def life(c):
     sure = how_sure(b[1:], d[1:])
     if not sure.get("vague") and gap(b[1], d[2]) > OLDEST:
         return None, "birth and death dates do not fit one life"
-    return dict(startYear=b[1], endYear=min(d[2], LAST), **sure), None
+    return dict(startYear=b[1], endYear=min(d[2], LAST), **sure, **certain(b[1:], [min(y, LAST) for y in d[1:]])), None
 
 
 def lived(c, terms=()):

@@ -1,24 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { store, useAtlas, select, setYear, follow } from "../app/store";
-import { Icon, eventIcon, figureIcon } from "../design/icons";
+import { Icon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
 import { portrait } from "../data/faces";
-import { aliveIn, formatYear, lifeText, midYear, roughDistance, seenFrom, spanText, spanYears } from "../util";
-import type { Entity, PeopleInfo, PlaceSelection, PolitySelection, PolitySummary, Selection, SiteInfo } from "../types";
-import { regionOf, type Region } from "../data/regions";
-import { beforeAndAfter, entitiesWithin, polityAt, type HeldBy } from "../map/pointLookup";
+import { aliveIn, formatYear, lifeText, roughDistance, seenFrom, spanText, spanYears } from "../util";
+import type { Entity, PeopleInfo, PlaceSelection, Selection, SiteInfo } from "../types";
+import { regionOf } from "../data/regions";
+import { beforeAndAfter, polityAt, type HeldBy } from "../map/pointLookup";
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
-import { stateHolding } from "../map/pick";
-import { arcFor, type Arc } from "../data/arcs";
-import Sheet from "./Sheet";
-import Picture from "./Picture";
-import { nextAfter, worth } from "./next";
-import Neighbour from "../sky/Neighbour";
-import { mayPicture, useLead, useOpening } from "../data/picture";
-import { goHere } from "../here/go";
-import { isCultureArea, peopleKind } from "../map/kinds";
+import { peopleKind } from "../map/kinds";
+import { mayPicture, useLead } from "../data/picture";
 import { disputedAt } from "../data/disputed";
+import { goHere } from "../here/go";
+import Neighbour from "../sky/Neighbour";
+import Elsewhere from "./Elsewhere";
+import Picture from "./Picture";
+import Sheet from "./Sheet";
+import StatePage from "./StatePage";
+import { nextAfter, worth } from "./next";
+import { BaRow, EntityRow, goTo, openThere, Out, Row, Section, stay, Wiki } from "./parts";
 
 /**
  * Match a realm against the realm named on a person's record.
@@ -63,79 +64,6 @@ function related(a: string, b: string): boolean {
   return false;
 }
 
-/**
- * What else there was in this same year, in other parts of the world: for each
- * part its biggest state and its best-known person. No part is listed twice, so
- * one busy corner of the world cannot fill the list.
- */
-function elsewhereIn(entities: Entity[], polities: PolitySummary[], year: number, home: Region, not: string): { region: Region; p?: PolitySummary; e?: Entity }[] {
-  const rows = new Map<Region, { region: Region; p?: PolitySummary; e?: Entity }>();
-  const row = (lng: number, lat: number) => {
-    const region = regionOf(lng, lat);
-    if (region === home || region === "Elsewhere") return null;
-    return rows.get(region) ?? rows.set(region, { region }).get(region)!;
-  };
-  for (const p of polities) {
-    if (p.tier === 2 || p.group === not) continue;
-    const r = row(p.lng, p.lat);
-    // A state with no mapped homeland is anchored on its largest holding, so it lands in that
-    // holding's region: in 1900 "United Kingdom" sits on British India. It still belongs there,
-    // since it is what held South Asia that year, but a state really seated in the region wins.
-    if (r && (!r.p || (p.hasHome !== r.p.hasHome ? p.hasHome : p.area > r.p.area))) r.p = p;
-  }
-  for (const e of entities) {
-    if (e.kind === "city" || e.wide || seenFrom(e) > year || year > e.endYear) continue;
-    const r = row(e.lng, e.lat);
-    if (r && (!r.e || e.prominence > r.e.prominence)) r.e = e;
-  }
-  return [...rows.values()].sort((a, b) => (b.p?.area ?? 0) - (a.p?.area ?? 0) || (b.e?.prominence ?? 0) - (a.e?.prominence ?? 0)).slice(0, 7);
-}
-
-/** Where a page is about, and whose name not to repeat. */
-function where(s: Selection): { lng: number; lat: number; not: string } {
-  if (s.kind === "entity") return { lng: s.entity.lng, lat: s.entity.lat, not: "" };
-  if (s.kind === "people") return { lng: s.people.lng, lat: s.people.lat, not: "" };
-  if (s.kind === "site") return { lng: s.site.lng, lat: s.site.lat, not: "" };
-  return { lng: s.lng, lat: s.lat, not: s.kind === "polity" ? s.group : "" };
-}
-
-/** The end of every page: the way to other parts of the world, in the year you are in. */
-function Elsewhere({ s, year }: { s: Selection; year: number }) {
-  const entities = useAtlas((x) => x.entities), polities = useAtlas((x) => x.polities);
-  const { lng, lat, not } = where(s);
-  const rows = useMemo(() => elsewhereIn(entities, polities, year, regionOf(lng, lat), not), [entities, polities, year, lng, lat, not]);
-  if (!rows.length) return null;
-  return (
-    <section className="beyond">
-      <h3>Elsewhere in {formatYear(year)}</h3>
-      <ul>
-        {rows.map(({ region, p, e }) => (
-          <li key={region}>
-            <span>{region}</span>
-            <p>
-              {p && <button onClick={() => {
-                select({ kind: "polity", name: p.name, group: p.group, color: p.color, tier: p.tier, area: p.area, lng: p.lng, lat: p.lat, snapshotYear: store.get().snapshotYear ?? year });
-                mapController.framePolity(p);
-              }}>{p.name}</button>}
-              {e && <button onClick={() => { select({ kind: "entity", entity: e }); mapController.frameEntity(e); }}>{e.name}</button>}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** The year stays as it is if this was already there in it. Otherwise the page would show a year without it. */
-const stay = (e: Entity): number => { const y = store.get().year; return seenFrom(e) <= y && y <= e.endYear ? y : e.kind === "event" ? e.startYear : e.kind === "ruler" ? seenFrom(e) : midYear(e); };
-
-/** Opens a person or an event, and goes to where and when it was. */
-function goTo(e: Entity): void {
-  setYear(stay(e));
-  select({ kind: "entity", entity: e });
-  mapController.frameEntity(e);
-}
-
 /** Plays the years of one life, with the panel out of the way and the globe where it began. */
 function playLife(e: Entity): void {
   follow(e.name, seenFrom(e), e.endYear, e);
@@ -171,13 +99,13 @@ export default function EntityPanel() {
   return (
     <Sheet id={id} label="Details" onClose={() => select(null)} keep={keep}>
       {selection.kind === "polity"
-        ? <PolityView p={selection} entities={entities} year={year} />
+        ? <StatePage p={selection} entities={entities} year={year} />
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
         : selection.kind === "site" ? <SiteView s={selection.site} />
         : selection.kind === "blank" ? <BlankView b={selection} />
         : selection.kind === "place" ? <PlaceView p={selection} year={year} />
         : <EntityView e={selection.entity} entities={entities} />}
-      <Elsewhere s={selection} year={year} />
+      {selection.kind !== "polity" && <Elsewhere at={selection.kind === "entity" ? selection.entity : selection.kind === "people" ? selection.people : selection.kind === "site" ? selection.site : selection} year={year} />}
     </Sheet>
   );
 }
@@ -238,10 +166,6 @@ function PeopleView({ p, others }: { p: PeopleInfo; others: PeopleInfo[] }) {
 function fileYear(maps = ""): string {
   const y = Number(maps.split(",")[0]);
   return y < 0 ? `bc${-y}` : String(y);
-}
-
-function Out({ href, children }: { href: string; children: React.ReactNode }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="sheet__link">{children} <Icon name="arrow" size={13} /></a>;
 }
 
 function SiteView({ s }: { s: SiteInfo }) {
@@ -339,13 +263,6 @@ function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
   );
 }
 
-/** The state that holds a spot in a year, opened. */
-async function openThere(lng: number, lat: number, year: number): Promise<void> {
-  const held = await stateHolding(lng, lat, year);
-  setYear(year);
-  if (held) select(held);
-}
-
 function CityFacts({ e }: { e: Entity }) {
   const both = new Set(e.pops!.map((p) => p[2])).size > 1;
   return (
@@ -363,182 +280,6 @@ function CityFacts({ e }: { e: Entity }) {
         lists by {[...new Set(e.pops!.map((p) => p[2]))].map((w) => (w === "C" ? "Chandler" : "Modelski")).join(" and ")}
       </p>
     </>
-  );
-}
-
-function PolityView({ p, entities, year }: { p: PolitySelection; entities: Entity[]; year: number }) {
-  /**
-   * Who belongs to this realm, decided by where they are rather than by what
-   * their record calls the place.
-   *
-   * Name matching found a ruler for 17 of the 636 realms in the 1600 snapshot
-   * and a figure for none of them, because an imported figure's category is a
-   * field — "art", "science" — where a realm name would go. Testing the place
-   * recorded for a person against the territory the realm actually holds finds
-   * everyone, and needs the two vocabularies to agree about nothing.
-   */
-  const [within, setWithin] = useState<Entity[] | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setWithin(null);
-    (async () => {
-      const manifest = await loadManifest();
-      const snap = nearestSnapshot(manifest, p.snapshotYear);
-      const { fc } = await loadSnapshot(snap.file);
-      const people = entities.filter((e) => e.kind === "ruler" || e.kind === "figure");
-      // the shape the reader clicked, not every shape sharing its overlord
-      const hit = entitiesWithin(
-        fc,
-        (props) => String(props.NAME ?? props.name ?? "") === p.name,
-        people,
-      );
-      if (alive) setWithin(hit);
-    })().catch(() => { if (alive) setWithin([]); });
-    return () => { alive = false; };
-  }, [entities, p.name, p.snapshotYear]);
-
-  const here = within ?? [];
-  const livingNow = (e: Entity) => seenFrom(e) <= year && year <= e.endYear;
-
-  /**
-   * Standing inside a territory is not ruling it, and the panel used to say it
-   * was. "Ruling in 1450" on the Chagatai Khanate listed Sejong the Great,
-   * both Ming emperors, the Khan of Crimea, a king of Nepal and Vasily II of
-   * Moscow — because the dataset marks six khanates subject to the Mongol
-   * Empire, the panel took the whole group, and everyone standing in a quarter
-   * of Eurasia came back as a ruler of the Chagatai Khanate. Ranking the
-   * realm's own rulers first did not help: it ordered a false list.
-   *
-   * Two lists now, because the data supports two different claims. A ruler
-   * whose own Wikidata record names this realm is one the atlas can say ruled
-   * it. Everyone else was somewhere inside the outline in that year, which is
-   * all geography can establish, and the heading says only that.
-   */
-  const rulesThis = (e: Entity) => !!e.category && related(p.name, e.category);
-
-  const rulersNow = useMemo(
-    () => here.filter((e) => e.kind === "ruler" && livingNow(e) && rulesThis(e))
-      .sort((a, b) => b.prominence - a.prominence)
-      .slice(0, 8),
-    [here, year, p.name],
-  );
-  const alsoHere = useMemo(
-    () => here.filter((e) => e.kind === "ruler" && livingNow(e) && !rulesThis(e))
-      .sort((a, b) => b.prominence - a.prominence)
-      .slice(0, 6),
-    [here, year, p.name],
-  );
-  const figures = useMemo(
-    () => here.filter((e) => e.kind === "figure" && livingNow(e))
-      .sort((a, b) => b.prominence - a.prominence)
-      .slice(0, 8),
-    [here, year, p.name],
-  );
-
-  /** What the source says about this shape: how long it lasted, and its article. */
-  const [fact, setFact] = useState<{ from: number; to: number; wp?: string; src: string; ohm?: number } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setFact(null);
-    (async () => {
-      const { fc } = await loadSnapshot(nearestSnapshot(await loadManifest(), p.snapshotYear).file);
-      const f = fc.features.find((x) => x.properties?.NAME === p.name)
-        ?? fc.features.find((x) => x.properties?.SUBJECTO === p.group);
-      if (alive && f) setFact({ from: f.properties!.FROM, to: f.properties!.TO, wp: f.properties!.WP, src: String(f.properties!.S ?? ""), ohm: f.properties!.O });
-    })().catch(() => {});
-    return () => { alive = false; };
-  }, [p.name, p.group, p.snapshotYear]);
-  const disputes = disputedAt(p.lng, p.lat, p.snapshotYear);
-
-  const tierName = isCultureArea(p.name)
-    ? "A people, not a state"
-    : p.tier === 0 ? "Large state" : p.tier === 1 ? "Medium state" : "Small state";
-
-  // What held this exact place in the mapped years either side of this one.
-  const [ba, setBa] = useState<{ before: HeldBy | null; after: HeldBy | null } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setBa(null);
-    beforeAndAfter(p.lng, p.lat, p.snapshotYear)
-      .then((r) => { if (alive) setBa(r); })
-      .catch(() => { if (alive) setBa({ before: null, after: null }); });
-    return () => { alive = false; };
-  }, [p.lng, p.lat, p.snapshotYear]);
-
-  // How much of the world this realm held in every snapshot it appears in.
-  const [arc, setArc] = useState<Arc | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setArc(null);
-    arcFor(p.name === p.group ? p.group : p.name, p.name === p.group).then((a) => { if (alive) setArc(a); }).catch(() => {});
-    return () => { alive = false; };
-  }, [p.group, p.name]);
-
-  return (
-    <div className="sheet__body">
-      <div className="sheet__head">
-        <span className="sheet__swatch" style={{ background: p.color }} aria-hidden="true" />
-        <div>
-          <div className="eyebrow">{tierName}</div>
-          <h2 className="sheet__title">{p.name}</h2>
-        </div>
-      </div>
-
-      <div className="sheet__meta">
-        <span>In {formatYear(year)}</span>
-      </div>
-
-      {disputes.map((t) => <p className="sheet__note" key={t}><strong>Disputed.</strong> {t}</p>)}
-
-      {(p.subjectTo && p.subjectTo !== p.name) && (
-        <Row label="Part of" value={p.subjectTo} />
-      )}
-      {(p.partOf && p.partOf !== p.name && p.partOf !== p.subjectTo) && (
-        <Row label="Part of" value={p.partOf} />
-      )}
-
-      <Wiki title={fact?.wp} />
-
-      {ba && (ba.before || ba.after) && (
-        <Section title="This place, before and after">
-          <div className="ba">
-            <BaRow when="Before" held={ba.before} current={p.group} />
-            <BaRow when="Now" held={{ name: p.name, group: p.group, color: p.color, year }} current={p.group} isNow />
-            <BaRow when="After" held={ba.after} current={p.group} />
-          </div>
-        </Section>
-      )}
-
-      <div className="sheet__actions sheet__actions--main">
-        {ba?.after && <button className="btn btn--next" onClick={() => void openThere(p.lng, p.lat, ba.after!.year)}><small>What happened next</small>{ba.after.group === p.group ? ba.after.name : `${ba.after.name} takes over`}, {formatYear(ba.after.year)}</button>}
-        <button className="btn btn--quiet" onClick={() => void goHere(p.lng, p.lat)}>Everyone who held this spot</button>
-      </div>
-
-      {arc && <ArcView arc={arc} color={p.color} year={year} name={p.name} />}
-
-      {rulersNow.length > 0 && (
-        <Section title={`Ruling in ${formatYear(year)}`}>
-          {rulersNow.map((r) => <EntityRow key={r.id} e={r} />)}
-        </Section>
-      )}
-
-      {alsoHere.length > 0 && (
-        <Section title={`Also inside this territory in ${formatYear(year)}`}>
-          {alsoHere.map((r) => <EntityRow key={r.id} e={r} region={r.category} />)}
-          <p className="sheet__fine">
-            They ruled from here, but over another state.
-          </p>
-        </Section>
-      )}
-
-      {figures.length > 0 && (
-        <Section title={`Born here, alive in ${formatYear(year)}`}>
-          {figures.map((f) => <EntityRow key={f.id} e={f} />)}
-        </Section>
-      )}
-
-      {fact && <BorderSource src={fact.src} ohm={fact.ohm} />}
-    </div>
   );
 }
 
@@ -679,7 +420,7 @@ function EntityView({ e, entities }: { e: Entity; entities: Entity[] }) {
 
       {during.length > 0 && whileLabel && (
         <Section title={whileLabel}>
-          {during.map((d) => <EntityRow key={d.e.id} e={d.e} region={d.region} />)}
+          {during.map((d) => <EntityRow key={d.e.id} e={d.e} note={d.region} />)}
         </Section>
       )}
 
@@ -704,213 +445,4 @@ function EntityView({ e, entities }: { e: Entity; entities: Entity[] }) {
 function Portrait({ file }: { file: string }) {
   const { src, style } = portrait(file, 640);
   return <span className="sheet__portrait"><img src={src} alt="" style={style as React.CSSProperties} /></span>;
-}
-
-/** Land held over time, in the source's own square kilometres. */
-function ArcView({
-  arc, color, year, name,
-}: { arc: Arc; color: string; year: number; name: string }) {
-  const s = arc.spans;
-  const first = s[0][0], last = s[s.length - 1][1];
-  const peak = s.reduce((m, q) => (q[2] > m[2] ? q : m), s[0]);
-  if (last <= first) return null;
-  const pts = s.map((q) => [q[0], q[2]] as [number, number]).concat([[last, s[s.length - 1][2]]]);
-  const W = 100, H = 40;
-  const x = (yr: number) => ((yr - first) / (last - first)) * W;
-  const h = (e: number) => Math.sqrt(e / peak[2]) * (H - 3);
-  const line = pts.map((q) => `${x(q[0]).toFixed(2)},${(H - h(q[1])).toFixed(2)}`).join(" ");
-  const km = peak[2] >= 1e6 ? `${(peak[2] / 1e6).toFixed(1)} million` : (Math.round(peak[2] / 1000) * 1000).toLocaleString("en-US");
-  return (
-    <Section title="Land held over time">
-      <ArcPlot
-        pts={pts} color={color} year={year} first={first} last={last}
-        W={W} H={H} line={line} area={`${x(first)},${H} ${line} ${x(last)},${H}`} x={x} h={h}
-        peak={[peak[0], peak[2]]} inSpan={year >= first && year <= last}
-      />
-      <p className="sheet__fine">
-        On this map from {formatYear(first)} to {formatYear(last)}. Largest around {formatYear(peak[0])},
-        at roughly {km} km².
-      </p>
-      <div className="sheet__actions sheet__actions--tight">
-        <button
-          className="btn btn--quiet"
-          onClick={() => { follow(name, Math.max(first, -3000), last); setYear(first); store.set({ playing: true, page: null, story: null }); }}
-        >
-          Watch it change
-        </button>
-      </div>
-    </Section>
-  );
-}
-
-/** The opening of the article, credited where it stands. */
-function Wiki({ title, instead }: { title?: string; instead?: string }) {
-  const text = useOpening(title);
-  if (!text?.length) return (
-    <>
-      {instead && <p className="sheet__prose">{instead}</p>}
-      {title && text && <p className="sheet__fine"><Article title={title}>Read on Wikipedia</Article></p>}
-    </>
-  );
-  return (
-    <div className="wiki">
-      {text.map((t, i) => <p key={i} className="sheet__prose">{t}</p>)}
-      <p className="sheet__fine">From Wikipedia, CC BY-SA 4.0. <Article title={title!}>Read the whole article</Article></p>
-    </div>
-  );
-}
-const Article = ({ title, children }: { title: string; children: React.ReactNode }) => <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">{children}</a>;
-
-/**
- * The plot doubles as a scrubber: the whole strip is one target that snaps to
- * the nearest mapped snapshot, rather than fifteen dots a few pixels wide.
- */
-function ArcPlot({
-  pts, color, year, first, last, W, H, line, area, x, h, peak, inSpan,
-}: {
-  pts: Array<[number, number]>; color: string; year: number;
-  first: number; last: number; W: number; H: number;
-  line: string; area: string;
-  x: (y: number) => number; h: (e: number) => number;
-  peak: [number, number]; inSpan: boolean;
-}) {
-  const [hoverYear, setHoverYear] = useState<number | null>(null);
-
-  const nearest = (clientX: number, el: HTMLElement): [number, number] => {
-    const r = el.getBoundingClientRect();
-    const target = first + ((clientX - r.left) / r.width) * (last - first);
-    return pts.reduce((m, q) => (Math.abs(q[0] - target) < Math.abs(m[0] - target) ? q : m), pts[0]);
-  };
-
-  const shown = hoverYear !== null ? pts.find((q) => q[0] === hoverYear) : null;
-
-  return (
-    <div
-      className="arc"
-      role="group"
-      aria-label={`Extent from ${formatYear(first)} to ${formatYear(last)}`}
-      onPointerMove={(ev) => setHoverYear(nearest(ev.clientX, ev.currentTarget)[0])}
-      onPointerLeave={() => setHoverYear(null)}
-      onClick={(ev) => setYear(nearest(ev.clientX, ev.currentTarget)[0])}
-    >
-      <svg className="arc__plot" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-        <polygon points={area} fill={color} opacity={0.26} />
-        <polyline points={line} fill="none" stroke={color} strokeWidth={1.1} vectorEffect="non-scaling-stroke" />
-        {inSpan && (
-          <line className="arc__now" x1={x(year)} x2={x(year)} y1={0} y2={H} vectorEffect="non-scaling-stroke" />
-        )}
-        {shown && (
-          <line className="arc__pick" x1={x(shown[0])} x2={x(shown[0])} y1={0} y2={H} vectorEffect="non-scaling-stroke" />
-        )}
-      </svg>
-      <span
-        className="arc__peak"
-        style={{ left: `${x(peak[0])}%`, bottom: `${(h(peak[1]) / H) * 100}%` }}
-        aria-hidden="true"
-      />
-      {shown && (
-        <span className="arc__read tnum" style={{ left: `${x(shown[0])}%` }}>
-          {formatYear(shown[0])}
-        </span>
-      )}
-      <div className="arc__axis">
-        <span className="tnum">{formatYear(first)}</span>
-        <span className="tnum">{formatYear(last)}</span>
-      </div>
-    </div>
-  );
-}
-
-function BaRow({
-  when, held, current, isNow,
-}: { when: string; held: HeldBy | null; current: string; isNow?: boolean }) {
-  // the map ends at the present, so nothing comes after it
-  if (!held && when === "After" && store.get().year >= 2024) return null;
-  if (!held) {
-    return (
-      <div className="ba__row ba__row--none">
-        <span className="ba__when">{when}</span>
-        <span className="ba__none">Nobody on this map</span>
-      </div>
-    );
-  }
-  // Repeating the realm's own name either side of "now" answers nothing. Naming a
-  // realm only where power actually changed hands makes the change the thing you see.
-  const same = !isNow && held.group === current;
-  return (
-    <button
-      className={`ba__row ${isNow ? "is-now" : ""}`}
-      onClick={() => !isNow && setYear(held.year)}
-      disabled={isNow}
-    >
-      <span className="ba__when">{when}</span>
-      {same ? (
-        <span className="ba__same">Same state</span>
-      ) : (
-        <>
-          <span className="ba__swatch" style={{ background: held.color }} />
-          <span className={`ba__name ${isNow ? "" : "is-changed"}`}>{held.name}</span>
-        </>
-      )}
-      <span className="ba__year tnum">{formatYear(held.year)}</span>
-    </button>
-  );
-}
-
-/** Which record this state's borders came from, with a link to it. */
-function BorderSource({ src, ohm }: { src: string; ohm?: number }) {
-  const from = [
-    src.includes("s") && <a key="s" href="https://icr.ethz.ch/data/cshapes/" target="_blank" rel="noopener noreferrer">CShapes 2.0</a>,
-    src.includes("o") && <a key="o" href={ohm ? `https://www.openhistoricalmap.org/relation/${ohm}` : "https://www.openhistoricalmap.org"} target="_blank" rel="noopener noreferrer">OpenHistoricalMap</a>,
-    src.includes("c") && <a key="c" href="https://doi.org/10.1038/s41597-025-04516-9" target="_blank" rel="noopener noreferrer">Cliopatria</a>,
-  ].filter(Boolean) as React.ReactElement[];
-  return (
-    <p className="sheet__fine">
-      Borders: {from.map((l, i) => <span key={i}>{i > 0 && " and "}{l}</span>)}. A sharp line is a documented
-      border. A faded edge is approximate.
-    </p>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="sheet__section">
-      <h3 className="eyebrow sheet__sectionTitle">{title}</h3>
-      <div className="sheet__rows">{children}</div>
-    </section>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="sheet__row">
-      <span className="sheet__rowLabel">{label}</span>
-      <span className="sheet__rowValue">{value}</span>
-    </div>
-  );
-}
-
-function EntityRow({ e, muted, region }: { e: Entity; muted?: boolean; region?: string }) {
-  return (
-    <button
-      className={`erow ${muted ? "is-muted" : ""}`}
-      onClick={() => {
-        setYear(stay(e));
-        select({ kind: "entity", entity: e });
-        mapController.frameEntity(e);
-      }}
-    >
-      <span className="erow__icon">
-        <Icon
-          name={e.kind === "ruler" ? "ruler" : e.kind === "event" ? eventIcon(e.category) : figureIcon(e.category)}
-          size={14}
-        />
-      </span>
-      <span className="erow__name">{e.name}</span>
-      {region && <span className="erow__region">{region}</span>}
-      <span className="erow__years tnum">
-        {spanText(e)}
-      </span>
-    </button>
-  );
 }

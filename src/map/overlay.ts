@@ -1,7 +1,7 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, figureIcon } from "../design/icons";
-import { formatYearShort, seenFrom, spanText } from "../util";
+import { formatYearShort, seenFrom, spanText, wasIn } from "../util";
 import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
@@ -163,7 +163,7 @@ function activeAt(e: Entity, year: number): boolean {
   if (e.kind === "event" && e.startYear === e.endYear) {
     return Math.abs(year - e.startYear) <= EVENT_WINDOW;
   }
-  return seenFrom(e) <= year && year <= e.endYear;
+  return wasIn(e, year);
 }
 
 export class OverlayEngine {
@@ -719,7 +719,7 @@ export class OverlayEngine {
   private drawSeas(placed: Placed[]): void {
     const zoom = this.map.getZoom();
     for (const { el, at: [, lng, lat], w, h } of this.seas) {
-      const o = zoom > 6 || !this.layers.labels ? 0 : Math.min(1, (face(this.map, lng, lat) - 0.5) / 0.14) * 0.9;
+      const o = zoom > 6 || !this.layers.labels ? 0 : Math.min(1, (face(this.map, lng, lat) - 0.6) / 0.14) * 0.9;
       let on = o > 0;
       if (on) {
         const { x, y } = this.map.project([lng, lat]);

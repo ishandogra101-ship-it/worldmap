@@ -78,7 +78,7 @@ function Window() {
           <p>
             Where no state is drawn, the map shows peoples and cultures from{" "}
             <A href="https://github.com/aourednik/historical-basemaps">historical-basemaps</A> by Andr&eacute;{" "}
-            Ourednik (GPL-3.0). Names in italics are not states. The outlines are rough, so their edges are
+            Ourednik (GPL-3.0). Their names are written lighter than those of states. The outlines are rough, so their edges are
             faded. The source has a map for certain years only. We show each people from its map until the
             next one, and never for more than 110 years.
           </p>

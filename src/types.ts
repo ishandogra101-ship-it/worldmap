@@ -21,6 +21,10 @@ export interface Entity {
   approx?: boolean;
   /** known to the century only; the years are the bounds of those centuries */
   vague?: boolean;
+  /** the years inside the span whichever way its vague ends fall; empty when there is no such year */
+  sure?: [number, number] | [];
+  /** where they lived or worked, for the years the record gives both ends of: a birthplace says nothing about where somebody was later */
+  stays?: [from: number, to: number, place: string, how: "lived" | "worked", lng?: number, lat?: number][];
   /** what the coordinates mean, so a birthplace is never read as a residence */
   place?: string;
   placeRole?: "born" | "died" | "seat";

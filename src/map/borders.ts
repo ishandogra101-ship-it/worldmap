@@ -96,7 +96,7 @@ const rad = Math.PI / 180;
  * corrects that well enough for a ring of this size, and turns the number into
  * something that can honestly be called extent.
  */
-function ringCentroid(ring: number[][]): [number, number, number] {
+export function ringCentroid(ring: number[][]): [number, number, number] {
   let cx = 0, cy = 0, a = 0;
   for (let i = 0, n = ring.length; i < n; i++) {
     const [x1, y1] = ring[i];
@@ -138,7 +138,7 @@ function onLand(rings: number[][][], x: number, y: number): [number, number] {
   return at;
 }
 
-function outerRings(geom: Polygon | MultiPolygon): number[][][] {
+export function outerRings(geom: Polygon | MultiPolygon): number[][][] {
   if (geom.type === "Polygon") return [geom.coordinates[0] as number[][]];
   return (geom.coordinates as number[][][][]).map((poly) => poly[0] as number[][]);
 }
@@ -149,6 +149,14 @@ const HOME: Record<string, string[]> = {
   "Spanish Empire": ["Kingdom of Spain", "Iberian Union"],
   "Portuguese Empire": ["Kingdom of Portugal"],
 };
+
+/** The names a page about a state covers: its own, or for an empire whose home has another name, that one. */
+export function namesOf(fc: FeatureCollection, name: string): Set<string> {
+  const all = new Map(fc.features.map((f) => [String(f.properties?.NAME ?? ""), String(f.properties?.SUBJECTO ?? "")]));
+  if (all.has(name)) return new Set([name]);
+  const home = (HOME[name] ?? []).filter((n) => all.has(n));
+  return new Set(home.length ? home : [...all].filter(([, over]) => over === name).map(([n]) => n));
+}
 
 interface Acc {
   /** NAME of the feature that *is* the sovereign (NAME === SUBJECTO), if present */
