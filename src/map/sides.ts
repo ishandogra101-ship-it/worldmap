@@ -85,6 +85,9 @@ function inside(x: number, y: number, q: Shape): boolean {
   return odd;
 }
 
+/** Brighter than the land it holds, and short of the full colour, so that a small state does not shine. */
+const glow = (color: string) => (color.startsWith("#") ? mix(tint(color), color, 0.6) : LAND);
+
 /** Only shapes near this piece of line are asked. */
 const near = (all: Shape[], line: Position[]): Shape[] => {
   let w = 180, s = 90, e = -180, n = -90;
@@ -145,8 +148,8 @@ export function edges(fc: FeatureCollection, lines: FeatureCollection): FeatureC
       add(line, { D: d, mid: mix(l ? tint(l.color) : LAND, r ? tint(r.color) : LAND, 0.5), ...(l && r && l.group === r.group ? { inner: true } : {}) });
       // a line inside one state, between its own parts, needs no glow
       if (l && r && l.group === r.group) continue;
-      if (r) add(line, { D: d, glow: r.color, __group: r.group });
-      if (l) add([...line].reverse(), { D: d, glow: l.color, __group: l.group });
+      if (r) add(line, { D: d, glow: glow(r.color), __group: r.group });
+      if (l) add([...line].reverse(), { D: d, glow: glow(l.color), __group: l.group });
     }
   }
   return { type: "FeatureCollection", features };

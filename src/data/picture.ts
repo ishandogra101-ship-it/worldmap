@@ -39,7 +39,7 @@ export function opening(title: string): Promise<string[]> {
         if (!page?.extract || page.pageprops) return [];
         return String(page.extract).split(/\n+/)
           // brackets that held only a pronunciation or a script are left empty by the plain text
-          .map((t) => t.replace(/\(\s*[,;:\s]*\)/g, "").replace(/\(\s*[,;]\s*/g, "(").replace(/\s+([,.;:)])/g, "$1").replace(/\s{2,}/g, " ").trim())
+          .map((t) => t.replace(/\(\s*[,;:\s]*\)/g, "").replace(/\(\s*(?:[,;:]\s*)+/g, "(").replace(/\s+([,.;:)])/g, "$1").replace(/\s{2,}/g, " ").trim())
           .filter((t) => t.length > 1);
       });
     p.catch(() => read.delete(title));

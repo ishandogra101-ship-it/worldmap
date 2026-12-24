@@ -147,7 +147,11 @@ export default function HistoricalMap() {
     map.scrollZoom.setWheelZoomRate(1 / 620);
     map.setPadding(padding());
     // the terrain and the rivers come from elsewhere; without them our own lighter ones stay, and that is no fault to report
-    map.on("error", (e) => { if (!/^(terrain|rivers)$/.test((e as unknown as { sourceId?: string }).sourceId ?? "")) console.error(e.error); });
+    map.on("error", (e) => {
+      if (!/^(terrain|rivers)$/.test((e as unknown as { sourceId?: string }).sourceId ?? "")) console.error(e.error);
+      // when the last piece awaited is one that failed, the map stops without ever saying that it is idle; one more frame makes it say so
+      map.triggerRepaint();
+    });
     bringInTerrain(map);
     let rest: (() => void) | null = null;
 

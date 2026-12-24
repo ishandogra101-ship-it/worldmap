@@ -229,6 +229,15 @@ export class OverlayEngine {
     // setData is asynchronous: querying before the frame is drawn returns nothing,
     // so wait for the map to report itself fully rendered.
     map.on("idle", onSettle);
+    // "idle" also waits for the terrain, which comes from elsewhere and may be slow.
+    // The names need only our own borders: look again on the frame after those are in.
+    let due = false;
+    map.on("sourcedata", (e) => {
+      if (due || (e.sourceId !== "borders" && e.sourceId !== "peoples") || !map.isSourceLoaded(e.sourceId)) return;
+      due = true;
+      map.once("render", () => { due = false; if (!map.isMoving()) onSettle(); });
+      map.triggerRepaint();
+    });
     map.on("resize", () => { this.sampleVisibleRealms(); this.schedule(); });
     this.schedule();
   }

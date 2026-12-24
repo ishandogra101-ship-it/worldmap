@@ -19,7 +19,7 @@ export interface BorderProps {
 /** Low, dry land. The hills and the high ground are drawn over it. */
 export const LAND = "#35352a";
 
-const STATES = ["#b0543f", "#b8923f", "#4f8a68", "#8a70b2", "#5aa29b", "#b05a80", "#c8ad8c", "#8b974c", "#6480b8", "#a87c96"];
+const STATES = ["#b0543f", "#b8923f", "#4f8a68", "#8a70b2", "#5aa29b", "#b05a80", "#b09a80", "#8b974c", "#6480b8", "#a87c96"];
 /** Peoples outside any state share one earth colour, in close shades: hundreds of homelands stand side by side in 1492. */
 const PEOPLES = ["#a88b62", "#9c7f58", "#b1956c", "#94774f", "#a68e6a", "#a07c5c", "#98855f"];
 

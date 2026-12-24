@@ -39,9 +39,14 @@ by an AI from recall. Nothing on the map reads its borders. Do not copy from it.
 
 ```
 npm run facts:check      fails on a false claim, never on a gap. Runs in every build.
+npm test                 opens the app in a real browser and tries what it promises
 npm run borders          rebuilds every border from the sources (over an hour)
 npm run facts:publish    decides which records may be shown, once they are downloaded (below)
 ```
+
+`scripts/app/ground.py` draws the sea floor and the light hills in `public/ground/`.
+The real mountains and the detailed rivers are not in this repository. They load
+live from Mapterhorn and OpenFreeMap, and `src/map/terrain.ts` puts them on the map.
 
 To fix a wrong border: add the place and year to `facts/known-borders.json`, see
 the check fail, then change a rule in `scripts/pipeline/rules.py` that compares

@@ -22,15 +22,6 @@ export function formatYear(year: number): string {
   return year < 0 ? `${Math.abs(year)} BCE` : year < 1000 ? `${year} CE` : String(year);
 }
 
-/** Bare number for the big readout; the era line carries BCE/CE. */
-export function yearNumber(year: number): string {
-  return String(Math.abs(year));
-}
-
-export function yearSuffix(year: number): string {
-  return year < 0 ? "BCE" : "CE";
-}
-
 export function formatYearShort(year: number): string {
   return year < 0 ? `${Math.abs(year)} BC` : String(year);
 }
@@ -43,19 +34,6 @@ const ORDINAL = ["th", "st", "nd", "rd"];
 function ordinal(n: number): string {
   const v = n % 100;
   return n + (ORDINAL[(v - 20) % 10] || ORDINAL[v] || ORDINAL[0]);
-}
-
-/** "Late 15th century" — a human descriptor beneath the year. */
-export function centuryLabel(year: number): string {
-  const bce = year < 0;
-  const abs = Math.abs(year);
-  const century = Math.floor((abs - 1) / 100) + 1;
-  const within = ((abs - 1) % 100) + 1;
-  let part: string;
-  if (within <= 33) part = bce ? "Late" : "Early";
-  else if (within <= 66) part = "Mid";
-  else part = bce ? "Early" : "Late";
-  return `${part} ${ordinal(century)} century${bce ? " BCE" : ""}`;
 }
 
 /**

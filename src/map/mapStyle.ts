@@ -119,14 +119,15 @@ export function baseStyle(): StyleSpecification {
       { id: "people-mask", type: "fill", source: "peoples", filter: NAMED, paint: { "fill-color": LAND, "fill-antialias": false } },
       { id: "people-fill", type: "fill", source: "peoples", filter: NAMED, paint: { "fill-color": ["get", "__color"], "fill-opacity": 0.2, "fill-antialias": false } },
       { id: "people-edge", type: "line", layout: ROUND, source: "peoples", filter: NAMED, paint: softEdge },
+      // under the states, or it would darken a state wherever a people lives inside it
+      { id: "people-dim", type: "fill", source: "peoples", filter: NAMED, paint: { "fill-color": NIGHT, "fill-opacity": 0, "fill-antialias": false } },
       { id: "polity-fill", type: "fill", source: "borders", paint: { "fill-color": ["get", "__tint"], "fill-antialias": false } },
       // A rough border is known to within 25 km or so. The two colours melt into each other over that
       // distance on the ground, so it gets wider as you come closer and never turns into a line.
       { id: "melt-traced", type: "line", layout: ROUND, source: "lines", filter: edge(2, "mid"), paint: { "line-color": ["get", "mid"], "line-width": wide(1.6, 50), "line-blur": wide(1.6, 50, 0.5) } },
-      { id: "melt-soft", type: "line", layout: ROUND, source: "lines", filter: edge(0, "mid"), paint: { "line-color": ["get", "mid"], "line-width": wide(5, 240), "line-blur": wide(5, 240, 0.5) } },
+      { id: "melt-soft", type: "line", layout: ROUND, source: "lines", filter: edge(0, "mid"), paint: { "line-color": ["get", "mid"], "line-width": wide(6, 340), "line-blur": wide(6, 340, 0.5) } },
       { id: "people-hover", type: "fill", source: "peoples", filter: ["==", ["get", "N"], NO_MATCH], paint: { "fill-color": LIGHT, "fill-opacity": 0.07, "fill-antialias": false } },
       { id: "polity-hover", type: "fill", source: "borders", filter: ["==", ["get", "__group"], NO_MATCH], paint: { "fill-color": LIGHT, "fill-opacity": 0.07, "fill-antialias": false } },
-      { id: "people-dim", type: "fill", source: "peoples", filter: NAMED, paint: { "fill-color": NIGHT, "fill-opacity": 0, "fill-antialias": false } },
       { id: "polity-dim", type: "fill", source: "borders", paint: { "fill-color": NIGHT, "fill-opacity": 0, "fill-antialias": false } },
 
       { id: "hills", type: "raster", source: "hills", paint: { "raster-opacity": 0.85, "raster-fade-duration": 600 } },
@@ -150,7 +151,7 @@ export function baseStyle(): StyleSpecification {
         },
       },
 
-      { id: "glow-soft", type: "line", layout: ROUND, source: "lines", filter: edge(0, "glow"), paint: { "line-color": ["get", "glow"], "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.34, 5.5, 0.2, 7.5, 0.05], "line-offset": wide(2.4, 62), "line-width": wide(5, 124), "line-blur": wide(5, 124, 0.5) } },
+      { id: "glow-soft", type: "line", layout: ROUND, source: "lines", filter: edge(0, "glow"), paint: { "line-color": ["get", "glow"], "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.4, 5.5, 0.18, 7.5, 0.04], "line-offset": wide(2.4, 62), "line-width": wide(5, 124), "line-blur": wide(5, 124, 0.5) } },
       { id: "glow-traced", type: "line", layout: ROUND, source: "lines", filter: edge(2, "glow"), paint: { "line-color": ["get", "glow"], "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.5, 0.42, 6, 0.26, 8, 0.1], "line-offset": wide(2.2, 22), "line-width": wide(4.4, 44), "line-blur": wide(4.4, 44, 0.5) } },
       { id: "glow-sharp", type: "line", layout: ROUND, source: "lines", filter: edge(1, "glow"), paint: { "line-color": ["get", "glow"], "line-opacity": 0.5, "line-offset": ["interpolate", ["linear"], ["zoom"], 2, 1.8, 6, 4, 9, 6], "line-width": ["interpolate", ["linear"], ["zoom"], 2, 3.6, 6, 8, 9, 12], "line-blur": ["interpolate", ["linear"], ["zoom"], 2, 1.8, 6, 4, 9, 6] } },
       { id: "border-sharp", type: "line", layout: ROUND, source: "lines", filter: edge(1, "mid"), paint: { "line-color": "#14120d", "line-opacity": ["case", ["has", "inner"], 0.28, 0.7], "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 5, 1.1, 9, 1.8] } },
