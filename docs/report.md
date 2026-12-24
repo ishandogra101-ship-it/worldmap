@@ -158,14 +158,14 @@ Captain General of the 5th Military Region in Spain (34); stadtholder in Sweden 
 
 Any person or event. 100 records, picked by a random number and checked against the Wikipedia article: the years, and for an event the place.
 
-- 95 agree.
+- 96 agree.
 - 1 differs, and is counted as wrong.
-- 2 could not be checked. There is no English article, or it gives no clear date.
-- 2 differ and have not been read yet.
+- 3 could not be checked. There is no English article, or it gives no clear date.
 
-Of the 96 that could be checked, 1% are wrong.
+Of the 97 that could be checked, 1% are wrong.
 
 - Wrong: Carol Valentine. Shown as born in 1907. Wikipedia says 26 November 1906.
+- Not clear: Al-Baladhuri. The article gives 820 to 892 at the top, but is also filed under year of birth unknown. Death 892 or 893.
 - Not clear: Ryan Michelle Bathe. The article gives no birth date.
 
 ## Fifty reigns and fifty events

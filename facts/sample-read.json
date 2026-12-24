@@ -60,6 +60,14 @@
   "Q157958": {
    "verdict": "wrong",
    "note": "Shown as reigning 1336 to 1329 BC. Wikipedia says 1335 to 1333 BC or 1334 to 1332 BC. Scholars do not agree."
+  },
+  "Q47091446": {
+   "verdict": "agrees",
+   "note": "Born 23 September 1989, in the box beside the article."
+  },
+  "Q293528": {
+   "verdict": "cannot tell",
+   "note": "The article gives 820 to 892 at the top, but is also filed under year of birth unknown. Death 892 or 893."
   }
  }
 }
