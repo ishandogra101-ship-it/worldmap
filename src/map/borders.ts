@@ -2,13 +2,13 @@ import type { FeatureCollection, Feature, Polygon, MultiPolygon } from "geojson"
 import { getJson } from "../data/fetch";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
-import { groupKey, colorForGroup, loadColours, tierForArea, type BorderProps } from "./palette";
+import { groupKey, colorForGroup, loadColours, tierForArea, tint, type BorderProps } from "./palette";
+import { edges } from "./sides";
 import type { PolitySummary, PolityTier } from "../types";
 
-/** What goes on the map: the states, and the inland borders between them. */
+/** What goes on the map: the states, and the inland borders between them (see sides.ts). */
 export interface Drawn {
   fc: FeatureCollection;
-  /** D: 1 documented, 2 finely traced but unsourced, 0 approximate */
   lines: FeatureCollection;
 }
 
@@ -76,7 +76,7 @@ async function fetchSnapshot(fileRel: string): Promise<Snapshot> {
   const polities = summarise(fc);
   const byGroup = new Map(polities.map((p) => [p.group, p]));
   stamp(fc, byGroup);
-  return { fc, lines: inYear(t, "l", Number(y)), polities, byGroup };
+  return { fc, lines: edges(fc, inYear(t, "l", Number(y))), polities, byGroup };
 }
 
 /** The same year at full detail. Several times larger, so only asked for when zoomed in. */
@@ -90,7 +90,7 @@ export function loadDetail(fileRel: string): Promise<Drawn> {
       const fc = inYear(t, "b", Number(y));
       summarise(fc);
       stamp(fc, light.byGroup);
-      return { fc, lines: inYear(t, "l", Number(y)) };
+      return { fc, lines: edges(fc, inYear(t, "l", Number(y))) };
     })();
     p.catch(() => detailed.delete(fileRel));
     detailed.set(fileRel, p);
@@ -146,6 +146,27 @@ function ringCentroid(ring: number[][]): [number, number, number] {
   return [cx / (6 * a), lat, Math.abs(a) * scale];
 }
 
+/**
+ * A place for the name that is really inside the shape. The middle of an empire
+ * round a sea is in the water, so then it is the middle of the widest stretch
+ * of land, looked for not too far north or south of that.
+ */
+function onLand(rings: number[][][], x: number, y: number): [number, number] {
+  const cuts = (lat: number) => rings.flatMap((r) => r.flatMap((a, i) => { const b = r[(i + 1) % r.length]; return a[1] > lat !== b[1] > lat ? [a[0] + ((lat - a[1]) / (b[1] - a[1])) * (b[0] - a[0])] : []; })).sort((p, q) => p - q);
+  const here = cuts(y);
+  for (let i = 0; i + 1 < here.length; i += 2) if (x > here[i] && x < here[i + 1]) return [x, y];
+  const ys = rings[0].map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  let best = 0, at: [number, number] = [x, y];
+  for (let k = 1; k < 16; k++) {
+    const lat = lo + ((hi - lo) * k) / 16, c = cuts(lat);
+    for (let i = 0; i + 1 < c.length; i += 2) {
+      const w = (c[i + 1] - c[i]) * Math.cos((lat * Math.PI) / 180) * (1 - Math.abs(lat - y) / (hi - lo));
+      if (w > best) { best = w; at = [(c[i] + c[i + 1]) / 2, lat]; }
+    }
+  }
+  return at;
+}
+
 function outerRings(geom: Polygon | MultiPolygon): number[][][] {
   if (geom.type === "Polygon") return [geom.coordinates[0] as number[][]];
   return (geom.coordinates as number[][][][]).map((poly) => poly[0] as number[][]);
@@ -163,8 +184,8 @@ interface Acc {
   coreName: string;
   color: string;
   area: number;
-  homeArea: number; homeCx: number; homeCy: number;
-  bestArea: number; bestCx: number; bestCy: number;
+  homeArea: number; homeCx: number; homeCy: number; home?: number[][][];
+  bestArea: number; bestCx: number; bestCy: number; best?: number[][][];
 }
 
 /**
@@ -183,6 +204,7 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
     const color = group ? colorForGroup(group) : "transparent";
     (props as Record<string, unknown>).__group = group;
     (props as Record<string, unknown>).__color = color;
+    (props as Record<string, unknown>).__tint = tint(color);
     (props as Record<string, unknown>).__name = name;
     f.properties = props as Feature["properties"];
     if (!group) continue;
@@ -200,11 +222,11 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
     // we happened to see would label the Mongol Empire "Tibet" and the Ottomans
     // "Bulgar Khanate" — whichever vassal came first in the file.
     if (isHome && !e.coreName) e.coreName = HOME[group] ? group : name;
-    for (const ring of outerRings(geom)) {
-      const [cx, cy, a] = ringCentroid(ring);
+    for (const [i, ring] of outerRings(geom).entries()) {
+      const [cx, cy, a] = ringCentroid(ring), whole = (geom.type === "Polygon" ? geom.coordinates : geom.coordinates[i]) as number[][][];
       e.area += a;
-      if (isHome && a > e.homeArea) { e.homeArea = a; e.homeCx = cx; e.homeCy = cy; }
-      if (a > e.bestArea) { e.bestArea = a; e.bestCx = cx; e.bestCy = cy; }
+      if (isHome && a > e.homeArea) { e.homeArea = a; e.homeCx = cx; e.homeCy = cy; e.home = whole; }
+      if (a > e.bestArea) { e.bestArea = a; e.bestCx = cx; e.bestCy = cy; e.best = whole; }
     }
   }
 
@@ -212,13 +234,13 @@ function summarise(fc: FeatureCollection): PolitySummary[] {
   for (const [group, e] of acc) {
     if (e.area <= 0) continue;
     const useHome = e.homeArea > 0;
+    const [lng, lat] = useHome ? onLand(e.home!, e.homeCx, e.homeCy) : onLand(e.best!, e.bestCx, e.bestCy);
     out.push({
       group,
       name: e.coreName || group,
       color: e.color,
       tier: tierForArea(e.area) as PolityTier,
-      lng: useHome ? e.homeCx : e.bestCx,
-      lat: useHome ? e.homeCy : e.bestCy,
+      lng, lat,
       area: e.area,
       hasHome: useHome,
     });

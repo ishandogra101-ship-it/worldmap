@@ -1,11 +1,14 @@
-"""Cuts the painted ground into map tiles: the sea floor in blue, and the mountains as light and shadow.
+"""Cuts the two sets of ground pictures that we keep ourselves.
 
-  .cache/venv/bin/python scripts/app/ground.py <folder with the Natural Earth files> <out: public/ground>
+  .cache/venv/bin/python -I scripts/app/ground.py <elevation tiles> <Natural Earth files> <out: public/ground>
 
-One picture does both jobs. At sea it is solid paint; on land it is see-through black and white, so the
-colours of the states show. Near a coast the sea paint fades out, and the sharp 1:10m coastline that the
-app draws in one flat colour shows instead. Sources: Natural Earth shaded relief, ocean bottom, land,
-rivers and lakes, all public domain.
+sea/    the sea floor, zoom 0 to 5. The terrain the app loads as you zoom (Mapterhorn) covers land only.
+hills/  the shape of the land, zoom 0 to 3, as see-through light and shadow. Shown until the real terrain
+        has loaded, and kept if it never does.
+water.json  rivers and lakes for the view from afar, and for when the detailed rivers do not load.
+
+The heights are the "terrarium" tiles of the AWS Terrain Tiles at zoom 6, one file each, named 6_x_y.png.
+At sea they are NOAA's ETOPO1. The coast, the rivers and the lakes are Natural Earth.
 """
 import json
 import struct
@@ -19,23 +22,22 @@ import shapely
 from PIL import Image
 from shapely.geometry import mapping
 
-SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-N = 8192                                   # 512-pixel tiles, zoom 0 to 4
+TILES, SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+N = 16384                                  # 512-pixel tiles, zoom 0 to 5
+COAST = "#143440"                          # the flat colour of the sea at the shore: SEA in src/map/mapStyle.ts
 
 
-def merc(img):
-    h, w = img.shape[:2]
-    y = (np.arange(N) + 0.5) / N
-    lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * y))))
-    x = (np.arange(N) + 0.5) / N * w - 0.5
-    mx, my = np.meshgrid(x.astype(np.float32), ((90 - lat) / 180 * h - 0.5).astype(np.float32))
-    return cv2.remap(img, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
+def heights():
+    """The whole world in metres, half a metre fine."""
+    h = np.zeros((N, N), np.float32)
 
-
-def ramp(v, stops):
-    xs = [s[0] for s in stops]
-    cs = np.array([[int(s[1][i:i + 2], 16) for i in (5, 3, 1)] for s in stops], np.float32)   # blue first, as cv2 likes
-    return np.dstack([np.interp(v, xs, cs[:, k]).astype(np.float32) for k in range(3)])
+    def one(xy):
+        x, y = xy
+        a = np.asarray(Image.open(TILES / f"6_{x}_{y}.png").convert("RGB")).astype(np.float32)
+        h[y * 256:(y + 1) * 256, x * 256:(x + 1) * 256] = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(one, [(x, y) for x in range(64) for y in range(64)]))
+    return h
 
 
 def shp(path):
@@ -65,11 +67,46 @@ def shp(path):
     return list(zip(out, table))
 
 
-def tiles():
-    sr = merc(cv2.imread(str(SRC / "sr/SR_50M.tif"), cv2.IMREAD_GRAYSCALE)).astype(np.float32)
-    ob = merc(cv2.cvtColor(cv2.imread(str(SRC / "ob/OB_50M/OB_50M.tif")), cv2.COLOR_BGR2GRAY)).astype(np.float32)
+def light(h, z, top=0):
+    """How much lighter (above 0) or darker (below) a slope is than flat ground, lit from the north-west."""
+    n = h.shape[1]                             # the world is square; h may be a strip of it that starts at row top
+    lat = np.arctan(np.sinh(np.pi * (1 - 2 * (np.arange(top, top + h.shape[0]) + .5) / n)))
+    metres = 40075016.7 / n * np.cos(lat)[:, None].astype(np.float32)
+    gy, gx = np.gradient(h)
+    s = (gx + gy) / metres * z                 # rising to the south-east faces the light
+    return (s / np.sqrt(1 + s * s)).astype(np.float32)
 
-    # where the land is, drawn at the size of the picture
+
+def ramp(v, stops):
+    xs = [s[0] for s in stops]
+    cs = np.array([[int(s[1][i:i + 2], 16) for i in (1, 3, 5)] for s in stops], np.float32)
+    return np.dstack([np.interp(v, xs, cs[:, k]).astype(np.float32) for k in range(3)])
+
+
+def cut(rgba, name, zooms, quality, alpha, multiplied=False):
+    """multiplied: the colours are already times their opacity, so that shrinking does not smear dark into light."""
+    total = 0
+    for z in zooms:
+        k = 2 ** z
+        a = rgba if rgba.shape[0] == k * 512 else cv2.resize(rgba, (512 * k, 512 * k), interpolation=cv2.INTER_AREA)
+        img = np.dstack([np.clip(a[..., :3] / np.maximum(a[..., 3:], 1) * 255, 0, 255), a[..., 3:]]).astype(np.uint8) if multiplied else a
+        (OUT / name / str(z)).mkdir(parents=True, exist_ok=True)
+
+        def one(xy, img=img, z=z):
+            x, y = xy
+            t = img[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512]
+            p = OUT / f"{name}/{z}/{x}-{y}.webp"
+            Image.fromarray(t).save(p, quality=quality, alpha_quality=alpha, method=4)
+            return p.stat().st_size
+        with ThreadPoolExecutor(4) as pool:
+            size = sum(pool.map(one, [(x, y) for x in range(k) for y in range(k)]))
+        total += size
+        print(name, "zoom", z, size // 1024, "KB", flush=True)
+    print(name, "in all", total // 1024, "KB", flush=True)
+
+
+def ground():
+    h = heights()
     land = np.zeros((N, N), np.uint8)
     for parts, _ in shp(SRC / "land/ne_50m_land"):
         polys = []
@@ -79,49 +116,30 @@ def tiles():
             polys.append(np.stack([(p[:, 0] + 180) / 360 * N, y], 1).astype(np.int32))
         cv2.fillPoly(land, polys, 255)
 
-    # what is darker or lighter than flat ground, as black and white with opacity; big ranges must show from afar
-    flat = np.bincount(sr.astype(np.uint8).ravel(), minlength=256)[100:250].argmax() + 100
-    far = cv2.addWeighted(cv2.GaussianBlur(sr, (0, 0), 2.0), .6, cv2.GaussianBlur(sr, (0, 0), 6.4), .75, -.35 * flat)
-    near = cv2.addWeighted(sr, .75, cv2.GaussianBlur(sr, (0, 0), 6.4), .45, -.2 * flat)
+    # the land: only the shapes, big ones first, for the view from afar
+    half = cv2.resize(np.where(land > 0, h, 0).astype(np.float32), (4096, 4096), interpolation=cv2.INTER_AREA)
+    s = .55 * light(half, 9) + .7 * light(cv2.GaussianBlur(half, (0, 0), 2.2), 16)
+    dry = cv2.resize(land, (4096, 4096), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    a = np.clip(np.where(s > 0, s * 105, -s * 175), 0, 175) * dry
+    cut(np.dstack([np.where(s > 0, 1., 0.) * a] * 3 + [a]).astype(np.float32), "hills", range(4), 55, 40, True)
 
-    # the sea from deep (0) to shallow (1); sun on the slopes gives the floor its shape
-    lo, hi = np.percentile(ob[land == 0], 3), np.percentile(ob[land == 0], 97)
-    deep = np.clip((ob - lo) / (hi - lo), 0, 1)
-    low = cv2.GaussianBlur(deep, (0, 0), 40)
-    deep = np.clip(low + (deep - low) * 1.5, 0, 1)
-    sea = ramp(deep, [(0, "#081a63"), (.35, "#0f3390"), (.65, "#1a5cb4"), (.88, "#2e8bc4"), (1, "#4db3cf")])
-    # solid out at sea, gone at the coast
+    # solid out at sea, gone at the coast, where the app draws the real 1:10m shore in one flat colour
     gap = cv2.distanceTransform(np.uint8(land == 0) * 255, cv2.DIST_L2, 5)
-    wet = np.clip((gap - 1.5) / 11, 0, 1)
-    wet = wet * wet * (3 - 2 * wet)
-
-    total = 0
-    for z in range(5):
-        k = 2 ** z
-        d = ((far if z < 3 else near) - flat) / 34.0
-        d = np.sign(d) * np.abs(d) ** .8
-        hill = np.clip(np.where(d > 0, d * 82, -d * 158), 0, 185) * (.92, .92, .85, .66, .52)[z]
-        # one picture, colours already multiplied, so that shrinking it does not smear the sea over the land
-        a = np.where(land > 0, hill, wet * 255).astype(np.float32)
-        c = np.where((land > 0)[..., None], np.where(d[..., None] > 0, 255., 0.), sea).astype(np.float32)
-        rgba = np.dstack([c * (a[..., None] / 255), a])
-        if k * 512 < N:
-            rgba = cv2.resize(rgba, (512 * k, 512 * k), interpolation=cv2.INTER_AREA)
-        a = rgba[..., 3:]
-        img = np.dstack([np.clip(rgba[..., :3] / np.maximum(a, 1) * 255, 0, 255), a]).astype(np.uint8)
-        img = cv2.cvtColor(img, cv2.COLOR_BGRA2RGBA)
-        (OUT / str(z)).mkdir(parents=True, exist_ok=True)
-
-        def cut(xy, img=img, z=z):
-            x, y = xy
-            p = OUT / f"{z}/{x}-{y}.webp"
-            Image.fromarray(img[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512]).save(p, quality=58 if z < 4 else 44, alpha_quality=35 if z < 4 else 25, method=4)
-            return p.stat().st_size
-        with ThreadPoolExecutor(4) as pool:
-            size = sum(pool.map(cut, [(x, y) for x in range(k) for y in range(k)]))
-        total += size
-        print("zoom", z, size // 1024, "KB", flush=True)
-    print("in all", total // 1024, "KB; flat ground is", flat)
+    wet = np.clip((gap - 2) / 16, 0, 1)
+    pic = np.empty((N, N, 4), np.uint8)
+    pic[..., 3] = wet * wet * (3 - 2 * wet) * 255
+    del gap, wet
+    # the sea floor: darker with depth, with a little light on its slopes. In strips, to fit in memory.
+    h[land > 0] = 0
+    np.minimum(h, 0, out=h)
+    for y in range(0, N, 1024):
+        lo, hi = max(0, y - 32), min(N, y + 1024 + 32)
+        d, cutout = h[lo:hi], slice(y - lo, y - lo + 1024)
+        c = ramp(-d, [(0, COAST), (60, "#133340"), (200, "#112f3c"), (1500, "#0d2531"), (3500, "#0a1b26"), (5000, "#07131c"), (7000, "#050d14")])
+        s = np.clip(.8 * light(d, 7, lo) + .5 * light(cv2.GaussianBlur(d, (0, 0), 3), 12, lo), -1, 1)[..., None]
+        c += np.where(s > 0, s * np.float32([34, 58, 66]), s * np.float32([9, 20, 25]))
+        pic[y:y + 1024, :, :3] = np.clip(c, 0, 255)[cutout]
+    cut(pic, "sea", range(5, -1, -1), 66, 40)
 
 
 def water():
@@ -132,12 +150,12 @@ def water():
         g = shapely.MultiLineString([p for p in parts if len(p) > 1]).simplify(.03)
         r = int(float(t.get("scalerank") or 9))
         rivers.append((shapely.set_precision(g, .01), {"r": r, "n": t.get("name_en") or t.get("name") or ""}))
-    for parts, t in shp(SRC / "lakes/ne_50m_lakes"):
+    for parts, t in shp(SRC / "lakes/ne_10m_lakes"):
         if "eservoir" in t.get("featurecla", ""):
             continue     # a dam was not there yet
         for p in shapely.polygonize([shapely.LinearRing(p) for p in parts]).geoms:
-            g = shapely.set_precision(shapely.make_valid(p.simplify(.02)), .01)
-            if p.area > .15 and not g.is_empty:
+            g = shapely.set_precision(shapely.make_valid(p.simplify(.007)), .001)
+            if p.area > .04 and not g.is_empty:
                 lakes.append((g, {}))
     f = OUT / "water.json"
     f.write_text(json.dumps(fc(rivers + lakes), separators=(",", ":"), ensure_ascii=False))
@@ -146,4 +164,4 @@ def water():
 
 OUT.mkdir(parents=True, exist_ok=True)
 water()
-tiles()
+ground()

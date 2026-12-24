@@ -7,16 +7,13 @@ import { aliveIn, formatYear, lifeText, seenFrom, spanText } from "../util";
 import type { Entity, LayerId, PolitySummary } from "../types";
 import { SOUNDS } from "../app/sound";
 import { ageOf } from "../look/ages";
-import { SkyCredit } from "../hud/Sky";
 import Sheet from "./Sheet";
 import HerePage from "../here/HerePage";
 import { loadToday, type Today } from "../here/today";
 import { remember, toggleSaved, useMem } from "../app/kept";
-import { open as openLink, share } from "../app/link";
-import { openSky } from "../sky/SameSky";
+import { open as openLink } from "../app/link";
 import { streak } from "../sky/day";
 import Far from "../sky/Far";
-import { startCompare } from "../hud/Top";
 
 export default function Pages() {
   const page = useAtlas((s) => s.page);
@@ -28,7 +25,7 @@ export default function Pages() {
   if (page === "here") return <Sheet id="here" label="What was here?" onClose={() => store.set({ page: null, here: null })} keep={here ? { name: `${here.name}, who held it`, note: "" } : undefined}><HerePage /></Sheet>;
   if (page === "saved") return <Sheet id="saved" label="Yours" onClose={close}><SavedPage /></Sheet>;
   if (page === "far") return <Sheet id="far" label="How far are you?" onClose={close}><Far /></Sheet>;
-  return <Sheet id="more" label="More" onClose={close}><MorePage /></Sheet>;
+  return <Sheet id="more" label="Map settings" onClose={close}><MorePage /></Sheet>;
 }
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -79,11 +76,11 @@ function YearPage() {
       <List title="Within ten years" items={events} row={(e) => <PersonRow key={e.id} e={e} />} />
       <h3 className="page__h">What the map shows</h3>
       <ul className="key">
-        <li><i className="chip" style={{ background: "#e0321c" }} />A state. Each one keeps its own colour.</li>
-        <li><i className="chip" style={{ background: "#d58a45" }} />A people, not a state. Its name is in slanted letters.</li>
-        <li><i className="chip chip--soft" />A soft edge: the border is only roughly known.</li>
-        <li><i className="chip chip--site" />A yellow dot: a place dated by radiocarbon.</li>
-        <li><i className="chip" style={{ background: "#b9733a" }} />Bare land: no source. Click it to see why.</li>
+        <li><i className="chip" style={{ background: "#c4533c" }} />A state. Each one keeps its own colour.</li>
+        <li><i className="chip" style={{ background: "#6b5c42" }} />A people, not a state. Its name is in slanted letters.</li>
+        <li><i className="chip chip--soft" />Colours that melt into each other: the border is only roughly known.</li>
+        <li><i className="chip chip--site" />A yellow dot, close in: a place dated by radiocarbon.</li>
+        <li><i className="chip" style={{ background: "#35352a" }} />Bare land: no source. Tap it to see why.</li>
       </ul>
     </div>
   );
@@ -166,25 +163,14 @@ function MorePage() {
   const layers = useAtlas((s) => s.layers);
   return (
     <div className="page">
-      <h2 className="page__title">More</h2>
-      <div className="more__ways">
-        <button onClick={() => openSky()}><b>Same Sky</b><span>A new stranger to name every day</span></button>
-        <button onClick={() => openPage("far")}><b>How far are you from Newton?</b><span>From your birth year to anyone in history, life by life</span></button>
-        <button onClick={startCompare}><b>Compare two years</b><span>Side by side, with a slider</span></button>
-        <button onClick={() => openPage("saved")}><b>Yours</b><span>Favourites, and where you have been</span></button>
-        <button onClick={() => void share()}><b>Share this view</b><span>A link to what is on your screen</span></button>
-      </div>
+      <h2 className="page__title">Map settings</h2>
       <h3 className="page__h">Show on the map</h3>
       {LAYERS.map(([id, label]) => (
         <label key={id} className="tick"><input type="checkbox" checked={layers[id]} onChange={() => toggleLayer(id)} />{label}</label>
       ))}
-      <h3 className="page__h">Sound and keys</h3>
+      <h3 className="page__h">Sound</h3>
       <label className="tick"><input type="checkbox" checked={mem.sound} onChange={() => remember({ sound: !mem.sound })} />Sounds of the time</label>
       {mem.sound && <p className="page__fine">{SOUNDS[age].what}. <a href={SOUNDS[age].link} target="_blank" rel="noopener noreferrer">Recorded by Joseph Sardin</a></p>}
-      <label className="tick tick--keys"><input type="checkbox" checked={mem.letters} onChange={() => remember({ letters: !mem.letters })} />One-letter shortcuts</label>
-      <h3 className="page__h">About</h3>
-      <button className="btn btn--quiet" onClick={() => store.set({ aboutOpen: true })}>Where all this comes from</button>
-      <p className="page__fine"><SkyCredit /></p>
     </div>
   );
 }

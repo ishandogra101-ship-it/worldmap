@@ -30,7 +30,7 @@ const round = (n: number, d: number) => Number(n.toFixed(d));
 function key(s: AtlasState): string {
   const c = s.selection;
   const sel = !c ? "" : c.kind === "entity" ? c.entity.id : c.kind === "polity" ? `${c.group}/${c.name}` : c.kind === "people" ? c.people.name : c.kind === "place" ? `${c.name}${c.lng}` : `${c.kind}`;
-  return [sel, s.page, s.story && `${s.story.id}${s.story.index}`, s.compareYear !== null, s.here && `${s.here.lng},${s.here.lat}`, s.opening].join("|");
+  return [sel, s.page, s.story && `${s.story.id}${s.story.index}`, s.compareYear !== null, s.here && `${s.here.lng},${s.here.lat}`].join("|");
 }
 
 export function hash(): string {
@@ -97,15 +97,15 @@ export function startLinks(): () => void {
 
 const pair = (v?: string | null) => { const n = (v ?? "").split(",").map(Number); return n.length >= 2 && n.every(Number.isFinite) ? n : null; };
 
-/** Opens a link. Returns false when there is nothing in it. */
-export async function open(text: string): Promise<boolean> {
+/** Opens a link. Returns false when there is nothing in it. `first`: the page has only just opened, so be there and do not fly there. */
+export async function open(text: string, first = false): Promise<boolean> {
   const q = new URLSearchParams(text.replace(/^#/, ""));
   const year = Number(q.get("year"));
   if (!q.get("year") || !Number.isInteger(year)) return false;
   setYear(year);
   store.set({ opening: false });
   const at = pair(q.get("at")), spot = pair(q.get("spot"));
-  const look = () => { if (at) mapController.flyTo(at[1], at[0], at[2] ?? 4); };
+  const look = () => { if (at) mapController.flyTo(at[1], at[0], at[2] ?? 4, first); };
   look();
   const story = q.get("story")?.split(",");
   if (story) { startStory(story[0]); store.set({ story: { id: story[0], index: Math.max(0, Number(story[1] ?? 1) - 1) } }); return true; }

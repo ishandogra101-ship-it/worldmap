@@ -31,7 +31,7 @@ function buildStamp(): string {
 function installFile(): Plugin {
   const text = JSON.stringify({
     name: NAME, short_name: NAME, description: ABOUT, start_url: "./", scope: "./", id: "./", display: "standalone",
-    background_color: "#0a123c", theme_color: "#0f1f63", categories: ["education", "entertainment"],
+    background_color: "#04070a", theme_color: "#04070a", categories: ["education", "entertainment"],
     icons: [
       { src: "icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "icon-512.png", sizes: "512x512", type: "image/png" },

@@ -9,8 +9,7 @@ interface Room { l: number; t: number; r: number; b: number }
 /** The part of the screen that nothing covers. */
 function room(): Room {
   const W = window.innerWidth, H = window.innerHeight;
-  const bar = document.querySelector(".top__name")?.getBoundingClientRect(), line = document.querySelector(".timeline")?.getBoundingClientRect();
-  const o: Room = { l: 0, t: bar ? bar.bottom + 10 : 0, r: W, b: line?.height ? line.top : H };
+  const o: Room = { l: 0, t: 0, r: W, b: H };
   // a page that covers the whole screen says for itself where the globe goes
   const hole = document.querySelector(".meet__window")?.getBoundingClientRect();
   if (hole && hole.width > 40 && hole.height > 40) return { l: hole.left, t: hole.top, r: hole.right, b: hole.bottom };
@@ -33,7 +32,7 @@ export function padding(): PaddingOptions {
 
 /** The zoom at which the whole globe just fits the free part of the screen. */
 export function homeZoom(lat: number): number {
-  const o = room(), across = Math.min((o.r - o.l) * 0.95, (o.b - o.t) * 0.97);
+  const o = room(), across = Math.min((o.r - o.l) * 0.94, (o.b - o.t) * 0.92);
   return Math.log2((Math.max(across, 180) * Math.PI) / 512 / Math.cos(lat * rad));
 }
 
@@ -66,12 +65,15 @@ export function between(a: [number, number], b: [number, number], fill = 0.66): 
   return { center, zoom };
 }
 
-/** Whether a place faces the reader, and is not so near the edge of the globe that its name would hang in the sky. */
-export function facing(map: GLMap, lng: number, lat: number, least = 0.42): boolean {
+/** How much a place faces the reader: 1 is straight on, 0 is the rim of the globe or behind it. */
+export function face(map: GLMap, lng: number, lat: number): number {
   const c = map.getCenter();
   const cos = Math.sin(lat * rad) * Math.sin(c.lat * rad) + Math.cos(lat * rad) * Math.cos(c.lat * rad) * Math.cos((lng - c.lng) * rad);
-  return cos > least && !map.transform.isLocationOccluded(new maplibregl.LngLat(lng, lat));
+  return cos > 0 && !map.transform.isLocationOccluded(new maplibregl.LngLat(lng, lat)) ? cos : 0;
 }
+
+/** Whether a place is not so near the edge of the globe that its name would hang in the sky. */
+export const facing = (map: GLMap, lng: number, lat: number, least = 0.42): boolean => face(map, lng, lat) > least;
 
 /** Whether a spot on the screen is on the globe, and not in the sky beside it. */
 export function onGlobe(map: GLMap, point: PointLike): boolean {

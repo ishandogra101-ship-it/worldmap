@@ -15,7 +15,7 @@ import Sheet from "./Sheet";
 import Picture from "./Picture";
 import { nextAfter, worth } from "./next";
 import Neighbour from "../sky/Neighbour";
-import { mayPicture, useLead } from "../data/picture";
+import { mayPicture, useLead, useOpening } from "../data/picture";
 import { goHere } from "../here/go";
 import { isCultureArea, peopleKind } from "../map/kinds";
 import { disputedAt } from "../data/disputed";
@@ -64,60 +64,74 @@ function related(a: string, b: string): boolean {
 }
 
 /**
- * What else was going on, at this same moment, somewhere else. One entry per
- * region so a single busy corner of the world cannot fill the list.
+ * What else there was in this same year, in other parts of the world: for each
+ * part its biggest state and its best-known person. No part is listed twice, so
+ * one busy corner of the world cannot fill the list.
  */
-function elsewhereAt(
-  entities: Entity[],
-  year: number,
-  home: Region,
-  limit = 5,
-): Array<{ region: Region; e: Entity }> {
-  const best = new Map<Region, Entity>();
-  for (const e of entities) {
-    if (e.kind === "city" || e.wide) continue;
-    if (seenFrom(e) > year || year > e.endYear) continue;
-    const r = regionOf(e.lng, e.lat);
-    if (r === home || r === "Elsewhere") continue;
-    const cur = best.get(r);
-    if (!cur || e.prominence > cur.prominence) best.set(r, e);
+function elsewhereIn(entities: Entity[], polities: PolitySummary[], year: number, home: Region, not: string): { region: Region; p?: PolitySummary; e?: Entity }[] {
+  const rows = new Map<Region, { region: Region; p?: PolitySummary; e?: Entity }>();
+  const row = (lng: number, lat: number) => {
+    const region = regionOf(lng, lat);
+    if (region === home || region === "Elsewhere") return null;
+    return rows.get(region) ?? rows.set(region, { region }).get(region)!;
+  };
+  for (const p of polities) {
+    if (p.tier === 2 || p.group === not) continue;
+    const r = row(p.lng, p.lat);
+    // A state with no mapped homeland is anchored on its largest holding, so it lands in that
+    // holding's region: in 1900 "United Kingdom" sits on British India. It still belongs there,
+    // since it is what held South Asia that year, but a state really seated in the region wins.
+    if (r && (!r.p || (p.hasHome !== r.p.hasHome ? p.hasHome : p.area > r.p.area))) r.p = p;
   }
-  return [...best.entries()]
-    .map(([region, e]) => ({ region, e }))
-    .sort((a, b) => b.e.prominence - a.e.prominence)
-    .slice(0, limit);
+  for (const e of entities) {
+    if (e.kind === "city" || e.wide || seenFrom(e) > year || year > e.endYear) continue;
+    const r = row(e.lng, e.lat);
+    if (r && (!r.e || e.prominence > r.e.prominence)) r.e = e;
+  }
+  return [...rows.values()].sort((a, b) => (b.p?.area ?? 0) - (a.p?.area ?? 0) || (b.e?.prominence ?? 0) - (a.e?.prominence ?? 0)).slice(0, 7);
 }
 
-/** One major realm per region, away from the region in focus. */
-function realmsElsewhere(
-  polities: PolitySummary[],
-  home: Region,
-  self: string,
-  limit = 4,
-): Array<{ region: Region; p: PolitySummary }> {
-  const best = new Map<Region, PolitySummary>();
-  for (const p of polities) {
-    if (p.tier === 2 || p.group === self) continue;
-    const r = regionOf(p.lng, p.lat);
-    if (r === home || r === "Elsewhere") continue;
-    const cur = best.get(r);
-    // A realm with no mapped homeland is anchored on its largest holding, so it
-    // lands in that holding's region: in 1900 the group "United Kingdom" sits on
-    // British India. It still belongs here — the United Kingdom is what held
-    // South Asia that year — but a realm actually seated in the region wins.
-    const better = !cur
-      || (p.hasHome !== cur.hasHome ? p.hasHome : p.area > cur.area);
-    if (better) best.set(r, p);
-  }
-  return [...best.entries()]
-    .map(([region, p]) => ({ region, p }))
-    .sort((a, b) => b.p.area - a.p.area)
-    .slice(0, limit);
+/** Where a page is about, and whose name not to repeat. */
+function where(s: Selection): { lng: number; lat: number; not: string } {
+  if (s.kind === "entity") return { lng: s.entity.lng, lat: s.entity.lat, not: "" };
+  if (s.kind === "people") return { lng: s.people.lng, lat: s.people.lat, not: "" };
+  if (s.kind === "site") return { lng: s.site.lng, lat: s.site.lat, not: "" };
+  return { lng: s.lng, lat: s.lat, not: s.kind === "polity" ? s.group : "" };
 }
+
+/** The end of every page: the way to other parts of the world, in the year you are in. */
+function Elsewhere({ s, year }: { s: Selection; year: number }) {
+  const entities = useAtlas((x) => x.entities), polities = useAtlas((x) => x.polities);
+  const { lng, lat, not } = where(s);
+  const rows = useMemo(() => elsewhereIn(entities, polities, year, regionOf(lng, lat), not), [entities, polities, year, lng, lat, not]);
+  if (!rows.length) return null;
+  return (
+    <section className="beyond">
+      <h3>Elsewhere in {formatYear(year)}</h3>
+      <ul>
+        {rows.map(({ region, p, e }) => (
+          <li key={region}>
+            <span>{region}</span>
+            <p>
+              {p && <button onClick={() => {
+                select({ kind: "polity", name: p.name, group: p.group, color: p.color, tier: p.tier, area: p.area, lng: p.lng, lat: p.lat, snapshotYear: store.get().snapshotYear ?? year });
+                mapController.framePolity(p);
+              }}>{p.name}</button>}
+              {e && <button onClick={() => { select({ kind: "entity", entity: e }); mapController.frameEntity(e); }}>{e.name}</button>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The year stays as it is if this was already there in it. Otherwise the page would show a year without it. */
+const stay = (e: Entity): number => { const y = store.get().year; return seenFrom(e) <= y && y <= e.endYear ? y : e.kind === "event" ? e.startYear : e.kind === "ruler" ? seenFrom(e) : midYear(e); };
 
 /** Opens a person or an event, and goes to where and when it was. */
 function goTo(e: Entity): void {
-  setYear(e.kind === "event" ? e.startYear : e.kind === "ruler" ? seenFrom(e) : midYear(e));
+  setYear(stay(e));
   select({ kind: "entity", entity: e });
   mapController.frameEntity(e);
 }
@@ -140,7 +154,6 @@ const KIND_LABEL: Record<Entity["kind"], string> = {
 export default function EntityPanel() {
   const selection = useAtlas((s) => s.selection);
   const entities = useAtlas((s) => s.entities);
-  const polities = useAtlas((s) => s.polities);
   // in Compare, a state pressed on the right belongs to the other year
   const year = useAtlas((s) => {
     const c = s.selection, other = s.compareYear;
@@ -158,12 +171,13 @@ export default function EntityPanel() {
   return (
     <Sheet id={id} label="Details" onClose={() => select(null)} keep={keep}>
       {selection.kind === "polity"
-        ? <PolityView p={selection} entities={entities} polities={polities} year={year} />
+        ? <PolityView p={selection} entities={entities} year={year} />
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
         : selection.kind === "site" ? <SiteView s={selection.site} />
         : selection.kind === "blank" ? <BlankView b={selection} />
         : selection.kind === "place" ? <PlaceView p={selection} year={year} />
-        : <EntityView e={selection.entity} entities={entities} polities={polities} />}
+        : <EntityView e={selection.entity} entities={entities} />}
+      <Elsewhere s={selection} year={year} />
     </Sheet>
   );
 }
@@ -352,9 +366,7 @@ function CityFacts({ e }: { e: Entity }) {
   );
 }
 
-function PolityView({ p, entities, polities, year }: {
-  p: PolitySelection; entities: Entity[]; polities: PolitySummary[]; year: number;
-}) {
+function PolityView({ p, entities, year }: { p: PolitySelection; entities: Entity[]; year: number }) {
   /**
    * Who belongs to this realm, decided by where they are rather than by what
    * their record calls the place.
@@ -462,17 +474,6 @@ function PolityView({ p, entities, polities, year }: {
     return () => { alive = false; };
   }, [p.group, p.name]);
 
-  // Someone already named above is not "elsewhere", however their coordinates
-  // fall: Suleiman sits in Istanbul, which the region lookup calls Europe.
-  const named = useMemo(
-    () => new Set([...rulersNow, ...figures].map((e) => e.id)),
-    [rulersNow, figures],
-  );
-  const elsewhere = useMemo(
-    () => elsewhereAt(entities, year, regionOf(p.lng, p.lat)).filter((o) => !named.has(o.e.id)),
-    [entities, year, p.lng, p.lat, named],
-  );
-
   return (
     <div className="sheet__body">
       <div className="sheet__head">
@@ -496,6 +497,8 @@ function PolityView({ p, entities, polities, year }: {
         <Row label="Part of" value={p.partOf} />
       )}
 
+      <Wiki title={fact?.wp} />
+
       {ba && (ba.before || ba.after) && (
         <Section title="This place, before and after">
           <div className="ba">
@@ -512,8 +515,6 @@ function PolityView({ p, entities, polities, year }: {
       </div>
 
       {arc && <ArcView arc={arc} color={p.color} year={year} name={p.name} />}
-
-      <Wiki title={fact?.wp} />
 
       {rulersNow.length > 0 && (
         <Section title={`Ruling in ${formatYear(year)}`}>
@@ -536,19 +537,12 @@ function PolityView({ p, entities, polities, year }: {
         </Section>
       )}
 
-      <Elsewhere
-        realms={realmsElsewhere(polities, regionOf(p.lng, p.lat), p.group)}
-        people={elsewhere}
-      />
-
       {fact && <BorderSource src={fact.src} ohm={fact.ohm} />}
     </div>
   );
 }
 
-function EntityView({ e, entities, polities }: {
-  e: Entity; entities: Entity[]; polities: PolitySummary[];
-}) {
+function EntityView({ e, entities }: { e: Entity; entities: Entity[] }) {
   const kindLabel = KIND_LABEL[e.kind];
   const isPoint = e.kind === "event" && e.startYear === e.endYear;
   const span = spanText(e), lived = lifeText(e);
@@ -620,11 +614,6 @@ function EntityView({ e, entities, polities }: {
       });
   }, [entities, e]);
 
-  const elsewhere = useMemo(
-    () => elsewhereAt(entities, mid, regionOf(e.lng, e.lat)),
-    [entities, mid, e.lng, e.lat],
-  );
-
   const whileLabel = e.kind === "ruler"
     ? "Meanwhile"
     : e.kind === "figure" ? "In the same years"
@@ -657,12 +646,7 @@ function EntityView({ e, entities, polities }: {
       </div>
       {lived && <div className="sheet__dates"><span className="eyebrow">{e.living ? "Life" : "Lived"}</span><span className="tnum">{lived}</span></div>}
 
-      {l?.text ? (
-        <>
-          <p className="sheet__prose">{l.text}</p>
-          <p className="sheet__fine"><a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(e.wp!.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">From Wikipedia</a>, CC BY-SA 4.0</p>
-        </>
-      ) : e.description && <p className="sheet__prose">{e.description}</p>}
+      <Wiki title={e.wp} instead={e.description} />
       {e.disputed && <p className="sheet__fine">Historians disagree about whether this person lived.</p>}
       {e.kind === "city" && e.pops && <CityFacts e={e} />}
 
@@ -675,7 +659,7 @@ function EntityView({ e, entities, polities }: {
         {!isPoint && e.kind !== "event" && e.kind !== "city" && (
           <button className="btn btn--quiet" onClick={() => playLife(e)}>{e.kind === "ruler" ? "Play this reign" : "Play this life"}</button>
         )}
-        <button className="btn btn--quiet" onClick={() => { setYear(isPoint ? e.startYear : midYear(e)); mapController.frameEntity(e); }}>Show on the map</button>
+        <button className="btn btn--quiet" onClick={() => { setYear(stay(e)); mapController.frameEntity(e); }}>Show on the map</button>
       </div>
 
       {(e.kind === "ruler" || e.kind === "figure") && <Neighbour e={e} />}
@@ -705,11 +689,6 @@ function EntityView({ e, entities, polities }: {
         </Section>
       )}
 
-      <Elsewhere
-        realms={realmsElsewhere(polities, regionOf(e.lng, e.lat), "")}
-        people={elsewhere}
-      />
-
       <div className="sheet__foot">
         {e.source && (
           <a href={e.source} target="_blank" rel="noopener noreferrer" className="sheet__link">
@@ -725,38 +704,6 @@ function EntityView({ e, entities, polities }: {
 function Portrait({ file }: { file: string }) {
   const { src, style } = portrait(file, 640);
   return <span className="sheet__portrait"><img src={src} alt="" style={style as React.CSSProperties} /></span>;
-}
-
-function Elsewhere({
-  realms, people,
-}: {
-  realms: Array<{ region: Region; p: PolitySummary }>;
-  people: Array<{ region: Region; e: Entity }>;
-}) {
-  if (realms.length === 0 && people.length === 0) return null;
-  return (
-    <Section title="Elsewhere in the world">
-      {realms.map(({ region, p }) => (
-        <button
-          key={p.group}
-          className="erow"
-          onClick={() => {
-            select({
-              kind: "polity", name: p.name, group: p.group, color: p.color,
-              tier: p.tier, area: p.area, lng: p.lng, lat: p.lat,
-              snapshotYear: store.get().snapshotYear ?? store.get().year,
-            });
-            mapController.framePolity(p);
-          }}
-        >
-          <span className="erow__icon"><span className="erow__swatch" style={{ background: p.color }} /></span>
-          <span className="erow__name">{p.name}</span>
-          <span className="erow__region">{region}</span>
-        </button>
-      ))}
-      {people.map(({ region, e }) => <EntityRow key={e.id} e={e} region={region} />)}
-    </Section>
-  );
 }
 
 /** Land held over time, in the source's own square kilometres. */
@@ -796,32 +743,23 @@ function ArcView({
   );
 }
 
-/** The article's own opening, fetched when asked for and credited where it stands. */
-function Wiki({ title }: { title?: string }) {
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setText(null);
-    if (!title) return;
-    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (alive && j?.type === "standard") setText(j.extract); })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [title]);
-  if (!title) return null;
+/** The opening of the article, credited where it stands. */
+function Wiki({ title, instead }: { title?: string; instead?: string }) {
+  const text = useOpening(title);
+  if (!text?.length) return (
+    <>
+      {instead && <p className="sheet__prose">{instead}</p>}
+      {title && text && <p className="sheet__fine"><Article title={title}>Read on Wikipedia</Article></p>}
+    </>
+  );
   return (
     <div className="wiki">
-      {text && <p className="sheet__prose">{text}</p>}
-      <p className="sheet__fine">
-        <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">
-          {text ? "From Wikipedia" : "Read on Wikipedia"}
-        </a>
-        {text ? ", CC BY-SA 4.0" : ""}
-      </p>
+      {text.map((t, i) => <p key={i} className="sheet__prose">{t}</p>)}
+      <p className="sheet__fine">From Wikipedia, CC BY-SA 4.0. <Article title={title!}>Read the whole article</Article></p>
     </div>
   );
 }
+const Article = ({ title, children }: { title: string; children: React.ReactNode }) => <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">{children}</a>;
 
 /**
  * The plot doubles as a scrubber: the whole strip is one target that snaps to
@@ -953,15 +891,13 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function EntityRow({ e, muted, region }: { e: Entity; muted?: boolean; region?: string }) {
-  const isPoint = e.kind === "event" && e.startYear === e.endYear;
   return (
     <button
       className={`erow ${muted ? "is-muted" : ""}`}
       onClick={() => {
+        setYear(stay(e));
         select({ kind: "entity", entity: e });
-        const mid = isPoint ? e.startYear : midYear(e);
-        setYear(mid);
-        if (store.get().zoom < 3) mapController.frameEntity(e);
+        mapController.frameEntity(e);
       }}
     >
       <span className="erow__icon">

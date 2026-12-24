@@ -1,11 +1,11 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
-import { iconSvg, eventIcon, figureIcon } from "../design/icons";
+import { iconSvg, figureIcon } from "../design/icons";
 import { formatYearShort, seenFrom, spanText } from "../util";
 import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
-import { facing, onGlobe } from "./frame";
+import { face, facing, onGlobe } from "./frame";
 import { stateUnder } from "./mapStyle";
 
 /** What lasted for centuries: its label carries no year, which would read as if it were a single event. */
@@ -55,9 +55,9 @@ const nameWidth = () => (small() ? 124 : 150);
 
 /** The letters of index.css, so that the room kept for a name is the room it takes. */
 const LETTERS = {
-  t0: ["400 23px 'Rozha One'", "400 19px 'Rozha One'", 25], t1: ["400 18px 'Rozha One'", "400 16px 'Rozha One'", 20], t2: ["400 15px 'Rozha One'", "400 14px 'Rozha One'", 17],
-  sub: ["700 14px 'Alegreya Sans'", "700 14px 'Alegreya Sans'", 16], people: ["italic 500 16px 'Alegreya Sans'", "italic 500 14px 'Alegreya Sans'", 17],
-  name: ["700 14px 'Alegreya Sans'", "700 13px 'Alegreya Sans'", 16], pin: ["400 18px 'Rozha One'", "400 18px 'Rozha One'", 20],
+  t0: ["500 21px 'Alegreya Sans'", "500 17px 'Alegreya Sans'", 23], t1: ["500 17px 'Alegreya Sans'", "500 15px 'Alegreya Sans'", 19], t2: ["500 15px 'Alegreya Sans'", "500 14px 'Alegreya Sans'", 17],
+  sub: ["500 14px 'Alegreya Sans'", "500 13px 'Alegreya Sans'", 16], people: ["italic 500 15px 'Alegreya Sans'", "italic 500 14px 'Alegreya Sans'", 17],
+  name: ["700 14px 'Alegreya Sans'", "700 13px 'Alegreya Sans'", 16], pin: ["700 17px 'Alegreya Sans'", "700 17px 'Alegreya Sans'", 20],
 } as const;
 type Letters = keyof typeof LETTERS;
 const pen = document.createElement("canvas").getContext("2d");
@@ -68,7 +68,7 @@ function wide(text: string, l: Letters): number {
   let w = widths.get(key);
   if (w === undefined) {
     if (pen) pen.font = font;
-    w = pen ? pen.measureText(text).width : text.length * 8;
+    w = (pen ? pen.measureText(text).width : text.length * 8) * (l === "t0" || l === "t1" || l === "t2" ? 1.07 : 1); // the names of states are set a little apart
     widths.set(key, w);
   }
   return w;
@@ -85,13 +85,13 @@ function lines(text: string, l: Letters): { text: string; w: number; h: number }
 
 /** A face or a crown gets a big mark; somebody with no picture gets a plain dot beside the name. */
 const faceless = (e: Entity) => e.kind === "figure" && !e.portrait;
-const markSize = (e: Entity) => (e.kind === "event" ? 22 : e.kind === "city" ? 9 : faceless(e) ? 11 : 32 + (e.prominence / 100) * 20) * (small() ? 0.88 : 1);
+const markSize = (e: Entity) => (e.kind === "event" ? 12 : e.kind === "city" ? 8 : faceless(e) ? 10 : 28 + (e.prominence / 100) * 20) * (small() ? 0.88 : 1);
 
 /** The flat map ends at 85 degrees. The South Pole is shown at its edge. */
 export const onMap = (lat: number) => Math.max(-85, Math.min(85, lat));
 
 /** What lies on top of the map. A label half under one of these reads as cut off. */
-const COVERS = ".top__name, .top__nav, .timeline, .year, .mstrip, .sheet, .meet, .story, .zoomer, .tale, .here, .boot";
+const COVERS = ".dial__year, .games, .find, .year--sky, .sheet, .meet__end, .meet > figure, .story, .boot";
 interface Box { l: number; t: number; r: number; b: number }
 
 export interface OverlayCallbacks {
@@ -102,62 +102,32 @@ export interface OverlayCallbacks {
 }
 
 /**
- * How many people, events and settlements the screen may carry at this zoom.
+ * What comes in at which zoom: big states and a few of the best known, then more
+ * states with cities and famous people, then the smaller names and places.
  *
- * This was an absolute prominence gate, and its arithmetic was wrong in a way
- * nothing on screen announced. Prominence is a logarithm against 350 sitelinks,
- * so a person documented in a hundred separate Wikipedias scores 79 — under the
- * world-view gate of 82.5. Measured against the imported data, exactly one
- * person alive in 1450 cleared it. An atlas of power opened on an empty world
- * and stayed empty until you zoomed to a continent.
- *
- * A budget fixes the arithmetic and the honesty together. The screen takes its
- * N best-documented candidates from whatever the year actually holds, so a thin
- * century shows its thin best instead of nothing, and prominence keeps exactly
- * the job it is described as having: deciding who is drawn first when space runs
- * out, never who mattered.
+ * Each kind takes its best-documented first, so a thin century shows its thin
+ * best instead of nothing. Being well documented decides who is drawn first when
+ * space runs out. It never says who mattered.
  */
-function peopleBudget(zoom: number): number {
-  if (zoom < 2.8) return 16;
-  if (zoom < 3.6) return 36;
-  if (zoom < 4.6) return 70;
-  return MAX_MARKERS;
-}
-function eventBudget(zoom: number): number {
-  if (zoom < 2.8) return 4;
-  if (zoom < 3.6) return 10;
-  return 40;
-}
-/** Settlements reveal earlier than events: at world scale only the handful
- *  anyone would name unprompted, then steadily more as the view closes in. */
-function cityBudget(zoom: number): number {
-  if (zoom < 2.8) return 5;
-  if (zoom < 3.6) return 14;
-  return 48;
-}
+const inSteps = (zoom: number, ...steps: [upTo: number, many: number][]) => steps.find(([z]) => zoom < z)?.[1] ?? MAX_MARKERS;
+const peopleBudget = (zoom: number) => inSteps(zoom, [2.2, 6], [2.9, 9], [3.7, 14], [4.6, 18], [5.6, 24], [6.6, 36], [9.1, 60]);
+const eventBudget = (zoom: number) => inSteps(zoom, [2.9, 0], [3.7, 2], [4.6, 4], [5.6, 6], [6.6, 14], [9.1, 40]);
+const cityBudget = (zoom: number) => inSteps(zoom, [2.2, 2], [2.9, 4], [3.7, 8], [4.6, 12], [5.6, 16], [6.6, 26], [9.1, 60]);
+const labelBudget = (zoom: number) => inSteps(zoom, [2.2, 5], [2.9, 12], [3.7, 24], [9.1, MAX_LABELS]);
+/** Someone without a picture is only a dot and a name, and waits until there is room to read it. */
+const FACES_ONLY = 4.4;
+/** From this far out only the big states are named, each on its own land. */
+const FAR = 2.4;
 
-/**
- * A realm is labelled once it actually occupies enough of the viewport — not at a
- * fixed zoom. This is why zooming into a crowded region keeps revealing smaller
- * polities: their share of the screen grows past the threshold.
- */
-const LABEL_MIN_SCREEN_AREA = 2200;
+/** The share of the screen a state must hold before it is named. */
+const labelMinArea = (zoom: number) => (zoom < 3.4 ? 8_000 : 2_200);
 
-/**
- * How much of the screen a realm must hold before it is named, by zoom.
- *
- * One sampling cell is 9,216px², so a flat 2,200 threshold let any realm that
- * caught a single cell write its name — which at world scale meant Jaru naming
- * a corner of Australia beside the Russian Empire, both in the same breath. A
- * name at world scale has to be earned by holding a real share of the world;
- * closer in, the bar drops back to where any visible territory can carry one.
- */
-function labelMinArea(zoom: number): number {
-  if (zoom < 2.6) return 14_000;
-  if (zoom < 3.4) return 8_000;
-  return LABEL_MIN_SCREEN_AREA;
-}
-
+/** Nearer the edge of the globe than this, nothing is marked. */
+const RIM = 0.36;
+/** A name runs on beside its place, so it has to stand further in than a face. */
+const leastFace = (kind: Kind | "label") => (kind === "label" ? 0.55 : kind === "city" ? 0.62 : RIM);
+/** How long a mark takes to fade away, in milliseconds. The same as in index.css. */
+const GONE = 700;
 const MAX_MARKERS = 130;
 const MAX_LABELS = 60;
 const EVENT_WINDOW = 2; // years either side; the label always carries the real year
@@ -188,24 +158,6 @@ function indexByDecade(entities: Entity[]): Map<number, Entity[]> {
   return out;
 }
 
-/**
- * Whether a marker carries its name at this zoom.
- *
- * Everything drawn is named. An unlabelled portrait is a decoration: it tells
- * the reader a person was here and refuses to say which, so the only way to
- * learn anything is to click a circle at random. Withholding the name used to
- * be how crowding was managed, but the budget above already decides how many
- * people the screen takes, and the collision box below reserves room for the
- * name — so crowding is handled where it should be, by drawing fewer people
- * rather than by drawing anonymous ones.
- *
- * Collision sizing and rendering both call this, or the box reserved is not the
- * box drawn.
- */
-function isNamed(_e: Entity, _zoom: number): boolean {
-  return true;
-}
-
 function activeAt(e: Entity, year: number): boolean {
   if (e.kind === "event" && e.startYear === e.endYear) {
     return Math.abs(year - e.startYear) <= EVENT_WINDOW;
@@ -217,7 +169,8 @@ export class OverlayEngine {
   private map: maplibregl.Map;
   private cb: OverlayCallbacks;
   private root: HTMLDivElement;
-  private nodes = new Map<string, HTMLElement>();
+  /** what is on the map; `out` is set while it fades away */
+  private nodes = new Map<string, { el: HTMLElement; item: Placed; out: number }>();
   private candidates: Candidate[] = [];
   /**
    * Entities bucketed by decade of their active span.
@@ -254,6 +207,9 @@ export class OverlayEngine {
   private covers: Box[] = [];
   private measuredAt = 0;
   private later = 0;
+  /** what is chosen depends on the zoom, in quarter steps */
+  private band = -1;
+  private sweep = 0;
   /** a place the reader searched for */
   private pin: { name: string; lng: number; lat: number } | null = null;
 
@@ -323,7 +279,7 @@ export class OverlayEngine {
   setPin(pin: { name: string; lng: number; lat: number } | null): void {
     if (pin === this.pin) return;
     this.pin = pin;
-    this.nodes.get("pin")?.remove();
+    this.nodes.get("pin")?.el.remove();
     this.nodes.delete("pin");
     this.dirty = true;
     this.schedule();
@@ -373,7 +329,7 @@ export class OverlayEngine {
     // its homeland. A maritime empire's cells average out somewhere it does not
     // govern from — in 1850 that put "Portugal" across Brazil, "Denmark" across
     // Greenland and "Spain" across Mexico, each reading as a plain mistake.
-    type Cell = { sx: number; sy: number; n: number; hx: number; hy: number; hn: number };
+    type Cell = { n: number; all: [number, number][]; home: [number, number][] };
     const sov = new Map<string, Cell>();
     const sub = new Map<string, { sx: number; sy: number; n: number; name: string; group: string }>();
 
@@ -398,11 +354,11 @@ export class OverlayEngine {
         const group = String(props.__group || "");
         if (!group) continue;
         let e = sov.get(group);
-        if (!e) { e = { sx: 0, sy: 0, n: 0, hx: 0, hy: 0, hn: 0 }; sov.set(group, e); }
-        e.sx += x; e.sy += y; e.n++;
+        if (!e) { e = { n: 0, all: [], home: [] }; sov.set(group, e); }
+        e.all.push([x, y]); e.n++;
 
         const own = String(props.NAME || "");
-        if (own === group) { e.hx += x; e.hy += y; e.hn++; }
+        if (own === group) e.home.push([x, y]);
         if (own && own !== group) {
           const key = group + "|" + own;
           let t = sub.get(key);
@@ -411,6 +367,16 @@ export class OverlayEngine {
         }
       }
     }
+
+    // room for the whole name, and not under the year or the corners
+    const roomy = (x: number, y: number) => x > 110 && x < vw - 110 && y > 50 && y < vh - 130;
+    /** The spot really held by the state that is nearest the middle of all of them, so never in the sea between them. */
+    const middle = (cells: [number, number][]) => {
+      const mx = cells.reduce((s, c) => s + c[0], 0) / cells.length, my = cells.reduce((s, c) => s + c[1], 0) / cells.length;
+      const good = cells.filter(([x, y]) => roomy(x, y));
+      const [x, y] = (good.length ? good : cells).reduce((a, b) => (Math.hypot(b[0] - mx, b[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? b : a));
+      return map.unproject([x, y]);
+    };
 
     let maxCells = 0;
     for (const e of sov.values()) if (e.n > maxCells) maxCells = e.n;
@@ -429,10 +395,9 @@ export class OverlayEngine {
       let ll: { lng: number; lat: number };
       const homePt = p.hasHome ? map.project([p.lng, p.lat]) : null;
       const onScreen = homePt && facing(map, p.lng, p.lat)
-        && homePt.x > 0 && homePt.x < vw && homePt.y > 0 && homePt.y < vh;
+        && roomy(homePt.x, homePt.y);
       if (onScreen) ll = { lng: p.lng, lat: p.lat };
-      else if (e.hn > 0) ll = map.unproject([e.hx / e.hn, e.hy / e.hn]);
-      else ll = map.unproject([e.sx / e.n, e.sy / e.n]);
+      else ll = middle(e.home.length ? e.home : e.all);
       // Tier by share of *this view*, not of the whole world. Otherwise France
       // reads as minor next to a bold Kalmar Union while you are looking at France.
       const share = maxCells ? e.n / maxCells : 0;
@@ -488,15 +453,17 @@ export class OverlayEngine {
     const c: Candidate[] = [];
 
     if (this.layers.labels) {
-      const CELL_AREA = 96 * 96;
-      const minArea = labelMinArea(this.map.getZoom());
-      for (const v of this.visibleSov) {
+      const CELL_AREA = 96 * 96, zoom = this.map.getZoom();
+      const minArea = labelMinArea(zoom);
+      // far out the big states are known without asking the map what is where, so their names stay right while the globe turns
+      const far = zoom < FAR ? [...this.polityByGroup.values()].filter((p) => p.tier < (zoom < 2 ? 1 : 2) && p.hasHome).map((p) => ({ p, lng: p.lng, lat: p.lat, cells: p.area / 20, tier: (p.tier === 0 ? 1 : 2) as 1 | 2 })) : null;
+      for (const v of far ?? this.visibleSov) {
         // A realm is named if it fills enough of this view, or if it is one of
         // the handful of world powers of its year by total extent. The second
         // test is what keeps Britain and France on a world map where they are
         // physically small but politically anything but.
         const isWorldPower = v.p.tier === 0;
-        if (!isWorldPower && v.tier > 0 && v.cells * CELL_AREA < minArea) continue;
+        if (!far && !isWorldPower && v.tier !== 0 && v.cells * CELL_AREA < minArea) continue;
         const base = v.tier === 0 ? 950 : v.tier === 1 ? 640 : 420;
         const t = lines(v.p.name, `t${v.tier}`);
         c.push({
@@ -511,7 +478,7 @@ export class OverlayEngine {
       }
       // subjects sit beneath every sovereign in the ordering, so they fill in
       // only once the sovereigns have taken the space they need
-      for (const v of this.visibleSub) {
+      for (const v of zoom < 3.4 ? [] : this.visibleSub) {
         c.push({
           key: `S:${v.group}|${v.name}`,
           kind: "label",
@@ -525,8 +492,8 @@ export class OverlayEngine {
 
     // named peoples come after every state, and wide labels after every named people
     if (this.layers.labels && this.layers.peoples) {
-      const near = this.map.getZoom() >= 3.2;
-      for (const v of this.visiblePeople) {
+      const near = this.map.getZoom() >= 3.7;
+      for (const v of this.map.getZoom() < 2.9 ? [] : this.visiblePeople) {
         const broad = v.p.kind === "broad";
         if (!near && v.cells < (broad ? 3 : 2)) continue;
         const t = lines(shortName(v.p), "people");
@@ -541,7 +508,7 @@ export class OverlayEngine {
       }
     }
 
-    const far = this.map.getZoom() < 3;
+    const far = this.map.getZoom() < 5.6, faces = this.map.getZoom() < FACES_ONLY;
     for (const e of this.byDecade.get(Math.floor(this.year / 10)) ?? []) {
       if (!activeAt(e, this.year)) continue;
       if (e.kind === "ruler" && !this.layers.rulers) continue;
@@ -549,6 +516,7 @@ export class OverlayEngine {
       if (e.kind === "event" && !this.layers.events) continue;
       if (e.kind === "city" && !this.layers.cities) continue;
       if (far && e.kind === "event" && LASTING.has(e.category ?? "")) continue;
+      if (faces && (e.kind === "ruler" || e.kind === "figure") && !e.portrait) continue;
       const size = e.kind === "city" ? 16 : markSize(e);
       const weight =
         e.kind === "ruler" ? 700 + e.prominence * 2
@@ -584,7 +552,8 @@ export class OverlayEngine {
   private render(): void {
     const map = this.map;
     if (!map || !map.getCanvas()) return;
-    if (this.dirty) this.rebuild();
+    const band = Math.floor(map.getZoom() * 4);
+    if (this.dirty || band !== this.band) { this.band = band; this.rebuild(); }
     this.measure();
 
     const zoom = map.getZoom();
@@ -613,9 +582,9 @@ export class OverlayEngine {
       if (this.labelsOnly && cand.kind !== "label" && cand.key !== "pin") continue;
       const s = cand.kind === "label" ? null : slot(cand.kind);
       if (s && taken[s] >= budget[s]) continue;
-      if (!facing(map, cand.lng, cand.lat, cand.kind === "label" ? 0.6 : 0.42)) continue;
+      if (!facing(map, cand.lng, cand.lat, leastFace(cand.kind))) continue;
       const pt = map.project([cand.lng, onMap(cand.lat)]);
-      if (cand.entity && isNamed(cand.entity, zoom)) {
+      if (cand.entity) {
         const long = wide(nameOf(cand.entity), "name"), most = nameWidth();
         cand = cand.kind === "city" ? { ...cand, w: long + 18 } : { ...cand, w: Math.max(cand.w, Math.min(most, long) + 6), h: cand.h + (long > most ? 34 : 18) };
       } else if (cand.key === "pin") cand = { ...cand, w: wide(this.pin!.name, "pin") + 30 };
@@ -654,17 +623,21 @@ export class OverlayEngine {
     const labelBoost = zoom < 3 ? 520 : 0;
     const rank = (c: Placed) =>
       (c.kind === "city" && c.entity ? cityRank + c.entity.prominence : c.weight)
-      + (c.kind === "label" ? labelBoost : 0)
-      + (c.entity?.portrait && c.entity.prominence >= 88 ? labelBoost * 1.2 : 0);
+      // far out a face says more than a name; close in the name of a big state comes before anyone in it
+      + (c.kind === "label" ? zoom >= 3 && c.polity && (c.tier ?? 2) < 2 ? 500 : 0 : 0)
+      + (c.entity?.portrait && c.entity.prominence >= 88 ? labelBoost * 1.2 : 0)
+      // what already stands there is not pushed off by its equal, or names would flicker while the globe turns
+      + (this.nodes.get(c.key)?.out === 0 ? 60 : 0);
     const chosen = (c: Placed) => (c.key === this.selectedKey ? 1 : 0); // what was picked is never written over
     visible.sort((a, b) => chosen(b) - chosen(a) || rank(b) - rank(a));
     const placed: Placed[] = [];
     let markerCount = 0;
     let labelCount = 0;
+    const labels = labelBudget(zoom);
 
     for (const item of visible) {
       const isLabel = item.kind === "label";
-      if (isLabel && labelCount >= MAX_LABELS) continue;
+      if (isLabel && labelCount >= labels) continue;
       if (!isLabel && markerCount >= MAX_MARKERS) continue;
 
       const free = (dy: number) => {
@@ -674,7 +647,7 @@ export class OverlayEngine {
           top < q.y + q.oy + q.h / 2 && top + item.h > q.y + q.oy - q.h / 2);
       };
       // the name of a state may step up or down a little to make room for a face
-      const step = isLabel && item.polity ? [0, 24, -24, 44, -44].find(free) : free(0) ? 0 : undefined;
+      const step = isLabel && item.polity ? (zoom < FAR ? [0, 20, -20] : [0, 24, -24, 44, -44]).find(free) : free(0) ? 0 : undefined;
       const hit = step === undefined;
       if (step) item.y += step;
       // the selected item always survives collision
@@ -683,33 +656,54 @@ export class OverlayEngine {
       if (isLabel) labelCount++; else markerCount++;
     }
 
-    // 3. reconcile DOM
-    const keep = new Set<string>();
+    // 3. put it on the page. Nothing pops: what is new comes in slowly, and what
+    //    has to go fades where it stands before it is taken away.
+    const keep = new Set<string>(), now = performance.now();
     for (const item of placed) {
       keep.add(item.key);
-      let el = this.nodes.get(item.key);
-      if (!el) {
-        el = this.build(item);
-        this.nodes.set(item.key, el);
+      let n = this.nodes.get(item.key);
+      if (!n) {
+        const el = this.build(item);
+        el.style.opacity = "0";
         this.root.appendChild(el);
+        n = { el, item, out: 0 };
+        this.nodes.set(item.key, n);
+        void el.offsetWidth; // so that the browser sees it empty first
       }
-      el.style.transform = `translate3d(${Math.round(item.x)}px, ${Math.round(item.y)}px, 0) ${item.kind === "city" ? (item.ox < 0 ? "translate(calc(3.5px - 100%), -50%)" : "translate(-3.5px, -50%)") : item.kind === "label" ? "translate(-50%, -50%)" : "translate(-50%, calc(var(--mark, 32px) / -2))"}`;
-      if (item.kind === "city") el.classList.toggle("is-left", item.ox < 0);
-      else if (item.entity) el.style.setProperty("--dx", `${Math.round(item.ox)}px`);
-      el.classList.toggle("is-selected", item.key === this.selectedKey);
-      // A bare symbol on a map means nothing. Name the marquee figures always,
-      // and everyone else as soon as the view is close enough to have room.
-      if (item.entity) {
-        el.classList.toggle("is-named", isNamed(item.entity, zoom));
-      }
+      n.item = item;
+      n.out = 0;
+      this.put(n.el, item);
+      if (item.kind === "city") n.el.classList.toggle("is-left", item.ox < 0);
+      else if (item.entity) n.el.style.setProperty("--dx", `${Math.round(item.ox)}px`);
+      n.el.classList.toggle("is-selected", item.key === this.selectedKey);
     }
-    for (const [key, el] of this.nodes) {
-      if (!keep.has(key)) {
+    let fading = false;
+    for (const [key, n] of this.nodes) {
+      if (keep.has(key)) continue;
+      if (!n.out) {
         if (this.hoveredKey === key) this.clearHover();
-        el.remove();
-        this.nodes.delete(key);
+        n.out = now;
+        n.el.style.opacity = "0";
+        n.el.style.pointerEvents = "none";
       }
+      if (now - n.out > GONE) { n.el.remove(); this.nodes.delete(key); continue; }
+      fading = true;
+      // it still belongs to its place on the ground
+      const at = map.project([n.item.lng, onMap(n.item.lat)]);
+      this.put(n.el, { ...n.item, x: at.x, y: at.y }, 0);
     }
+    if (fading) { window.clearTimeout(this.sweep); this.sweep = window.setTimeout(() => this.schedule(), GONE + 30); }
+  }
+
+  /** Puts a mark where it belongs. Towards the edge of the globe it gets fainter, and is gone before it could hang over the rim. */
+  private put(el: HTMLElement, item: Placed, seen = 1): void {
+    const anchor = item.kind === "city" ? (item.ox < 0 ? "translate(calc(3.5px - 100%), -50%)" : "translate(-3.5px, -50%)")
+      : item.kind === "label" ? "translate(-50%, -50%)" : "translate(-50%, calc(var(--mark, 32px) / -2))";
+    el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) ${anchor}`;
+    if (!seen) return;
+    const least = leastFace(item.kind), o = Math.min(1, (face(this.map, item.lng, item.lat) - least) / 0.14);
+    el.style.opacity = o.toFixed(2);
+    el.style.pointerEvents = "";
   }
 
   private buildPin(): HTMLElement {
@@ -827,8 +821,7 @@ export class OverlayEngine {
       };
       dot.appendChild(img);
     } else {
-      const name = kind === "ruler" ? "ruler" : kind === "event" ? eventIcon(e.category) : figureIcon(e.category);
-      dot.insertAdjacentHTML("beforeend", iconSvg(name, kind === "event" ? 13 : 15));
+      if (kind !== "event") dot.insertAdjacentHTML("beforeend", iconSvg(kind === "ruler" ? "ruler" : figureIcon(e.category), 15));
     }
     el.appendChild(dot);
 
@@ -858,7 +851,8 @@ export class OverlayEngine {
   destroy(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     window.clearTimeout(this.later);
-    this.nodes.forEach((el) => el.remove());
+    window.clearTimeout(this.sweep);
+    this.nodes.forEach((n) => n.el.remove());
     this.nodes.clear();
     this.root.remove();
   }

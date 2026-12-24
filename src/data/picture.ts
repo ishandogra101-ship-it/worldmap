@@ -27,6 +27,38 @@ export function lead(title: string): Promise<Lead> {
   return p;
 }
 
+const read = new Map<string, Promise<string[]>>();
+/** The whole opening of an article, paragraph by paragraph: enough to sit down with. Empty when it is not there. */
+export function opening(title: string): Promise<string[]> {
+  let p = read.get(title);
+  if (!p) {
+    p = fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&titles=${encodeURIComponent(title)}`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((j) => {
+        const page = j?.query?.pages?.[0];
+        if (!page?.extract || page.pageprops) return [];
+        return String(page.extract).split(/\n+/)
+          // brackets that held only a pronunciation or a script are left empty by the plain text
+          .map((t) => t.replace(/\(\s*[,;:\s]*\)/g, "").replace(/\(\s*[,;]\s*/g, "(").replace(/\s+([,.;:)])/g, "$1").replace(/\s{2,}/g, " ").trim())
+          .filter((t) => t.length > 1);
+      });
+    p.catch(() => read.delete(title));
+    read.set(title, p);
+  }
+  return p;
+}
+
+/** undefined while it is on its way */
+export function useOpening(title?: string): string[] | undefined {
+  const [got, set] = useState<{ title?: string; text?: string[] }>({});
+  useEffect(() => {
+    let alive = true;
+    if (title) opening(title).catch((): string[] => []).then((text) => { if (alive) set({ title, text }); });
+    return () => { alive = false; };
+  }, [title]);
+  return !title ? [] : got.title === title ? got.text : undefined;
+}
+
 /**
  * We show no pictures of Muhammad or his family, and an article's picture cannot
  * be checked by hand. So nothing from the first century of Islam, in the lands

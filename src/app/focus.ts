@@ -9,7 +9,7 @@ function giveBack(was: Element | null) {
   window.setTimeout(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
     if (was instanceof HTMLElement && was.isConnected && shown(was)) was.focus({ preventScroll: true });
-    else document.querySelector<HTMLElement>(".top__nav button")?.focus({ preventScroll: true });
+    else document.querySelector<HTMLElement>(".find")?.focus({ preventScroll: true });
   }, 30);
 }
 

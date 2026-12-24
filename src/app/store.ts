@@ -39,8 +39,12 @@ export interface AtlasState {
   here: Here | null;
   /** a round of Same Sky */
   sky: SkyRound | null;
-  /** the first screen, until anything is pressed */
+  /** the globe turns by itself until anything is touched */
   opening: boolean;
+  /** the games have slid out */
+  games: boolean;
+  /** rivers from OpenStreetMap are on the map, so it says so for a while */
+  onLoan: boolean;
   /** a short word at the bottom of the screen, such as "Link copied" */
   said: string | null;
   /**
@@ -60,7 +64,7 @@ export interface AtlasState {
 }
 
 const initial: AtlasState = {
-  year: 1492,
+  year: 117,
   snapshotYear: null,
   zoom: 2,
   playing: false,
@@ -72,11 +76,13 @@ const initial: AtlasState = {
   commandOpen: false,
   aboutOpen: false,
   followed: null,
-  speed: "normal",
+  speed: "slow",
   call: null,
   here: null,
   sky: null,
   opening: false,
+  games: false,
+  onLoan: false,
   said: null,
   compareYear: null,
   story: null,

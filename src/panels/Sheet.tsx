@@ -37,7 +37,7 @@ export default function Sheet({ label, onClose, children, id, keep }: { label: s
         {canGoBack() && <Tool word="Back" onClick={goBack} d="M10 5 3 12l7 7M4 12h17" />}
         <span />
         {keep && <Tool word={has ? "Saved" : "Save"} on={has} d="M12 20.5C5 15.8 2.8 12.4 2.8 9A5 5 0 0 1 12 6.2 5 5 0 0 1 21.2 9c0 3.400-2.200 6.800-9.200 11.500Z"
-          onClick={() => { toggleSaved({ link: hash(), name: keep.name, note: keep.note, year: store.get().year }); say(has ? "Removed" : "Saved. Find it under More."); }} />}
+          onClick={() => { toggleSaved({ link: hash(), name: keep.name, note: keep.note, year: store.get().year }); say(has ? "Removed" : "Saved. Find it in search, under Yours."); }} />}
         {keep && <Tool word="Share" onClick={() => void share()} d="M12 15V3.500M7 8l5-5 5 5M5 12v8h14v-8" />}
         <button className="sheet__tool sheet__tool--x" onClick={onClose} aria-label="Close" title="Close"><Icon name="close" size={20} /></button>
       </div>

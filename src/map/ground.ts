@@ -5,6 +5,7 @@ import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { getJson } from "../data/fetch";
 import { colorForPeople, loadColours } from "./palette";
+import { SITE_ZOOM } from "./mapStyle";
 import type { PeopleInfo, SiteInfo, Selection } from "../types";
 
 /**
@@ -75,15 +76,6 @@ export async function loadSites(year: number): Promise<FeatureCollection> {
 }
 
 /** Puts one year's peoples and sites on a map, dropping answers that arrive too late. */
-/** An old browser that cannot read the light tiles gets the heavier ones. */
-export function heavyGroundIfNeeded(map: maplibregl.Map): void {
-  map.on("error", (e) => {
-    if ((e as unknown as { sourceId?: string }).sourceId !== "ground") return;
-    const src = map.getSource("ground") as maplibregl.RasterTileSource | undefined;
-    if (src?.tiles?.[0].endsWith(".avif")) src.setTiles([src.tiles[0].replace(/avif$/, "webp")]);
-  });
-}
-
 export class GroundPainter {
   private seq = 0;
   constructor(private map: maplibregl.Map, private done: () => void = () => {}) {}
@@ -130,11 +122,9 @@ export function peoplesUnder(map: maplibregl.Map, point: PointLike): PeopleInfo[
 }
 
 export function siteUnder(map: maplibregl.Map, point: maplibregl.Point): SiteInfo | null {
-  const layers = ["site-close", "site-far"].filter((l) => map.getLayer(l));
-  const near = map.queryRenderedFeatures([[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]], { layers })[0];
+  if (map.getZoom() < SITE_ZOOM + 0.4 || !map.getLayer("sites")) return null;
+  const near = map.queryRenderedFeatures([[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]], { layers: ["sites"] })[0];
   if (!near) return null;
-  // from far out a site lies under whatever covers it, so it cannot be clicked there either
-  if (near.layer.id === "site-far" && map.queryRenderedFeatures(point, { layers: ["sea", "polity-fill", "people-fill"].filter((l) => map.getLayer(l)) }).length) return null;
   const [lng, lat] = (near.geometry as GeoJSON.Point).coordinates;
   const p = near.properties;
   return {

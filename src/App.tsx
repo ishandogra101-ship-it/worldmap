@@ -1,11 +1,10 @@
 import { useEffect } from "react";
 import HistoricalMap from "./map/HistoricalMap";
-import Timeline from "./timeline/Timeline";
 import Sky from "./hud/Sky";
-import Top from "./hud/Top";
-import Opening from "./hud/Opening";
+import Credit from "./hud/Credit";
+import Find from "./hud/Find";
+import Games from "./hud/Games";
 import Year from "./hud/Year";
-import Zoomer from "./hud/Zoomer";
 import Pages from "./panels/Pages";
 import Tooltip from "./hud/Tooltip";
 import Compare from "./compare/Compare";
@@ -14,17 +13,14 @@ import EntityPanel from "./panels/EntityPanel";
 import About from "./panels/About";
 import CommandPalette from "./search/CommandPalette";
 import { loadEntities, lostSome } from "./data/entities";
-import { store, useAtlas, setYear, select, togglePlay } from "./app/store";
-import { stepToChange, stepOneYear, loadChanges } from "./timeline/changes";
+import { store, useAtlas, setYear, select } from "./app/store";
 import { Trouble } from "./hud/Trouble";
-import { yearToFrac, fracToYear } from "./timeline/timeScale";
 import { startLinks, open } from "./app/link";
 import { startSound } from "./app/sound";
-import { recall, watchSeen } from "./app/kept";
+import { watchSeen } from "./app/kept";
 import SameSky, { closeSky, openSky } from "./sky/SameSky";
-import { TRY } from "./sky/try";
+import { NAME } from "./name";
 import Said, { Spoken } from "./hud/Said";
-import { startCompare } from "./hud/Top";
 
 function isTyping(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -33,21 +29,16 @@ function isTyping(t: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
 }
 
-/** Space presses the thing that has the focus; only elsewhere does it play and pause. */
-function isPressable(t: EventTarget | null): boolean {
-  return !!(t as HTMLElement | null)?.closest?.("button, a[href], summary, select, [role=button], [role=separator]");
-}
-
 /**
- * The first screen shows a place and a year, no people. They are the heaviest
- * download, so they wait for the map, or for the reader to move on.
+ * The people are the heaviest download, so on a first visit they wait until the
+ * globe is there to look at.
  */
 function mapDrawn(): Promise<void> {
-  if (!store.get().opening) return Promise.resolve();
+  const ready = () => !store.get().opening || !store.get().loadingMap;
+  if (ready()) return Promise.resolve();
   return new Promise((done) => {
     const go = () => { stop(); window.clearTimeout(late); done(); };
-    const stop = store.subscribe(() => { const s = store.get(); if (!s.opening || (!s.loadingMap && !waiting)) { if (!s.opening) go(); else { waiting = window.setTimeout(go, 2500); } } });
-    let waiting = 0;
+    const stop = store.subscribe(() => { if (ready()) go(); });
     const late = window.setTimeout(go, 15000);
   });
 }
@@ -64,7 +55,6 @@ export default function App() {
     mapDrawn().then(loadEntities)
       .then((entities) => store.set(lostSome() ? { entities, booted: true, fault: store.get().fault ?? "people" } : { entities, booted: true }))
       .catch(() => store.set({ booted: true }));
-    void loadChanges().catch(() => {});
   }, [attempt]);
 
   useEffect(() => {
@@ -78,71 +68,51 @@ export default function App() {
       }
       if (isTyping(e.target) && document.activeElement === e.target) return;
 
-      // a running story owns the arrows; it handles them on capture
-      if (s.story && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
-
-      if (e.key === "Escape") {
-        if (s.commandOpen) store.set({ commandOpen: false });
-        else if (s.aboutOpen) store.set({ aboutOpen: false });
-        else if (s.selection) select(null);
-        else if (s.page) store.set({ page: null, here: null });
-        else if (s.sky) closeSky();
-        else if (s.playing) store.set({ playing: false });
-        else if (s.compareYear !== null) store.set({ compareYear: null });
-        return;
-      }
-      // behind an open window or menu, keys must not move the map
-      if (s.commandOpen || s.aboutOpen) return;
-      const letter = e.key.length === 1 && e.key !== " ";
-      if (letter && (!recall().letters || e.metaKey || e.ctrlKey || e.altKey)) return;
-      if (s.sky) return;
-      if (e.key === " " && isPressable(e.target)) return;
-      if (e.key === "/") { e.preventDefault(); store.set({ commandOpen: true }); return; }
-      if (e.key === "c" || e.key === "C") { e.preventDefault(); startCompare(); return; }
-      if (e.key === " ") { e.preventDefault(); togglePlay(); return; }
-
-      const nudge = (mult: number) => {
-        e.preventDefault();
-        store.set({ playing: false });
-        setYear(fracToYear(yearToFrac(store.get().year) + mult));
-      };
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        const dir = e.key === "ArrowLeft" ? -1 : 1;
-        e.preventDefault(); // Alt with an arrow is also the browser's Back
-        if (e.altKey) stepOneYear(dir);
-        else if (e.shiftKey) nudge(dir * 0.02);
-        else stepToChange(dir);
-      }
-      else if (e.key === "PageUp") nudge(-0.06);
-      else if (e.key === "PageDown") nudge(0.06);
-      else if (e.key === "Home") { e.preventDefault(); setYear(-3000); }
-      else if (e.key === "End") { e.preventDefault(); setYear(2024); }
+      if (e.key === "/" && !s.commandOpen && !s.aboutOpen) { e.preventDefault(); store.set({ commandOpen: true }); return; }
+      if (e.key !== "Escape") return; // the arrows belong to whatever has the focus: the year, or the globe
+      if (s.commandOpen) store.set({ commandOpen: false });
+      else if (s.aboutOpen) store.set({ aboutOpen: false });
+      else if (s.games) store.set({ games: false });
+      else if (s.selection) select(null);
+      else if (s.page) store.set({ page: null, here: null });
+      else if (s.sky) closeSky();
+      else if (s.playing) store.set({ playing: false });
+      else if (s.compareYear !== null) store.set({ compareYear: null });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // the first thing on screen: a link that was opened, today's round, or a pair of strangers
+  // the globe stops turning at the first touch of anything
+  useEffect(() => {
+    if (!store.get().opening) return;
+    const kinds = ["pointerdown", "wheel", "keydown", "touchstart"] as const;
+    const rest = () => { store.set({ opening: false }); kinds.forEach((k) => window.removeEventListener(k, rest, true)); };
+    kinds.forEach((k) => window.addEventListener(k, rest, { capture: true, passive: true }));
+    return () => kinds.forEach((k) => window.removeEventListener(k, rest, true));
+  }, []);
+
+  // a link that was opened, or today's round
   useEffect(() => {
     const stop = [startLinks(), watchSeen(), startSound()];
     const h = window.location.hash;
     if (h === "#same-sky" || h === "#puzzle") openSky();
-    else if (h.length > 1) void open(h);
+    else if (h.length > 1) void open(h, true);
     return () => stop.forEach((f) => f());
   }, []);
 
   return (
-    <div className="app" data-try={TRY || undefined}>
-      <a className="skip" href="#year" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>(".timeline__track")?.focus(); }}>Skip the map and go to the timeline</a>
+    <div className="app">
+      <a className="skip" href="#year" onClick={(e) => { e.preventDefault(); document.getElementById("year")?.focus(); }}>Skip the map and go to the year</a>
+      <h1 className="unseen">{NAME}</h1>
       <Sky />
-      <Top />
       <HistoricalMap />
       <Compare />
       <div className="shade" aria-hidden="true" />
-      <Opening />
       <Year />
-      <Timeline />
-      <Zoomer />
+      <Games />
+      <Find />
+      <Credit />
       <StoryPlayer />
       <Pages />
       <SameSky />

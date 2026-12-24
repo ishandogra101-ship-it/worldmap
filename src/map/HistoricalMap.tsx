@@ -2,12 +2,10 @@ import { loadFor, lostSome } from "../data/entities";
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { baseStyle, LAYER_IDS, NO_MATCH, showAge, showChosen, stateUnder } from "./mapStyle";
+import { baseStyle, LAYER_IDS, NO_MATCH, showChosen, stateUnder } from "./mapStyle";
 import { between, homeZoom, onGlobe, padding } from "./frame";
-import { ageOf } from "../look/ages";
-import { GroundPainter, heavyGroundIfNeeded, peoplesUnder, siteUnder } from "./ground";
+import { GroundPainter, peoplesUnder, siteUnder } from "./ground";
 import { storyById } from "../data/stories";
-import { openingView } from "../hud/Opening";
 import { pickAt } from "./pick";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
@@ -17,6 +15,8 @@ import { store, select } from "../app/store";
 import { peopleKind } from "./kinds";
 import { goHere } from "../here/go";
 import { Fader } from "./fade";
+import { spin } from "./spin";
+import { bringInTerrain } from "./terrain";
 import { spanYears, still } from "../util";
 import type { Entity, PolitySummary } from "../types";
 
@@ -29,18 +29,18 @@ export const mapController = {
   overlay: null as OverlayEngine | null,
   /** counts the moves asked for, so that making room for a panel never interrupts one */
   moves: 0,
-  flyTo(lng: number, lat: number, zoom?: number) {
+  flyTo(lng: number, lat: number, zoom?: number, atOnce = false) {
     const m = this.map;
     if (!m) return;
     this.moves++;
     settled(() => {
       const target = { center: [lng, onMap(lat)] as [number, number], zoom: zoom ?? Math.max(m.getZoom(), 4.2), padding: padding(), essential: true };
-      if (still()) m.easeTo({ ...target, duration: 0 });
-      else m.flyTo({ ...target, speed: 1.1, curve: 1.42, maxDuration: 3800 });
+      if (atOnce || still()) m.easeTo({ ...target, duration: 0 });
+      else m.flyTo({ ...target, speed: 0.62, curve: 1.3, maxDuration: 5200 });
     });
   },
   /** The whole globe, turned to a place. */
-  home(lng?: number, lat?: number, ms = 1400) {
+  home(lng?: number, lat?: number, ms = 2600) {
     const m = this.map;
     if (!m) return;
     this.moves++;
@@ -88,7 +88,7 @@ export const mapController = {
       // on its way somewhere: arrive first, then make room
       if (m.isEasing()) { void m.once("moveend", () => this.makeRoom()); return; }
       const far = m.getZoom() < homeZoom(m.getCenter().lat) + 0.25 || m.getZoom() < 2.4;
-      m.easeTo({ padding: padding(), ...(far ? { zoom: homeZoom(m.getCenter().lat) } : {}), duration: still() ? 0 : 500, essential: true });
+      m.easeTo({ padding: padding(), ...(far ? { zoom: homeZoom(m.getCenter().lat) } : {}), duration: still() ? 0 : 1100, essential: true });
     });
   },
   /** Frame a state on its own land; its size gives a sensible zoom. */
@@ -100,7 +100,7 @@ export const mapController = {
 };
 
 /** Where the globe faces when nothing else says so. */
-const START: [number, number] = [-6, 26];
+const START: [number, number] = [58, 22];
 
 export default function HistoricalMap() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -110,15 +110,15 @@ export default function HistoricalMap() {
 
   useEffect(() => {
     if (!ref.current) return;
-    const s = store.get(), o = s.opening ? openingView() : undefined;
+    const s = store.get();
 
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
         container: ref.current,
-        style: baseStyle(s.year),
-        center: o ? o.center : START,
-        zoom: o ? o.zoom : homeZoom(START[1]),
+        style: baseStyle(),
+        center: START,
+        zoom: homeZoom(START[1]),
         minZoom: 0,
         maxZoom: 9,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -144,7 +144,12 @@ export default function HistoricalMap() {
     mapController.map = map;
     (window as unknown as { __map?: maplibregl.Map }).__map = map;
     map.touchZoomRotate.disableRotation();
+    map.scrollZoom.setWheelZoomRate(1 / 620);
     map.setPadding(padding());
+    // the terrain and the rivers come from elsewhere; without them our own lighter ones stay, and that is no fault to report
+    map.on("error", (e) => { if (!/^(terrain|rivers)$/.test((e as unknown as { sourceId?: string }).sourceId ?? "")) console.error(e.error); });
+    bringInTerrain(map);
+    let rest: (() => void) | null = null;
 
     const overlay = new OverlayEngine(map, {
       onSelectEntity: (e) => select({ kind: "entity", entity: e }),
@@ -233,7 +238,6 @@ export default function HistoricalMap() {
 
     // --- react to store changes imperatively (no React re-render on scrub) ---
     let lastYear = -Infinity;
-    let lastAge = ageOf(s.year);
     let lastLayers = s.layers;
     let lastSelection = s.selection;
 
@@ -256,7 +260,6 @@ export default function HistoricalMap() {
      * re-asserting a year whose data had been overwritten.
      */
     const painter = new BorderPainter(map);
-    heavyGroundIfNeeded(map);
     const ground = new GroundPainter(map);
     const fader = new Fader(map);
     const showLayers = (on: typeof s.layers) => {
@@ -293,7 +296,7 @@ export default function HistoricalMap() {
       if (tooLate(seq)) return;
       if (shownSnapshot.current !== null && !still()) await fader.hold();
       if (tooLate(seq)) return;
-      // a map that is not ready takes nothing; its "load" asks for the year again
+      // a map that is not ready takes nothing; its "style.load" asks for the year again
       if (!painter.show(snap.file, drawn)) { fader.release(); return; }
       drawnSeq = seq; drawnAt = performance.now();
       shownSnapshot.current = snap.year;
@@ -327,7 +330,7 @@ export default function HistoricalMap() {
         lastSelection = st.selection;
         const sel = st.selection;
         light();
-        if (!st.story && !st.opening) overlay.setPin(sel?.kind === "place" ? sel : null);
+        if (!st.story) overlay.setPin(sel?.kind === "place" ? sel : null);
         overlay.setSelectedKey(
           sel
             ? sel.kind === "place" ? "pin" : sel.kind === "polity"
@@ -340,29 +343,31 @@ export default function HistoricalMap() {
         );
       }
       // a story is about one place: its pin and the states around it, without everybody else alive that year
-      const told = st.story ? `${st.story.id}${st.story.index}` : st.opening ? "open" : "";
+      const told = st.story ? `${st.story.id}${st.story.index}` : "";
       if (told !== lastTold) {
         lastTold = told;
         const stop = st.story ? storyById(st.story.id)?.stops[st.story.index] : undefined;
-        if (st.compareYear === null) overlay.setLabelsOnly(!!stop || st.opening);
+        if (st.compareYear === null) overlay.setLabelsOnly(!!stop);
         overlay.setPin(stop ? { name: stop.place ?? "", lng: stop.lng, lat: stop.lat } : null);
       }
-      const age = ageOf(st.year);
-      if (age !== lastAge) { lastAge = age; showAge(map, st.year); }
+      if (!st.opening && rest) { rest(); rest = null; }
       if (sideOf(st) !== side) { side = sideOf(st); mapController.makeRoom(); }
     });
 
     const onResize = () => { map.resize(); mapController.makeRoom(); };
     window.addEventListener("resize", onResize);
 
-    map.on("load", () => {
+    // not "load": that one also waits for the terrain and the rivers, which are not ours and may be slow or missing
+    map.once("style.load", () => {
       light();
       overlay.setEntities(store.get().entities);
       void applyYear(store.get().year);
+      if (store.get().opening) rest = spin(map);
     });
 
     return () => {
       unsub();
+      rest?.();
       fader.destroy();
       window.removeEventListener("resize", onResize);
       overlay.destroy();

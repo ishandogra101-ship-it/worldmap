@@ -18,12 +18,13 @@ interface Mem {
   birth?: number;
   /** stories read to the end */
   told?: string[];
-  letters: boolean;
+  /** has dragged the year, so the hint under it can go */
+  travelled?: boolean;
   sound: boolean;
 }
 
 const KEY = "once-upon-earth";
-const none: Mem = { saved: [], seen: [], sky: {}, letters: true, sound: false };
+const none: Mem = { saved: [], seen: [], sky: {}, sound: false };
 let mem: Mem = none;
 try { mem = { ...none, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* private window: remember until it closes */ }
 

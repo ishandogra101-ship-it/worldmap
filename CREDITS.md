@@ -22,14 +22,11 @@
 
 ## How it looks
 
-- Hills, sea floor, rivers and lakes: [Natural Earth](https://www.naturalearthdata.com/) 1:50m (public domain), recoloured by `scripts/app/ground.py`.
-- The skies behind the globe, one for each age, made smaller and darkened:
-  - Ancient: ceiling of the tomb of Seti I. [Photo](https://commons.wikimedia.org/wiki/File:KV17,_the_tomb_of_Pharaoh_Seti_I_of_the_of_the_burial_chamber,_Nineteenth_Dynasty,_astronomical_vaulted_ceiling_Valley_of_the_Kings,_Egypt_(49845803483).jpg) by Carole Raddato, CC BY-SA 2.0.
-  - Classical: ceiling of the Mausoleum of Galla Placidia. [Photo](https://commons.wikimedia.org/wiki/File:Mausoleum_of_Galla_Placidia_ceiling_mosaics.jpg) by Petar Milošević, CC BY-SA 4.0.
-  - Middle Ages: the Sainte-Chapelle. [Photo](https://commons.wikimedia.org/wiki/File:Sainte_Chapelle_Interior_Stained_Glass.jpg) by Oldmanisold, CC BY-SA 4.0.
-  - Age of sail: ceiling in the Palazzo Farnese, Caprarola. [Photo](https://commons.wikimedia.org/wiki/File:Fresco_of_costellations_in_Palazzo_Farnese_(Caprarola).jpg) by Livioandronico2013, CC BY-SA 4.0.
-  - Age of steam: Vincent van Gogh, [The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg), 1889. Public domain.
-  - Modern: [the Milky Way](https://www.eso.org/public/images/eso0932a/), ESO/S. Brunier, CC BY 4.0.
+- Heights, for the mountains and valleys: [Mapterhorn](https://mapterhorn.com), loaded live from tiles.mapterhorn.com. © Mapterhorn and [its many sources](https://mapterhorn.com/attribution/). The largest is the Copernicus DEM: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Sea floor, and the light hills shown until the real ones load or when they cannot: drawn by `scripts/app/ground.py` from the [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) by Mapzen/Tilezen. At sea those are ETOPO1, U.S. National Oceanic and Atmospheric Administration. On land they join many sources: [the full list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- Rivers close in: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL, through [OpenFreeMap](https://openfreemap.org) and © [OpenMapTiles](https://www.openmaptiles.org/), loaded live from tiles.openfreemap.org. Only the river class: no canals.
+- Rivers from afar, and lakes without reservoirs: [Natural Earth](https://www.naturalearthdata.com/) 1:50m and 1:10m (public domain).
+- The night sky behind the globe, made smaller and darkened: [the Milky Way](https://www.eso.org/public/images/eso0932a/), ESO/S. Brunier, CC BY 4.0.
 - Sounds of each age, off unless switched on: recordings by Joseph Sardin, [BigSoundBank](https://bigsoundbank.com), [CC0](https://bigsoundbank.com/licenses.html), cut into quiet loops: [wood fire](https://bigsoundbank.com/big-branching-fire-2-s0988.html), [field crickets](https://bigsoundbank.com/campaign-at-night-4-s1880.html), [four church bells](https://bigsoundbank.com/4-church-bells-s0829.html), [sea and terns](https://bigsoundbank.com/sea-waves-and-seagulls-s0267.html), [steam locomotive](https://bigsoundbank.com/steam-locomotive-1-s3016.html), [street in Aubervilliers](https://bigsoundbank.com/rue-d-aubervilliers-s2722.html).
 - Letters: Rozha One and Alegreya Sans, SIL Open Font License. The licences are in `src/design/fonts/`.
 

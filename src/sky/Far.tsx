@@ -3,7 +3,6 @@ import { say } from "../app/store";
 import { recall, remember } from "../app/kept";
 import { NAME } from "../name";
 import { asset, formatYear } from "../util";
-import { ageOf } from "../look/ages";
 import { chain } from "./chain";
 import { gap, type Life } from "./lives";
 import { openLife } from "./openLife";
@@ -81,13 +80,13 @@ async function picture(born: number, way: Life[]): Promise<void> {
   const W = 1080, H = 1350, c = document.createElement("canvas"), x = c.getContext("2d")!;
   c.width = W; c.height = H;
   await Promise.all(["60px 'Rozha One'", "700 34px 'Alegreya Sans'"].map((f) => document.fonts.load(f).catch(() => [])));
-  const goal = way[way.length - 1], [back, ...faces] = await Promise.all([img(asset(`sky/${ageOf(goal.born).sky.file}-s.webp`)), ...way.map((p) => (p.face ? img(asset(`portraits/${p.id}.jpg`)) : null))]);
-  x.fillStyle = "#0f1f63"; x.fillRect(0, 0, W, H);
-  if (back) { const k = Math.max(W / back.width, H / back.height); x.globalAlpha = 0.55; x.drawImage(back, (W - back.width * k) / 2, (H - back.height * k) / 2, back.width * k, back.height * k); x.globalAlpha = 1; }
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(6,12,52,.86)"); g.addColorStop(0.5, "rgba(6,12,52,.66)"); g.addColorStop(1, "rgba(6,12,52,.9)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const goal = way[way.length - 1], [back, ...faces] = await Promise.all([img(asset("sky/night-l.webp")), ...way.map((p) => (p.face ? img(asset(`portraits/${p.id}.jpg`)) : null))]);
+  x.fillStyle = "#07090c"; x.fillRect(0, 0, W, H);
+  if (back) { const k = Math.max(W / back.width, H / back.height); x.globalAlpha = 0.9; x.drawImage(back, (W - back.width * k) / 2, (H - back.height * k) / 2, back.width * k, back.height * k); x.globalAlpha = 1; }
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(5,7,10,.7)"); g.addColorStop(0.5, "rgba(5,7,10,.45)"); g.addColorStop(1, "rgba(5,7,10,.75)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const fit = (t: string, font: (n: number) => string, n: number, wide: number) => { do x.font = font(n--); while (x.measureText(t).width > wide && n > 16); };
   const bold = (n: number) => `${n}px 'Rozha One'`, text = (n: number) => `700 ${n}px 'Alegreya Sans'`;
-  x.textBaseline = "alphabetic"; x.fillStyle = "#ffc93c";
+  x.textBaseline = "alphabetic"; x.fillStyle = "#e0b85a";
   const head = way.length === 1 ? "The same time as" : way.length === 2 ? "One life away from" : `${way.length - 1} lives away from`;
   fit(head, bold, 84, W - 120); x.fillText(head, 60, 130);
   fit(goal.name, bold, 104, W - 120); x.fillText(goal.name, 60, 238);
@@ -96,7 +95,7 @@ async function picture(born: number, way: Life[]): Promise<void> {
   rows.forEach((r, i) => {
     const y = top + step * i + step / 2, a = 60 + (gap(lo, r.a) / all) * (W - 120), z = 60 + (gap(lo, r.z) / all) * (W - 120);
     if (i) { const p = rows[i - 1], from = 60 + (gap(lo, Math.max(p.a, r.a)) / all) * (W - 120), to = 60 + (gap(lo, Math.min(p.z, r.z)) / all) * (W - 120); x.fillStyle = "rgba(255,243,207,.3)"; x.fillRect(from, y - step, Math.max(3, to - from), step); }
-    x.fillStyle = r.me ? "#ffc93c" : i === rows.length - 1 ? "#ff7a5c" : "#9fb4f5"; x.fillRect(a, y - bar / 2, Math.max(5, z - a), bar);
+    x.fillStyle = r.me ? "#e0b85a" : i === rows.length - 1 ? "#cf7f63" : "#8fa9b5"; x.fillRect(a, y - bar / 2, Math.max(5, z - a), bar);
     const label = r.me ? `Me, born ${born}` : `${r.name}, ${r.about ? "about " : ""}${r.a < 0 ? formatYear(r.a) : r.a} to ${r.z < 0 ? formatYear(r.z) : r.z}`;
     const face = r.face ? r0 * 2 + 14 : 0;
     // beside the bar, on the side with more room; on the bar itself only if the bar is the widest of the three

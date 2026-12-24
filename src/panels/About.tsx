@@ -2,7 +2,6 @@ import { store, useAtlas } from "../app/store";
 import { useHold } from "../app/focus";
 import { Icon } from "../design/icons";
 import Coverage from "./Coverage";
-import { AGES } from "../look/ages";
 
 export default function About() {
   const open = useAtlas((s) => s.aboutOpen);
@@ -41,8 +40,9 @@ function Window() {
             History Databank (CC BY 4.0). Each state&rsquo;s panel says which one was used.
           </p>
           <p>
-            A sharp line is a border the source documents. A faded edge is approximate: the source knows
-            roughly where it ran, often to within 25 km or so. All borders before 1500 are shown faded.
+            A thin line is a border the source documents. Where two colours melt into each other the border is
+            approximate: the source knows roughly where it ran, often to within 25 km or so. It stays soft
+            however close you come. All borders before 1500 are shown this way.
           </p>
           <p>
             Before 1886, Cliopatria looks at the world every few years, so a border may move a few years
@@ -120,18 +120,33 @@ function Window() {
           <Coverage />
         </Section>
 
-        <Section title="Also used">
+        <Section title="Land, sea and rivers">
           <p>
-            Coastlines, hills, sea floor and rivers from <A href="https://www.naturalearthdata.com/">Natural Earth</A> (public
-            domain). Rivers and lakes are drawn where they run today.
-            Present-day towns in the search are from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
-            Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>.
+            The mountains are drawn from measured heights by <A href="https://mapterhorn.com/attribution/">Mapterhorn</A>, which
+            joins many open sources. Its largest is the Copernicus DEM (&copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space
+            GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved). Its page names every other one.
           </p>
-        </Section>
-
-        <Section title="The skies">
-          <p>The sky behind the globe changes with the age. Each one is the night as people of that time painted it, or a photograph of it for our own.</p>
-          {AGES.map((a) => <p key={a.id}>{a.name}: <A href={a.sky.link}>{a.sky.what}</A>. {a.sky.by}.</p>)}
+          <p>
+            The sea floor, and the simple hills you see until the real ones have loaded, are ours, made
+            from the <A href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</A>. At sea those are{" "}
+            <A href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">ETOPO1</A> by NOAA. On land they
+            join <A href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">many national sources</A>.
+          </p>
+          <p>
+            Close in, the rivers are from <A href="https://www.openstreetmap.org/copyright">OpenStreetMap</A> (&copy; OpenStreetMap
+            contributors, ODbL), through <A href="https://openfreemap.org">OpenFreeMap</A>{" "}
+            and <A href="https://www.openmaptiles.org/">OpenMapTiles</A>. We leave out canals. From afar the rivers, and
+            always the coast and the lakes, are from <A href="https://www.naturalearthdata.com/">Natural Earth</A> (public domain).
+          </p>
+          <p>
+            Land, coast, rivers and lakes are as they are today. Many rivers ran elsewhere in the past, and we have
+            no source that says where for every year.
+          </p>
+          <p>
+            Present-day towns in the search are from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
+            Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>. The night sky is
+            the <A href="https://www.eso.org/public/images/eso0932a/">Milky Way</A>, photographed in 2009 by ESO/S. Brunier (CC BY 4.0), darkened.
+          </p>
         </Section>
 
         <Section title="Stories and sounds">
@@ -164,12 +179,11 @@ function Window() {
 
         <Section title="Keyboard">
           <ul className="modal__keys">
-            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> go to the next change on the map</li>
-            <li><kbd>Alt</kbd> + <kbd>&larr;</kbd><kbd>&rarr;</kbd> move one year</li>
-            <li><kbd>Shift</kbd> + <kbd>&larr;</kbd><kbd>&rarr;</kbd> jump further</li>
-            <li><kbd>Space</kbd> play or pause</li>
-            <li><kbd>C</kbd> split the map across two years</li>
-            <li><kbd>/</kbd> or <kbd>&#8984;K</kbd> search</li>
+            <li><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> search</li>
+            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> on the year: one year back or on. With <kbd>Shift</kbd>, ten</li>
+            <li><kbd>Page Up</kbd><kbd>Page Down</kbd> on the year: a hundred years</li>
+            <li><kbd>Enter</kbd> on the year: type a year</li>
+            <li><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd><kbd>+</kbd><kbd>-</kbd> on the globe: turn it, come closer, go back</li>
             <li><kbd>Esc</kbd> close</li>
           </ul>
         </Section>

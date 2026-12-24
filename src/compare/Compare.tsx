@@ -2,9 +2,10 @@ import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import { onGlobe } from "../map/frame";
 import { pickAt } from "../map/pick";
-import { baseStyle, showAge, showChosen, stateUnder } from "../map/mapStyle";
+import { baseStyle, showChosen, stateUnder } from "../map/mapStyle";
+import { bringInTerrain } from "../map/terrain";
 import { BorderPainter } from "../map/draw";
-import { GroundPainter, heavyGroundIfNeeded, peoplesUnder } from "../map/ground";
+import { GroundPainter, peoplesUnder } from "../map/ground";
 import { loadSnapshot } from "../map/borders";
 import { OverlayEngine } from "../map/overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -40,8 +41,6 @@ export default function Compare() {
 function Split() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const seamRef = useRef<HTMLDivElement | null>(null);
-  const leftTagRef = useRef<HTMLDivElement | null>(null);
-  const rightTagRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const overlayRef = useRef<OverlayEngine | null>(null);
   const shown = useRef<number | null>(null);
@@ -55,7 +54,7 @@ function Split() {
 
     const map = new maplibregl.Map({
       container: host,
-      style: baseStyle(store.get().compareYear ?? store.get().year),
+      style: baseStyle(),
       center: a.getCenter(),
       zoom: a.getZoom(),
       minZoom: 0,
@@ -139,8 +138,6 @@ function Split() {
       const px = f * w;
       host.style.clipPath = `inset(0 0 0 ${(f * 100).toFixed(3)}%)`;
       if (seamRef.current) seamRef.current.style.left = `${px}px`;
-      if (leftTagRef.current) leftTagRef.current.style.right = `${w - px + 12}px`;
-      if (rightTagRef.current) rightTagRef.current.style.left = `${px + 12}px`;
       mapController.overlay?.setXRange(0, px);
       overlay.setXRange(px, w);
     };
@@ -180,13 +177,12 @@ function Split() {
 
     // --- the right-hand year's borders ---
     const painter = new BorderPainter(map);
-    heavyGroundIfNeeded(map);
+    bringInTerrain(map);
     const ground = new GroundPainter(map);
     let asked = 0;
     const applyYear = async (year: number) => {
       const mine = ++asked;
       overlay.setYear(year);
-      showAge(map, year);
       void ground.show(year);
       const manifest = await loadManifest();
       const snap = nearestSnapshot(manifest, year);
@@ -219,7 +215,7 @@ function Split() {
       }
     });
 
-    map.on("load", () => {
+    map.once("style.load", () => {
       overlay.setEntities(store.get().entities);
       void applyYear(store.get().compareYear ?? store.get().year);
     });
@@ -245,18 +241,9 @@ function Split() {
     };
   }, []);
 
-  const year = useAtlas((s) => s.year);
-  const compareYear = useAtlas((s) => s.compareYear);
-
   return (
     <>
       <div className="cmp" ref={hostRef} />
-      <div className="cmp__tag cmp__tag--l" ref={leftTagRef}>
-        <span className="cmp__tagYear tnum">{formatYear(year)}</span>
-      </div>
-      <div className="cmp__tag cmp__tag--r" ref={rightTagRef}>
-        <span className="cmp__tagYear tnum">{formatYear(compareYear ?? year)}</span>
-      </div>
       <div
         className="cmp__seam"
         ref={seamRef}

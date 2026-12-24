@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { store, useAtlas, setYear, select } from "../app/store";
-import { midYear } from "../util";
+import { openPage, store, togglePlay, useAtlas, setYear, select } from "../app/store";
+import { share } from "../app/link";
+import { startCompare } from "../compare/start";
+import { somewhere } from "../hud/surprise";
+import { formatYear, midYear } from "../util";
 import { entityOf } from "../data/entities";
 import { find, warmUp, GROUP_LABEL, type Found, type SearchResult, type ResultKind } from "./find";
 import { loadWords } from "./spelling";
@@ -19,6 +22,20 @@ const KIND_ICON: Record<ResultKind, IconName> = {
   action: "compare",
 };
 
+/** Everything the app can do that is not on the screen. */
+const WAYS: { name: (year: string) => string; note: string; go: () => void }[] = [
+  { name: (y) => `Everything in ${y}`, note: "States, rulers, people and events", go: () => openPage("year") },
+  { name: () => "Stories", note: "Short walks through history, with pictures", go: () => openPage("stories") },
+  { name: () => "Take me somewhere", note: "Another time and place each time", go: () => void somewhere() },
+  { name: () => "Watch the years go by", note: "From this year on, slowly", go: togglePlay },
+  { name: () => "Compare two years", note: "Side by side", go: startCompare },
+  { name: () => "See the whole globe", note: "Back out from where you are", go: () => mapController.home() },
+  { name: () => "Yours", note: "What you saved, and where you have been", go: () => openPage("saved") },
+  { name: () => "Share this view", note: "A link to this year and place", go: () => void share() },
+  { name: () => "Map settings", note: "What the map shows, and sound", go: () => openPage("more") },
+  { name: () => "About and sources", note: "Where all this comes from", go: () => store.set({ aboutOpen: true }) },
+];
+
 const SUGGESTIONS = ["India", "Moon landing", "Akbar", "Istanbul", "1492", "Leonardo da Vinci"];
 const NOTHING: Found = { results: [] };
 
@@ -28,6 +45,7 @@ export default function CommandPalette() {
 }
 
 function Palette() {
+  const year = useAtlas((s) => s.year);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   /** the last answer, and the question it belongs to */
@@ -139,6 +157,9 @@ function Palette() {
                 {SUGGESTIONS.map((s) => (
                   <button key={s} className="chip" onClick={() => setQ(s)}>{s}</button>
                 ))}
+              </div>
+              <div className="ways">
+                {WAYS.map((w) => <button key={w.note} onClick={() => { close(); w.go(); }}><b>{w.name(formatYear(year))}</b><span>{w.note}</span></button>)}
               </div>
             </div>
           )}
