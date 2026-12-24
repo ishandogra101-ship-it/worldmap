@@ -44,12 +44,45 @@ def towns():
     out = collections.defaultdict(list)
     for f in (ROOT / "public/data/search/towns").glob("*.json"):
         for t in json.loads(f.read_text()):
-            out[math.floor(t[3]), math.floor(t[2])].append((t[3], t[2], t[4]))
+            out[math.floor(t[3]), math.floor(t[2])].append((t[3], t[2], t[4], t[1][:2]))
     return out
+
+
+def around(today, at, reach):
+    """The present-day towns within so many whole degrees of a place."""
+    x, y = math.floor(at[0]), math.floor(at[1])
+    return [t for i in range(-reach, reach + 1) for j in range(-reach, reach + 1) for t in today.get((x + i, y + j), ())]
+
+
+def astray(c, today, codes):
+    """Why a city cannot be where its list puts it, or None.
+
+    Hamilton in Canada is listed at 79.9 east, in the middle of Asia: the minus sign is missing.
+    Minneapolis is listed among the small towns of Missouri, six degrees too far south.
+    """
+    code = codes.get({"United States of America": "United States"}.get(c["country"], c["country"]))
+    lng, lat = c["at"]
+    if code and code not in {t[3] for t in around(today, c["at"], 2)} and code in {t[3] for t in around(today, (-lng, lat), 2)}:
+        return "east and west are mixed up"
+    y = max(c["pops"])
+    if y >= 1950:
+        near = [t[2] for t in around(today, c["at"], 1) if km(c["at"], t[:2]) < 40]
+        if c["pops"][y][0] > 10 * max(near, default=0):
+            return "no town of that size is there"
+    return None
+
+
+def stretches(ys):
+    """The listed years, cut where two that follow each other are too far apart."""
+    runs = [[ys[0]]]
+    for a, b in zip(ys, ys[1:]):
+        runs[-1].append(b) if b - a <= JOIN else runs.append([b])
+    return runs
 
 
 def main():
     today = towns()
+    codes = {f[4]: f[0] for f in (l.split("\t") for l in open(ROOT / ".cache/geonames/countryInfo.txt", encoding="utf-8") if not l.startswith("#"))}
     cities, note = [], collections.Counter()
     differ = []
     for f, who in (("chandler", "C"), ("ancient", "M"), ("modern", "M")):
@@ -81,7 +114,14 @@ def main():
                     differ.append((name, show(y), twin["pops"][y][0], n))
                 twin["pops"].setdefault(y, (n, who))
     out, left = [], []
+    many, used = 0, set()
     for c in cities:
+        # numbered as if nothing was left out, so a link somebody has shared goes on opening the same city
+        ids = {}
+        for run in stretches(sorted(c["pops"])):
+            if from_hist(show(min(run[-1] + AROUND, LAST))) >= from_hist(show(max(run[0] - AROUND, from_hist(-3000)))):
+                ids.update((y, f"c{many}") for y in run)
+                many += 1
         while True:             # the worst first: beside it a right figure can look wrong
             ys = sorted(c["pops"])
             bad = max(range(len(ys)), key=lambda i: slip(c["pops"], ys, i))
@@ -93,17 +133,18 @@ def main():
         # it counts a whole county, or has a digit too many
         if ys[-1] >= 1975 and (len(ys) == 1 or ys[-1] - ys[-2] > 50):
             x, y = (math.floor(v) for v in c["at"])
-            near = [n for i in (-1, 0, 1) for j in (-1, 0, 1) for lng, lat, n in today.get((x + i, y + j), ()) if km(c["at"], (lng, lat)) < 40]
+            near = [n for i in (-1, 0, 1) for j in (-1, 0, 1) for lng, lat, n, _ in today.get((x + i, y + j), ()) if km(c["at"], (lng, lat)) < 40]
             if near and c["pops"][ys[-1]][0] > 5 * max(near):
                 left.append(dict(city=c["name"], year=show(ys[-1]), listed=c["pops"].pop(ys.pop())[0], townToday=max(near)))
                 if not ys:
                     continue
-        runs = [[ys[0]]]
-        for a, b in zip(ys, ys[1:]):
-            runs[-1].append(b) if b - a <= JOIN else runs.append([b])
-        for i, run in enumerate(runs):
+        why = astray(c, today, codes)
+        if why:
+            left.append(dict(city=c["name"], year="all", place=list(c["at"]), why=why))
+            continue
+        for run in stretches(ys):
             top = max(c["pops"][y][0] for y in run)
-            e = dict(id=f"c{len(out)}", kind="city", name=c["name"], category=c["country"], startYear=show(max(run[0] - AROUND, from_hist(-3000))), endYear=show(min(run[-1] + AROUND, LAST)),
+            e = dict(id=None, kind="city", name=c["name"], category=c["country"], startYear=show(max(run[0] - AROUND, from_hist(-3000))), endYear=show(min(run[-1] + AROUND, LAST)),
                      lng=round(c["at"][0], 4), lat=round(c["at"][1], 4), prominence=round(max(1, min(99, 20 * math.log10(max(top, 1) / 300)))),
                      pops=[[show(y), *c["pops"][y]] for y in run])
             if c["other"]:
@@ -111,9 +152,11 @@ def main():
             if c["sure"] > 1:
                 e["placeUnsure"] = c["sure"]
             if from_hist(e["endYear"]) >= from_hist(e["startYear"]):
+                e["id"] = ids[run[0]] if ids[run[0]] not in used else ids[run[0]] + "b"
+                used.add(e["id"])
                 out.append(e)
     note["listings that cannot be right"] = len(left)
-    (ROOT / "facts/cities-left-out.json").write_text(json.dumps(dict(note="Listings of people in a city that cannot stand beside the ones before and after them, found by scripts/pipeline/cities.py and not shown.", list=sorted(left, key=lambda x: (x["city"], x["year"]))), ensure_ascii=False, indent=1) + "\n")
+    (ROOT / "facts/cities-left-out.json").write_text(json.dumps(dict(note="Listings of people in a city that cannot stand beside the ones before and after them, found by scripts/pipeline/cities.py and not shown.", list=sorted(left, key=lambda x: (x["city"], str(x["year"])))), ensure_ascii=False, indent=1) + "\n")
     note["cities"], note["stretches shown"] = len(cities), len(out)
     (ROOT / "public/data/cities.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     (WORK / "cities.json").write_text(json.dumps(dict(note=note, differ=differ)))

@@ -116,6 +116,24 @@
    "townToday": 152934
   },
   {
+   "city": "El Tajin",
+   "year": "all",
+   "place": [
+    97.3782,
+    20.4481
+   ],
+   "why": "east and west are mixed up"
+  },
+  {
+   "city": "Hamilton",
+   "year": "all",
+   "place": [
+    79.866092,
+    43.250022
+   ],
+   "why": "east and west are mixed up"
+  },
+  {
    "city": "Huadian",
    "year": 2000,
    "listed": 1133000,
@@ -189,6 +207,15 @@
    "year": 2000,
    "listed": 3173000,
    "townToday": 458582
+  },
+  {
+   "city": "Minneapolis",
+   "year": "all",
+   "place": [
+    -93.265011,
+    39.12194
+   ],
+   "why": "no town of that size is there"
   },
   {
    "city": "Montevideo",
@@ -277,10 +304,28 @@
    ]
   },
   {
+   "city": "Richmond",
+   "year": "all",
+   "place": [
+    77.4667,
+    37.5333
+   ],
+   "why": "east and west are mixed up"
+  },
+  {
    "city": "Setif",
    "year": 2000,
    "listed": 1311000,
    "townToday": 252127
+  },
+  {
+   "city": "Sverdlovs'k",
+   "year": "all",
+   "place": [
+    39.651631,
+    48.08455
+   ],
+   "why": "no town of that size is there"
   },
   {
    "city": "Tegal",
