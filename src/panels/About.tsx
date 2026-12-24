@@ -65,7 +65,9 @@ function Window() {
           <p>
             A ruler stands at the capital used in the middle of the reign, and only if the border map has the
             same state there. Someone who held several thrones at once is shown at one of them. Everyone else
-            stands at their birthplace, or where they died if the source gives no birthplace that can be put on the map. People who never
+            stands where Wikidata says they lived or worked in that year. For most people it does not say, and then they stand at
+            their birthplace with the words &ldquo;born here&rdquo;, or where they died if no birthplace can be put on the map. That does not mean
+            they were there. Someone known only to a decade or a century is shown only in years when they must have been alive. People who never
             ruled need a Wikipedia article in at least five languages.
           </p>
           <p>
@@ -105,7 +107,8 @@ function Window() {
             <A href="https://doi.org/10.1038/sdata.2016.34">Reba, Reitsma and Seto</A> (CC BY 4.0), who put
             two older lists, by Chandler and by Modelski, on a map. The two often disagree, and the panel
             shows both numbers. The map uses each city&rsquo;s present name, such as Istanbul, because the
-            source gives older names without saying when they were used. The panel lists them.
+            source gives older names without saying when they were used. The panel lists them. We leave out 36 listings that
+            cannot be right, such as 13 million people in Montevideo in 2000.
           </p>
         </Section>
 
@@ -122,15 +125,16 @@ function Window() {
 
         <Section title="Land, sea and rivers">
           <p>
-            The mountains are drawn from measured heights by <A href="https://mapterhorn.com/attribution/">Mapterhorn</A>, which
-            joins many open sources. Its largest is the Copernicus DEM (&copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space
-            GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved). Its page names every other one.
+            The satellite photograph is <A href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Blue Marble</A> by NASA (public domain),
+            with relief and sea floor. It was put together from pictures of 2004. When you come closer, more of it loads
+            from <A href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</A>. The Atlas look is
+            drawn by us, with heights from the <A href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</A>, which
+            join <A href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">many national sources</A> and, at sea, ETOPO1 by NOAA.
           </p>
           <p>
-            The sea floor, and the simple hills you see until the real ones have loaded, are ours, made
-            from the <A href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</A>. At sea those are{" "}
-            <A href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">ETOPO1</A> by NOAA. On land they
-            join <A href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">many national sources</A>.
+            The shadows of the mountains close in are from measured heights by <A href="https://mapterhorn.com/attribution/">Mapterhorn</A>, which
+            joins many open sources. Its largest is the Copernicus DEM (&copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space
+            GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved). Its page names every other one.
           </p>
           <p>
             Close in, the rivers are from <A href="https://www.openstreetmap.org/copyright">OpenStreetMap</A> (&copy; OpenStreetMap
@@ -139,13 +143,15 @@ function Window() {
             always the coast and the lakes, are from <A href="https://www.naturalearthdata.com/">Natural Earth</A> (public domain).
           </p>
           <p>
-            Land, coast, rivers and lakes are as they are today. Many rivers ran elsewhere in the past, and we have
-            no source that says where for every year.
+            A lake made by a dam shows only from the year of the dam, by Natural Earth and Wikidata. A dam lake with no year in
+            either shows from 2004, when the photograph has it. The Aral Sea keeps its shape of the 1950s until 1987, because we have no outline
+            for the years between. The Dutch polders are sea until each was drained. Coasts and rivers are as they are today. Many ran
+            elsewhere in the past, and we have no source that says where for every year. The photograph shows farms and cities of today too.
           </p>
           <p>
             Present-day towns in the search are from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
-            Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>. The night sky is
-            the <A href="https://www.eso.org/public/images/eso0932a/">Milky Way</A>, photographed in 2009 by ESO/S. Brunier (CC BY 4.0), darkened.
+            Map drawing by <A href="https://maplibre.org/">MapLibre GL</A>.
+            Letters: <A href="https://github.com/vercel/geist-font">Geist</A> and, for the seas, <A href="https://github.com/productiontype/Newsreader">Newsreader</A> (both SIL Open Font License).
           </p>
         </Section>
 
@@ -180,10 +186,11 @@ function Window() {
         <Section title="Keyboard">
           <ul className="modal__keys">
             <li><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> search</li>
-            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> on the year: one year back or on. With <kbd>Shift</kbd>, ten</li>
-            <li><kbd>Page Up</kbd><kbd>Page Down</kbd> on the year: a hundred years</li>
-            <li><kbd>Enter</kbd> on the year: type a year</li>
-            <li><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd><kbd>+</kbd><kbd>-</kbd> on the globe: turn it, come closer, go back</li>
+            <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> one year back or on</li>
+            <li><kbd>Page Up</kbd><kbd>Page Down</kbd> a hundred years on or back</li>
+            <li><kbd>Enter</kbd> on the large year: type a year</li>
+            <li><kbd>Shift</kbd> with <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd> turn the globe</li>
+            <li><kbd>+</kbd><kbd>-</kbd> come closer, go back</li>
             <li><kbd>Esc</kbd> close</li>
           </ul>
         </Section>

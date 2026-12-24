@@ -1,14 +1,7 @@
 {
  "seed": 2612,
- "from": 719079,
+ "from": 719080,
  "rows": [
-  {
-   "id": "Q515364",
-   "name": "Giorgio Bellettini",
-   "kind": "figure",
-   "verdict": "cannot tell",
-   "why": "no English article"
-  },
   {
    "id": "Q11468888",
    "name": "Kanehira Yamamoto",
@@ -17,13 +10,13 @@
    "why": "no English article"
   },
   {
-   "id": "Q626145",
-   "name": "Hong Soo-hwan",
+   "id": "Q6261422",
+   "name": "Jack Turnbull",
    "kind": "figure",
-   "from": 1950,
-   "to": 2024,
-   "wp": "Hong Soo-hwan",
-   "text": "Hong Soo-hwan (Korean: 홍수환, born May 26, 1950) is a South Korean former professional boxer who competed between 1969 and 1980. He is a world champion in two weight classes, having held the World Boxing Association (WBA) and Ring magazine bantamweight titles from 1974 to 1975, and the WBA super-bantamweight title from 1977 to 1978.",
+   "from": 1910,
+   "to": 1944,
+   "wp": "Jack Turnbull (lacrosse)",
+   "text": "John Iglehart Turnbull (June 30, 1910 – October 20, 1944) was an American lacrosse player and 1965 inductee into the National Lacrosse Hall of Fame. He lends his name to the Jack Turnbull Award, given to the nation's best collegiate attackman.",
    "verdict": "agrees"
   },
   {
@@ -67,13 +60,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q2431538",
-   "name": "Tibor Fogarasi",
+   "id": "Q2431513",
+   "name": "Egbert Adriaan Kreiken",
    "kind": "figure",
-   "from": 1969,
-   "to": 2024,
-   "wp": "Tibor Fogarasi",
-   "text": "Tibor Fogarasi (born 21 November 1969) is a Hungarian chess grandmaster.",
+   "from": 1896,
+   "to": 1964,
+   "wp": "Egbert Adriaan Kreiken",
+   "text": "Egbert Adriaan Kreiken (1 November 1896, Barneveld, Gelderland – 16 August 1964) was a Dutch teacher and astronomer.\nHe was born at Barneveld in the Netherlands, to a family of teachers. After being awarded his Ph.D. in 1923, he would become a professor of astronomy in Amsterdam.\nFor most of his life he served as an educator, working in Indonesia, Liberia, and Turkey. While he was in Indonesia he served as that natio",
    "verdict": "agrees"
   },
   {
@@ -97,13 +90,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q21229648",
-   "name": "Ivan Pritargov",
+   "id": "Q21229578",
+   "name": "Gunilla Persson",
    "kind": "figure",
-   "from": 1952,
-   "to": 2017,
-   "wp": "Ivan Pritargov",
-   "text": "Ivan Nikolov Pritargov (Bulgarian: Иван Притъргов; 15 September 1952 – 25 January 2017) was a Bulgarian footballer. He played as a striker in the top level of Bulgarian league football for Chernomorets Burgas, Trakia Plovdiv and CSKA Sofia. Pritargov scored 108 goals in the A Group during his career.\nPritgarov died in January 2017 after suffering a stroke.",
+   "from": 1958,
+   "to": 2024,
+   "wp": "Gunilla Persson",
+   "text": "Sonja Gunilla Persson (born 31 December 1958) is a Swedish former fashion model and current television personality and singer. She is the daughter of Nils Erik Persson (1920–1998) and Iris Strid (1926–2023).",
    "verdict": "agrees"
   },
   {
@@ -137,23 +130,23 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q4775863",
-   "name": "Anton Kržan",
+   "id": "Q4775861",
+   "name": "Anton Kravchenko",
    "kind": "figure",
-   "from": 1835,
-   "to": 1888,
-   "wp": "Anton Kržan",
-   "text": "Anton Kržan (June 8, 1835 – November 6, 1888) was a Croatian philosopher, university professor and a rector.\nBorn in Marija Gorica, he received his Ph.D. in philosophy in 1859 in Rome. He was ordained in 1862, and a year later receiving a Ph.D. in theology in Rome. After the return to Zagreb, he worked as a professor at the Archiepiscopal Seminary where he taught metaphysics and special dogmatics. He served as a full",
+   "from": 1991,
+   "to": 2024,
+   "wp": "Anton Kravchenko",
+   "text": "Anton Serhiyovych Kravchenko (Ukrainian: Антон Сергійович Кравченко; born 23 March 1991) is a Ukrainian professional footballer who plays as a defender for the amateur side Standart Novi Sanzhary.",
    "verdict": "agrees"
   },
   {
-   "id": "Q26251765",
-   "name": "David Sualehe",
+   "id": "Q26251763",
+   "name": "Erivelto",
    "kind": "figure",
-   "from": 1997,
+   "from": 1988,
    "to": 2024,
-   "wp": "David Sualehe",
-   "text": "David de Senna Fernandes Sualehe (born 23 March 1997) is a Portuguese professional footballer who plays as a left-back for Armenian Premier League club Noah.",
+   "wp": "Erivelto (footballer, born 1988)",
+   "text": "Erivelto Emiliano da Silva (born 1 October 1988), known as Erivelto, is a Brazilian professional footballer who lastly played as a striker for Thai League 3 club Bankhai United.",
    "verdict": "agrees"
   },
   {
@@ -177,54 +170,53 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q3939084",
-   "name": "Roberto Quaglia",
+   "id": "Q3939077",
+   "name": "Roberto Pérez",
    "kind": "figure",
-   "from": 1962,
+   "from": 1960,
    "to": 2024,
-   "wp": "Roberto Quaglia",
-   "text": "Roberto Quaglia (born 17 May 1962) is an Italian science fiction writer. Many of his works have been translated and published in Romania, and some have also been translated into English, Russian, Spanish, French, Japanese, Czech, Hungarian and Dutch.\n\n",
+   "wp": "Roberto Pérez (Bolivian footballer)",
+   "text": "Roberto Pérez (17 April 1960 – 20 February 2024) was a Bolivian footballer who played as a defender. He made 16 appearances for the Bolivia national team from 1983 to 1993. He was also part of Bolivia's squad for the 1983 Copa América tournament. Pérez died in Santa Cruz de la Sierra on 20 February 2024, at the age of 63.",
    "verdict": "agrees"
   },
   {
-   "id": "Q426568",
-   "name": "Marena Bencomo",
+   "id": "Q4265649",
+   "name": "Boris Shcherbakov",
    "kind": "figure",
-   "from": 1974,
+   "from": 1949,
    "to": 2024,
-   "wp": "Marena Bencomo",
-   "text": "Marena Josefina Bencomo Giménez (born April 15, 1974 in Valencia, Carabobo) is a Venezuelan model and beauty pageant titleholder who was crowned Miss Venezuela 1996 and first runner-up to Miss Universe 1997.",
+   "wp": "Boris Shcherbakov",
+   "text": "Boris Vasilevich Shcherbakov (Russian: Борис Васильевич Щербаков; born 11 December 1949) is a Soviet and Russian film and theater actor, titled People's Artist of Russian Federation (1994). and awarded the USSR State Prize (1985).",
    "verdict": "agrees"
   },
   {
-   "id": "Q21012878",
-   "name": "Alexander Rudensky",
+   "id": "Q21012849",
+   "name": "Inna Trazhukova",
    "kind": "figure",
-   "from": 1956,
+   "from": 1990,
    "to": 2024,
-   "wp": "Alexander Rudensky",
-   "text": "Alexander Rudensky (born August 21, 1956) is an immunologist at Memorial Sloan Kettering Cancer Center known for his research on regulatory T cells and the transcription factor FOXP3.",
+   "wp": "Inna Trazhukova",
+   "text": "Inna Vyacheslavovna Trazhukova (Russian: Инна Вячеславовна Тражукова; born 11 September 1990) is a Russian wrestler, World champion 2019. She represented her country at the 2016 Summer Olympics where she lost the bronze medal match against Polish wrestler Monika Michalik.\nShe claimed that Mikhail Mamiashvili, the president of the Wrestling Federation of Russia, hit her twice in the face for losing the bronze medal ma",
    "verdict": "agrees"
   },
   {
-   "id": "Q230299",
-   "name": "Nellie Bly",
-   "kind": "figure",
-   "from": 1864,
-   "to": 1922,
-   "wp": "Nellie Bly",
-   "text": "Elizabeth Cochrane Seaman (born Elizabeth Jane Cochran; May 5, 1864 – January 27, 1922), better known by her pen name Nellie Bly, was an American journalist who was widely known for her record-breaking trip around the world in 72 days in emulation of Jules Verne's fictional character Phileas Fogg, and for an exposé in which she worked undercover to report on a mental institution from within. She  ushered in the era o",
-   "dates": "shown as about",
-   "verdict": "agrees"
-  },
-  {
-   "id": "Q23943916",
-   "name": "Vladimir Kukk",
-   "kind": "figure",
-   "from": 1911,
+   "id": "Q2302974",
+   "name": "Mongolian Revolution of 1990",
+   "kind": "event",
+   "from": 1990,
    "to": 1990,
-   "wp": "Vladimir Kukk",
-   "text": "Vladimir Kukk (1 May 1911 – 11 January 1990) was an Estonian sport shooter.\nHe was born in Riga. In 1931 he graduated from Tondi military school in Tallinn.\nHe began his shooting career in 1938. He won a bronze medal at 1939 ISSF World Shooting Championships. 1939 he was a member of Estonian national sport shooting team.\nDuring WW II, he was injured at the Battle of Narva front, and reached to Austria. Later he moved",
+   "wp": "Mongolian Revolution of 1990",
+   "text": "The Mongolian Revolution of 1990, known in Mongolia as the 1990 Democratic Revolution, was a peaceful democratic revolution that led to the country's transition to a multi-party system. It was inspired by the economic reforms of the Soviet Union in the late 1980s and was one of the many revolutions of 1989. It was led mostly by young demonstrators who rallied at Sükhbaatar Square, in the capital city, Ulaanbaatar. On",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q2394391",
+   "name": "Battle of Lemnos",
+   "kind": "event",
+   "from": 1024,
+   "to": 1024,
+   "wp": "Battle of Lemnos (1024)",
+   "text": "The Battle of Lemnos in 1024 was the culmination of a raid by Kievan Rus' troops through the Dardanelles and into the Aegean Sea. It was the penultimate conflict between the Byzantine Empire and the Rus'.\n\nThe only source for the conflict is the history of John Skylitzes. According to Skylitzes, in 1024 a Rus' leader named Chrysocheir assembled 800 men and sailed to Constantinople, aiming to enlist in the Varangian G",
    "verdict": "agrees"
   },
   {
@@ -238,43 +230,43 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q171344",
-   "name": "William Hogarth",
+   "id": "Q1713435",
+   "name": "Peter de Montfort",
    "kind": "figure",
-   "from": 1697,
-   "to": 1764,
-   "wp": "William Hogarth",
-   "text": "William Hogarth (; 10 November 1697 – 26 October 1764) was an English painter, engraver, cartoonist, and satirist. His work ranges from realistic portraiture to comic strip-like series of pictures called \"modern moral subjects\", and he is perhaps best known for his series A Harlot's Progress, A Rake's Progress and Marriage A-la-Mode. Familiarity with his work is so widespread that satirical political illustrations in",
+   "from": 1205,
+   "to": 1265,
+   "wp": "Peter de Montfort",
+   "text": "Peter de Montfort (or Piers de Montfort) (c. 1205 – 4 August 1265) of Beaudesert Castle was an English magnate, soldier and diplomat. He is the first person recorded as having presided over Parliament as a parlour or prolocutor, an office now known as Speaker of the House of Commons. He was one of those elected by the barons to represent them during the constitutional crisis with Henry III in 1258. He was later a lea",
    "verdict": "agrees"
   },
   {
-   "id": "Q3026210",
-   "name": "Diane Francis",
+   "id": "Q302621",
+   "name": "Aaron Sachs",
    "kind": "figure",
-   "from": 1946,
+   "from": 1923,
+   "to": 2014,
+   "wp": "Aaron Sachs",
+   "text": "Aaron Sachs (July 4, 1923 – June 5, 2014) was an American jazz saxophone and clarinet player.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q35841433",
+   "name": "Hamdy Fathy",
+   "kind": "figure",
+   "from": 1994,
    "to": 2024,
-   "wp": "Diane Francis",
-   "text": "Diane Marie Francis (born 14 November 1946) is a Canadian-American journalist, author, and editor-at-large for the National Post newspaper since 1998.",
+   "wp": "Hamdy Fathy",
+   "text": "Hamdy Fathy Abdelhalim Abdelfattah (born 29 September 1994) is an Egyptian professional footballer who plays as a defensive midfielder for Qatar Stars League club Al-Wakrah and the Egypt national team.\n\n",
    "verdict": "agrees"
   },
   {
-   "id": "Q35841447",
-   "name": "Maalique Foster",
+   "id": "Q3700095",
+   "name": "Cătălin Straton",
    "kind": "figure",
-   "from": 1996,
+   "from": 1989,
    "to": 2024,
-   "wp": "Maalique Foster",
-   "text": "Maalique Nathanael Foster (born 5 November 1996) is a Jamaican footballer who plays as a forward for Charleston Battery in the USL Championship and the Jamaica national football team.",
-   "verdict": "agrees"
-  },
-  {
-   "id": "Q37001",
-   "name": "Toshiro Mifune",
-   "kind": "figure",
-   "from": 1920,
-   "to": 1997,
-   "wp": "Toshiro Mifune",
-   "text": "Toshiro Mifune (三船 敏郎, Mifune Toshirō; 1 April 1920 – 24 December 1997) was a Japanese actor and producer. The recipient of numerous awards and accolades over a lengthy career, he is widely recognised as one of the greatest actors in the history of cinema. Noted for his commanding screen presence in the Japanese film industry, he typically played stoic or heroic characters.\nAlthough he amassed more than 180 screen cr",
+   "wp": "Cătălin Straton",
+   "text": "Cătălin George Straton (born 9 October 1989) is a Romanian professional footballer who plays as a goalkeeper for Liga I club Argeș Pitești.",
    "verdict": "agrees"
   },
   {
@@ -288,13 +280,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q4708784",
-   "name": "Alastair Stewart",
+   "id": "Q4708775",
+   "name": "A-1",
    "kind": "figure",
-   "from": 1952,
+   "from": 1977,
    "to": 2024,
-   "wp": "Alastair Stewart",
-   "text": "Alastair James Stewart OBE (born 22 June 1952) is a retired English journalist and newscaster. \nStewart joined Southern Television in 1976, then joined ITN in 1980, where he served three years with Channel 4 News and went on to become a main newsreader with ITV News. He remained in this role for more than 35 years, making him the longest-serving male newsreader on British television, having worked in both local and n",
+   "wp": "A-1 (wrestler)",
+   "text": "Alastair Charles Ralphs (born May 22, 1977) is a Canadian professional wrestler and former bodybuilder, better known by his ring name, A-1 (alternatively spelled A1 or A-One). He is best known for his appearances with Total Nonstop Action Wrestling (TNA), from 2004 to 2007, as part of Team Canada.",
    "verdict": "agrees"
   },
   {
@@ -328,34 +320,34 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q2913186",
-   "name": "Nathan Williams",
+   "id": "Q2913173",
+   "name": "Tino-Sven Sušić",
    "kind": "figure",
-   "from": 1773,
-   "to": 1835,
-   "wp": "Nathan Williams (politician)",
-   "text": "Nathan Williams (December 19, 1773 – September 25, 1835) was a United States representative from New York and the first lawyer to permanently establish a law practice in Utica. During the War of 1812 Williams volunteered for service and became a major in a company of militia at Sackett's Harbor.",
-   "verdict": "agrees"
-  },
-  {
-   "id": "Q3847822",
-   "name": "Mariapia Garavaglia",
-   "kind": "figure",
-   "from": 1947,
+   "from": 1992,
    "to": 2024,
-   "wp": "Mariapia Garavaglia",
-   "text": "Mariapia Garavaglia (born 10 August 1947 in Cuggiono) is an Italian politician and professor, former Italian Minister of Health  during the Carlo Azeglio Ciampi government and former Deputy Mayor of Rome.  She has been member of the Christian Democracy, of the Italian People's Party, of The Daisy and finally of the Democratic Party. She was extraordinary commissioner and later President of Italian Red Cross. She is a",
+   "wp": "Tino-Sven Sušić",
+   "text": "Tino-Sven Sušić (Bosnian pronunciation: [tîːno-sʋěn sǔʃitɕ]; born 13 February 1992) is a Bosnian professional footballer who plays as an attacking midfielder.\nSušić started his professional career at Hajduk Split, before joining Genk in 2016. In 2017–18, he had a loan spell with Maccabi Tel Aviv. He then moved to Antwerp in 2018. Later that year he signed with Venlo. After leaving Venlo in 2019, Sušić then joined Aus",
    "verdict": "agrees"
   },
   {
-   "id": "Q11684554",
-   "name": "Afanasij Poliszczuk",
+   "id": "Q3847819",
+   "name": "Mariarosaria Rossi",
    "kind": "figure",
-   "from": 1903,
-   "to": 1953,
-   "wp": "Afanasij Poliszczuk",
-   "text": "Afanasij Poliszczuk (born 28 April 1903, date of death unknown) was a Ukrainian Soviet military officer, Brigadier General of the Polish Army and a veterinarian. He came from Ukraine. He ended four-year veterinary school and five-year studies at Institute of Veterinary. He was the officer of Red Army, took the part in Second World War, in August 1943 was sent to military service in Polish Army, since 1944 he was the ",
-   "verdict": "to read"
+   "from": 1972,
+   "to": 2024,
+   "wp": "Mariarosaria Rossi",
+   "text": "Mariarosaria Rossi (born 8 March 1972 in Piedimonte Matese) is an Italian politician.",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q11684574",
+   "name": "Afërdita Tusha",
+   "kind": "figure",
+   "from": 1945,
+   "to": 2018,
+   "wp": "Afërdita Tusha",
+   "text": "Afërdita Tusha (4 September 1945 – 23 September 2018) was an Albanian female sports shooter who competed at the 1972 Summer Olympic Games against the men in the 50 metre free pistol, she finished 51st. She was the first woman to represent Albania at the Olympics.",
+   "verdict": "agrees"
   },
   {
    "id": "Q118777923",
@@ -418,13 +410,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q168663",
-   "name": "Saadi Yacef",
+   "id": "Q168659",
+   "name": "Franz Xaver Winterhalter",
    "kind": "figure",
-   "from": 1928,
-   "to": 2021,
-   "wp": "Saadi Yacef",
-   "text": "Saâdi Yacef (Arabic: ياسف سعدي, romanized: Yāsaf Saʿadī; 20 January 1928 – 10 September 2021) was an Algerian revolutionary, politician and actor. A prominent figure during the Algerian War, he served as a leader of the National Liberation Front. He was a Senator in Algeria's Council of the Nation until his death.",
+   "from": 1805,
+   "to": 1873,
+   "wp": "Franz Xaver Winterhalter",
+   "text": "Franz Xaver Winterhalter (20 April 1805 – 8 July 1873) was a German painter and lithographer, known for his flattering portraits of royalty and upper-class society in the mid-19th century. His name has become associated with fashionable court portraiture. Among his best known works are Empress Eugénie Surrounded by her Ladies in Waiting (1855) and the portraits he made of Empress Elisabeth of Austria (1865).\n\n",
    "verdict": "agrees"
   },
   {
@@ -448,24 +440,24 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q3695609",
-   "name": "Costantino della Gherardesca",
+   "id": "Q3695607",
+   "name": "Muhammad Hussain",
    "kind": "figure",
-   "from": 1977,
-   "to": 2024,
-   "wp": "Costantino della Gherardesca",
-   "text": "Costantino della Gherardesca Verecondi Scortecci (born 29 January 1977, in Rome), or simply Costantino della Gherardesca, is an Italian actor, journalist, radio presenter, television personality and presenter.\nGherardesca is part of a notable aristocratic family and graduated in philosophy from King's College London, and entered show business at the start of the 2000s. Along with Giorgio Bozzo of P-Nuts he is best kn",
+   "from": 1949,
+   "to": 1971,
+   "wp": "Muhammad Hussain (soldier)",
+   "text": "Sowar Muhammad Hussain Janjua , (Punjabi, Urdu: سوار محمد حسین جنجوعہ; 18 June 1949 – 10 December 1971) was a Pakistani soldier and the 8th recipient of Pakistan's highest military award, the Nishan-e-Haider (Mark of the Lion), and the only soldier of the Pakistan Armoured Corps to be given this award.\nHe is known for helping his Pakistan Army unit destroy 16 tanks with recoilless rifle attacks in the Indo-Pakistan W",
    "verdict": "agrees"
   },
   {
-   "id": "Q293531",
-   "name": "Óttar M. Norðfjörð",
+   "id": "Q293528",
+   "name": "Al-Baladhuri",
    "kind": "figure",
-   "from": 1980,
-   "to": 2024,
-   "wp": "Óttar M. Norðfjörð",
-   "text": "Óttar Martin Norðfjörð (born 1980) is an Icelandic writer, both of crime fiction and poetry. He has a master's degree in philosophy from the University of Iceland. His first novel, Barnagælur, was published in 2005. His crime novels have been translated into Dutch, German and Spanish.",
-   "verdict": "agrees"
+   "from": 820,
+   "to": 892,
+   "wp": "Al-Baladhuri",
+   "text": "ʾAḥmad ibn Yaḥyā ibn Jābir al-Balādhurī  (Arabic: أحمد بن يحيى بن جابر البلاذري; died 892 or 893) was a 9th-century Muslim historian. A West Asian historian, he spent most of his life in Baghdad and was at the court of the caliph al-Mutawakkil. He travelled in Syria and Iraq, compiling information for his major works.\nHis name is also found in the variant forms Ahmad Bin Yahya Bin Jabir Al-Baladhuri, Balazry Ahmad Bi",
+   "verdict": "to read"
   },
   {
    "id": "Q66985416",
@@ -478,13 +470,13 @@
    "verdict": "to read"
   },
   {
-   "id": "Q352954",
-   "name": "Carel Fabritius",
+   "id": "Q3529534",
+   "name": "Champaka Ramanayake",
    "kind": "figure",
-   "from": 1622,
-   "to": 1654,
-   "wp": "Carel Fabritius",
-   "text": "Carel Pieterszoon (abbr. Pietersz.) Fabritius (Dutch pronunciation: [ˈkaːrəl ˈpitərs faːˈbritsijʏs]; bapt. 27 February 1622 – 12 October 1654) was a Dutch painter. He was a pupil of Rembrandt and worked in his studio in Amsterdam. Fabritius, who was a member of the Delft School, developed his own artistic style and experimented with perspective and lighting. Among his works are A View of Delft (1652; National Gallery",
+   "from": 1965,
+   "to": 2024,
+   "wp": "Champaka Ramanayake",
+   "text": "Champaka Priyadarshana Hewage Ramanayake (born 8 January 1965), or Champaka Ramanayake, is a Sri Lankan former cricketer who played in 18 Test matches and 62 One Day Internationals from 1986 to 1995.\nChampaka is a cricket coach. He worked as the national fast bowling coach for Sri Lanka Cricket board for 15 years and Bangladesh Cricket Board for two years. One of Champaka's  greatest achievements is discovering Lasit",
    "verdict": "agrees"
   },
   {
@@ -518,15 +510,14 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q137572135",
-   "name": "Vista al Lago massacre",
-   "kind": "event",
-   "from": 2016,
-   "to": 2016,
-   "wp": "Vista al Lago massacre",
-   "text": "The Vista al Lago massacre occurred on 10 October 2016 in Vista al Lago, a neighborhood of the Salvadoran city of Ilopango. Four Salvadoran Air Force soldiers were murdered by gang members of MS-13 after boarding the wrong bus and arriving in the neighborhood. As of 2025, seven gang members have been convicted for their roles in the massacre.",
-   "verdict": "agrees",
-   "km": 0
+   "id": "Q1375724",
+   "name": "Robert Folger Thorne",
+   "kind": "figure",
+   "from": 1920,
+   "to": 2015,
+   "wp": "Robert Folger Thorne",
+   "text": "Robert F. Thorne (July 13, 1920 – March 24, 2015) was an American botanist.  He was taxonomist and curator emeritus at Rancho Santa Ana Botanic Garden and professor emeritus at Claremont Graduate University in Claremont, California. His research has contributed to the understanding of the evolution of flowering plants.",
+   "verdict": "agrees"
   },
   {
    "id": "Q3525534",
@@ -539,14 +530,15 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q1701831",
-   "name": "John Stewart, 3rd Earl of Lennox",
-   "kind": "figure",
-   "from": 1490,
-   "to": 1526,
-   "wp": "John Stewart, 3rd Earl of Lennox",
-   "text": "John Stewart, 3rd Earl of Lennox (c. 1490 – 4 September 1526) was a prominent Scottish nobleman. He was the son of Matthew Stewart, 2nd Earl of Lennox, and Lady Elizabeth Hamilton, daughter of James Hamilton, 1st Lord Hamilton, and Mary Stewart, Princess of Scotland, daughter of King James II of Scotland.\nThe Earl of Lennox led an army to Linlithgow with the intention of liberating the young King James V from the pro",
-   "verdict": "agrees"
+   "id": "Q17018283",
+   "name": "Sendia massacre",
+   "kind": "event",
+   "from": 1971,
+   "to": 1971,
+   "wp": "Sendia massacre",
+   "text": "Sendia massacre (Bengali: সেনদিয়া হত্যাকান্ড) was a massacre of 127 unarmed Bengali Hindus in Sendia village in undivided Faridpur district on 20 May 1971 by the Pakistani Army. 127 Bengali Hindu men, women and children were killed in the massacre. The killers did not spare even the pregnant women, children or the elderly people. 76 out of the dead were women.",
+   "verdict": "agrees",
+   "km": 0
   },
   {
    "id": "Q5650021",
@@ -620,43 +612,43 @@
    "km": 0
   },
   {
-   "id": "Q1657657",
-   "name": "Igor Mel'čuk",
+   "id": "Q16576515",
+   "name": "Michaela Mlejnková",
    "kind": "figure",
-   "from": 1932,
+   "from": 1996,
    "to": 2024,
-   "wp": "Igor Mel'čuk",
-   "text": "Igor Aleksandrovič Mel'čuk (sometimes Melchuk; Russian: Игорь Александрович Мельчук, Ukrainian: Ігор Олександрович Мельчук; born 1932) is a Soviet and Canadian linguist, a retired professor at the Department of Linguistics and Translation, Université de Montréal.",
+   "wp": "Michaela Mlejnková",
+   "text": "Michaela Mlejnková (born 26 July 1996) is a Czech volleyball player, playing as an outside-spiker. She is part of the Czech Republic women's national volleyball team.\nShe participated in the 2014 FIVB Volleyball World Grand Prix, and 2015 FIVB Volleyball World Grand Prix, and 2016 FIVB Volleyball World Grand Prix.\nShe competed at the 2015 Women's European Volleyball Championship. and 2019 Women's European Volleyball ",
    "verdict": "agrees"
   },
   {
-   "id": "Q4709160",
-   "name": "Albanian revolt of 1847",
-   "kind": "event",
-   "from": 1847,
-   "to": 1847,
-   "wp": "Albanian revolt of 1847",
-   "text": "The Albanian revolt of 1847 was a 19th-century uprising in southern Albania directed against Ottoman Tanzimat reforms which started in 1839 and were gradually being put in action in the regions of Albania.\n\n",
-   "verdict": "agrees"
-  },
-  {
-   "id": "Q3029922",
-   "name": "Zain-ul-Abidin",
+   "id": "Q47091446",
+   "name": "Krishi Thapanda",
    "kind": "figure",
-   "from": 1401,
-   "to": 1470,
-   "wp": "Zain-ul-Abidin",
-   "text": "Qutb al-Din Zayn al-Abidin (Persian: قطب الدین زین العابدین; c. 1401 – 12 May 1470), more famously known as Zayn al-Abidin the Great (Persian: زین العابدینِ اعظم, romanized: Zayn al-ʿĀbidīn-e-Āzam), was the ninth sultan of the Kashmir Sultanate. He was given the mandate to rule in 1418 in the absence of his brother, Ali Shah before defeating him in the ensuing civil war in 1420 with the help of Jasrat Khokhar. After ",
-   "verdict": "agrees"
-  },
-  {
-   "id": "Q16104815",
-   "name": "Gian Paolo Barbieri",
-   "kind": "figure",
-   "from": 1935,
+   "from": 1989,
    "to": 2024,
-   "wp": "Gian Paolo Barbieri",
-   "text": "Gian Paolo Barbieri or Giampaolo Barbieri (1935 – 17 December 2024) was an Italian fashion photographer.",
+   "wp": "Krishi Thapanda",
+   "text": "Krishi Thapanda is an Indian actress and model. She works in Kannada cinema. She debuted in 2016 film Akira, for which she was nominated for 2016 SIIMA Awards for best debutant actress.\nShe was crowned Miss Karnataka 2014. Thapanda was a participant of Bigg Boss Season 5, on Colors Super. She was eliminated in the 12th week, but appeared a couple of times as a wild card entrant.",
+   "verdict": "to read"
+  },
+  {
+   "id": "Q3029911",
+   "name": "Prince Radu of Romania",
+   "kind": "figure",
+   "from": 1960,
+   "to": 2024,
+   "wp": "Prince Radu of Romania",
+   "text": "Prince Radu of Romania (born Radu Duda on 7 June 1960, formerly known as Prince Radu of Hohenzollern-Veringen from 1999 to 2007) is the husband of Margareta of Romania, who is the head of the House of Romania and a disputed pretender to the former Romanian throne. On 1 January 1999, he was given the name, not title, of \"Prince of Hohenzollern-Veringen\" by Friedrich Wilhelm, Prince of Hohenzollern, the head of the Sig",
+   "verdict": "agrees"
+  },
+  {
+   "id": "Q16104814",
+   "name": "Abdullah Balak",
+   "kind": "figure",
+   "from": 1938,
+   "to": 2017,
+   "wp": "Abdullah Balak",
+   "text": "Abdullah Balak (born February 3, 1938 - died February 25, 2017) taught at a number of schools and was a professor at Harran University, Department of Music. He was closely acquainted with prominent musicians of his period. Balak is notable for his knowledge of the music traditions and makams of Urfa. He has also worked on the compilation, categorization and instruction of folk dances, and received numerous awards fro",
    "verdict": "agrees"
   },
   {
@@ -670,13 +662,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q1789885",
-   "name": "Henrik Furebotn",
+   "id": "Q1789876",
+   "name": "Chico Anysio",
    "kind": "figure",
-   "from": 1986,
-   "to": 2024,
-   "wp": "Henrik Furebotn",
-   "text": "Henrik Furebotn (born 11 February 1986) is a Norwegian former footballer who played as a midfielder.",
+   "from": 1931,
+   "to": 2012,
+   "wp": "Chico Anysio",
+   "text": "Chico Anysio (born Francisco Anysio de Oliveira Paula Filho, 12 April 1931 – 23 March 2012) was a Brazilian actor, comedian, writer and composer.",
    "verdict": "agrees"
   },
   {
@@ -750,21 +742,21 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q6235618",
-   "name": "John Gokongwei",
+   "id": "Q62356",
+   "name": "Babatunde Fashola",
    "kind": "figure",
-   "from": 1926,
-   "to": 2019,
-   "wp": "John Gokongwei",
-   "text": "John Robinson Lim Gokongwei Jr. (traditional Chinese: 吳奕輝; simplified Chinese: 吴奕辉; Pe̍h-ōe-jī: Gô͘ E̍k-hui; pinyin: Wú Yìhuī; 11 August 1926 – 9 November 2019) was a Filipino banker, businessman, investor, and philanthropist. His conglomerate company JG Summit Holdings, Inc., had an extensive panoply of business and investment holdings across the Filipino economy, including shipping, telecommunications, retail, fina",
+   "from": 1963,
+   "to": 2024,
+   "wp": "Babatunde Fashola",
+   "text": "Babatunde Raji Fashola  SAN (Yoruba: Bàbátúndé Rájí Fáṣọlá (); born 28 June 1963) is a Nigerian lawyer and politician who served as the federal minister of Works and Housing of Nigeria from 2019 to 2023. He was minister of Power, Works and Housing from 2015 to 2019, and served two terms as governor of Lagos State from 2007 to 2015.",
    "verdict": "agrees"
   },
   {
-   "id": "Q313805#2",
+   "id": "Q313805",
    "name": "Alfred Deakin",
    "kind": "ruler",
-   "from": 1905,
-   "to": 1908,
+   "from": 1903,
+   "to": 1904,
    "wp": "Alfred Deakin",
    "text": "Alfred Deakin (3 August 1856 – 7 October 1919) was the second prime minister of Australia. He served three terms from 1903 to 1904, from 1905 to 1908, and from 1909 to 1910. He held office as the leader of the Protectionist Party, and in his final term as that of the Liberal Party. He is notable for being one of the fathers of Federation and for his influence in early Australian politics.\nDeakin was born in Melbourne",
    "verdict": "agrees"
@@ -780,13 +772,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q5242127",
-   "name": "Davoud Hermidas-Bavand",
+   "id": "Q5242124",
+   "name": "Davoud Haghi",
    "kind": "figure",
-   "from": 1934,
-   "to": 2023,
-   "wp": "Davoud Hermidas-Bavand",
-   "text": "Davoud Hermidas-Bavand (Persian: داوود هرمیداس باوند; 10 November 1934 – 12 November 2023) was an Iranian diplomat and political scientist. He was a member of National Front of Iran's leadership council and served as its spokesperson.\nHermidas-Bavand served in Iran's delegation to the United Nations. He was Vice-Chairman of the ad hoc committee on the drafting of International Convention against the Taking of Hostage",
+   "from": 1981,
+   "to": 2024,
+   "wp": "Davoud Haghi",
+   "text": "Davoud Haghi (Persian: داوود حقی; born 26 January 1981) is an Iranian former footballer. He was Iran Pro League best assist in 2007–08 season.",
    "verdict": "agrees"
   },
   {
@@ -800,6 +792,16 @@
    "verdict": "agrees"
   },
   {
+   "id": "Q515363",
+   "name": "David Markson",
+   "kind": "figure",
+   "from": 1927,
+   "to": 2010,
+   "wp": "David Markson",
+   "text": "David Merrill Markson (December 20, 1927 – c. June 4, 2010) was an American novelist. He was the author of several postmodern novels, including Springer's Progress, Wittgenstein's Mistress, Reader's Block and This Is Not a Novel . His final book, The Last Novel, published in 2007, was called \"a real tour de force\" by The New York Times.\nMarkson's work is characterized by an unconventional and experimental approach to",
+   "verdict": "agrees"
+  },
+  {
    "id": "Q531760",
    "name": "Ken Takahashi",
    "kind": "figure",
@@ -810,23 +812,23 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q64733213",
-   "name": "John J. Reddington",
+   "id": "Q64733000",
+   "name": "Horațiu Moldovan",
    "kind": "figure",
-   "from": 1910,
-   "to": 1994,
-   "wp": "John J. Reddington",
-   "text": "John Joseph Reddington (born 1910 in Curraghboy) was an Irish clergyman and bishop for the Roman Catholic Diocese of Jos.\nReddington was received as a member of the Society of African Missions on 2 July 1930 and ordained a priest in St. Colman's Cathedral, Newry, by Bishop Edward Mulhern of Dromore diocese, on 10 June 1934.\nHe was appointed Bishop of Jos in 1954, a post he resigned in 1974.\nFrom November 1974 until J",
+   "from": 1998,
+   "to": 2024,
+   "wp": "Horațiu Moldovan",
+   "text": "Horațiu Alexandru Moldovan (Romanian pronunciation: [hoˈrat͡sju alekˈsandru moldoˈvan]; born 20 January 1998) is a Romanian professional footballer who plays as a goalkeeper for Süper Lig club Eyüpspor, on loan from La Liga club Atlético Madrid and the Romania national team.\nA youth product of his hometown club CFR Cluj, Moldovan briefly represented several sides during the first part of his career before becoming a ",
    "verdict": "agrees"
   },
   {
-   "id": "Q3814840",
-   "name": "Kevin Pritchard",
+   "id": "Q381484",
+   "name": "Arturo Gatti",
    "kind": "figure",
-   "from": 1967,
-   "to": 2024,
-   "wp": "Kevin Pritchard",
-   "text": "Kevin Lee Pritchard (born July 18, 1967) is an American basketball executive, and a former player and coach, who is currently the president of basketball operations for the Indiana Pacers. Pritchard played 4 seasons in the NBA as a player, and was also the general manager of the Portland Trail Blazers, and the Indiana Pacers.",
+   "from": 1972,
+   "to": 2009,
+   "wp": "Arturo Gatti",
+   "text": "Arturo Gatti (April 15, 1972 – July 11, 2009) was a Canadian professional boxer who competed from 1991 to 2007. He was a world champion in two weight classes, having held the International Boxing Federation (IBF) junior lightweight title from 1995 to 1998, and the World Boxing Council (WBC) super lightweight title from 2004 to 2005. He also participated in The Ring magazine's Fight of the Year a total of four times (",
    "verdict": "agrees"
   },
   {
@@ -890,13 +892,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q215938",
-   "name": "Alberto Korda",
+   "id": "Q2159373",
+   "name": "Roberta Rodeghiero",
    "kind": "figure",
-   "from": 1928,
-   "to": 2001,
-   "wp": "Alberto Korda",
-   "text": "Alberto Díaz Gutiérrez (September 14, 1928 – May 25, 2001), better known as Alberto Korda or simply Korda, was a Cuban photographer, remembered for his famous image Guerrillero Heroico of Argentine Marxist revolutionary Che Guevara.",
+   "from": 1990,
+   "to": 2024,
+   "wp": "Roberta Rodeghiero",
+   "text": "Roberta Rodeghiero (born 7 April 1990) is an Italian figure skater. She is the 2015 Trophee Eric Bompard bronze medalist, the 2014 CS Ondrej Nepela Trophy champion, the 2015 Lombardia Trophy champion, the 2012 Crystal Skate of Romania champion, the 2012 Egna Spring Trophy champion, and a three-time Italian national silver medalist (2015-2017).\nShe has competed in the final segment at six ISU Championships.",
    "verdict": "agrees"
   },
   {
@@ -940,13 +942,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q28794022",
-   "name": "Valdas Dambrauskas",
+   "id": "Q28794018",
+   "name": "Tryggvi Hrafn Haraldsson",
    "kind": "figure",
-   "from": 1977,
+   "from": 1996,
    "to": 2024,
-   "wp": "Valdas Dambrauskas",
-   "text": "Valdas Dambrauskas (born 7 January 1977) is a Lithuanian professional football manager who is currently the head coach of Azerbaijan Premier League club Sabah.",
+   "wp": "Tryggvi Hrafn Haraldsson",
+   "text": "Tryggvi Hrafn Haraldsson (born 30 September 1996) is an Icelandic footballer who plays as a forward for Valur.",
    "verdict": "agrees"
   },
   {
@@ -980,13 +982,13 @@
    "verdict": "agrees"
   },
   {
-   "id": "Q2656716",
-   "name": "Mette Gravholt",
+   "id": "Q2656711",
+   "name": "Arnie Oliver",
    "kind": "figure",
-   "from": 1984,
-   "to": 2024,
-   "wp": "Mette Gravholt",
-   "text": "Mette Gravholt (born 12 December 1984) is a Danish retired handball player who played for Danish national team.",
+   "from": 1907,
+   "to": 1993,
+   "wp": "Arnie Oliver",
+   "text": "Arnold “Lucky Arnie” Oliver (May 22, 1907 – October 16, 1993) was an American soccer midfielder. He spent at least six seasons in the American Soccer League and was a member of the United States national team at the 1930 FIFA World Cup. He is also a member of the National Soccer Hall of Fame.",
    "verdict": "agrees"
   },
   {

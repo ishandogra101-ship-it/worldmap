@@ -116,14 +116,9 @@ function PeopleView({ p, others }: { p: PeopleInfo; others: PeopleInfo[] }) {
   const maps = p.maps?.split(",").map((y) => formatYear(Number(y))) ?? [];
   return (
     <div className="sheet__body">
-      <div className="sheet__head">
-        <span className="sheet__swatch" style={{ background: p.color }} />
-        <div>
-          <div className="eyebrow">{peopleKind(p)}</div>
-          <h2 className="sheet__title">{p.name}</h2>
-          {p.english && !p.name.toLowerCase().includes(p.english.toLowerCase()) && <div className="sheet__sub">{p.english}</div>}
-        </div>
-      </div>
+      <div className="eyebrow">{peopleKind(p)}</div>
+      <h2 className="sheet__title">{p.name}</h2>
+      {p.english && !p.name.toLowerCase().includes(p.english.toLowerCase()) && <div className="sheet__sub">{p.english}</div>}
       <div className="sheet__dates">
         <span className="eyebrow">Shown</span>
         <span className="tnum">{spanYears(p.from, p.to)}</span>
@@ -252,7 +247,7 @@ function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
           </div>
         </Section>
       )}
-      <div className="sheet__actions sheet__actions--main">
+      <div className="sheet__actions">
         <button className="btn" onClick={() => void goHere(p.lng, p.lat, p.name)}>Everyone who held {p.name}</button>
         {got?.now && <button className="btn btn--quiet" onClick={() => void openThere(p.lng, p.lat, year)}>About {got.now.name}</button>}
       </div>
@@ -391,9 +386,9 @@ function EntityView({ e, entities }: { e: Entity; entities: Entity[] }) {
       {e.disputed && <p className="sheet__fine">Historians disagree about whether this person lived.</p>}
       {e.kind === "city" && e.pops && <CityFacts e={e} />}
 
-      <div className="sheet__actions sheet__actions--main">
+      <div className="sheet__actions">
         {next && (
-          <button className="btn btn--next" onClick={() => goTo(next)}>
+          <button className="btn" onClick={() => goTo(next)}>
             <small>What happened next</small>{next.name}{next.startYear !== year && `, ${formatYear(next.startYear)}`}
           </button>
         )}

@@ -72,7 +72,7 @@ A broad label is a way of life or a large group, such as "Siberians". It is not 
 | Radiocarbon samples | 173,946 | 99,032 | 74,914 |
 | Older outlines from OpenHistoricalMap | 2,982 | 2,210 | 772 |
 
-The 672,034 people shown include 9,591 rulers, who have 11,666 reigns between them. Of the 44,972 events, 35,487 are pinned to a place. The other 9,485 spread over too large an area, or their source names only the country, so they are in the lists and in search only.
+The 672,034 people shown include 9,591 rulers, who have 11,667 reigns between them. Of the 44,972 events, 35,487 are pinned to a place. The other 9,485 spread over too large an area, or their source names only the country, so they are in the lists and in search only.
 
 Why people and events were refused. Someone with several offices can be counted more than once.
 
@@ -85,7 +85,7 @@ Why people and events were refused. Someone with several offices can be counted 
 | no date | 18,794 | Cologne, Xi'an, Drought, Maastricht, Calais |
 | the office names no state | 13,265 | Elizabeth II, Rafael Correa, Saladin, Suleiman the Magnificent, Bashar al-Assad |
 | no English name | 13,040 | Q4126355, Q2394287, Q672119, Q655929, Q646385 |
-| the map shows another state holding the capital | 9,766 | Napoleon, Alexander the Great, Elizabeth II, Vladimir Lenin, Pope Francis |
+| the map shows another state holding the capital | 9,765 | Napoleon, Alexander the Great, Elizabeth II, Vladimir Lenin, Pope Francis |
 | no place recorded | 7,940 | Crusades, Vedas, Scramble for Africa, Kyoto Protocol, Geneva Conventions |
 | no start of reign | 5,990 | Napoleon, Charlemagne, Boris Yeltsin, Ali Khamenei, Hosni Mubarak |
 | no birth date | 4,842 | Pope Julius I, Arjuna, Pope John III, Jesus in Islam, Semiramis |
@@ -115,7 +115,7 @@ Why people and events were refused. Someone with several offices can be counted 
 
 - State dates: Cliopatria and Wikidata are more than ten years apart 827 times. Cliopatria's year is kept, unless both other sources overrule it (13 times).
 - Outlines: Cliopatria and OpenHistoricalMap draw 354 states differently. The finer one is used, trimmed to what Cliopatria says was held.
-- Rulers: 9,776 reigns were refused because the border map gives the capital to another state that year. The best known:
+- Rulers: 9,775 reigns were refused because the border map gives the capital to another state that year. The best known:
 
 | Ruler | State in Wikidata | Capital | Year | State on the map |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Why people and events were refused. Someone with several offices can be counted 
 | Elizabeth II | Isle of Man | Douglas | 1987 | United Kingdom |
 | Elizabeth II | Gibraltar | Gibraltar | 1987 | Kingdom of Spain |
 | Elizabeth II | Alberta | Edmonton | 1987 | Canada |
-| Vladimir Lenin | Russia | Moscow | 1920 | Republics of the Soviet Union |
+| Vladimir Lenin | Russia | Moscow | 1920 | Russian Soviet Federative Socialist Republic |
 | Pope Francis | Vatican City | Vatican City | 2018 | Republic of Italy |
 | Pope Francis | Papal States | Rome | 2018 | Republic of Italy |
 | Charles de Gaulle | France | Paris | 1945 | French Fourth Republic |
@@ -160,11 +160,11 @@ Any person or event. 100 records, picked by a random number and checked against 
 
 - 95 agree.
 - 1 differs, and is counted as wrong.
-- 4 could not be checked. There is no English article, or it gives no clear date.
+- 2 could not be checked. There is no English article, or it gives no clear date.
+- 2 differ and have not been read yet.
 
 Of the 96 that could be checked, 1% are wrong.
 
-- Not clear: Afanasij Poliszczuk. The article contradicts itself: 1903 in the text, 1895 to 1976 in the box, 1953 in the category.
 - Wrong: Carol Valentine. Shown as born in 1907. Wikipedia says 26 November 1906.
 - Not clear: Ryan Michelle Bathe. The article gives no birth date.
 

@@ -44,9 +44,44 @@ npm run borders          rebuilds every border from the sources (over an hour)
 npm run facts:publish    decides which records may be shown, once they are downloaded (below)
 ```
 
-`scripts/app/ground.py` draws the sea floor and the light hills in `public/ground/`.
-The real mountains and the detailed rivers are not in this repository. They load
-live from Mapterhorn and OpenFreeMap, and `src/map/terrain.ts` puts them on the map.
+## The globe
+
+Every year is painted by one layer of our own inside MapLibre, `src/map/globe/layer.ts` (WebGL2).
+While time moves it mixes 115 prepared years, which `scripts/app/years.py` bakes from the border
+files into `public/data/look/years-*.bin`, and nothing is fetched. Once time rests, `exact.ts` draws
+the true year from its own shapes, cut into triangles by a worker. `src/map/sides.ts` decides which
+edges are borders. So after any change to the borders or the colours, run in this order:
+
+```
+.cache/venv/bin/python scripts/app/colours.py          one colour for each power, apart from its neighbours
+.cache/venv/bin/python -I scripts/app/years.py <Natural Earth> public/data/look
+node scripts/app/search.mjs <GeoNames>                 names in the search
+.cache/venv/bin/python scripts/app/here.py             "What was here?"
+.cache/venv/bin/python scripts/app/shifts.py           the call-outs while the years play
+npm run facts:publish                                  who ruled what, matched again
+```
+
+`scripts/app/look.py` paints the photograph and the paper map for the view from afar, and
+`scripts/app/lakes.py` decides which lakes stand in which years, with `facts/water.json` for what
+no other source dates. The photograph close in is live from NASA GIBS, the relief from Mapterhorn
+and the rivers from OpenFreeMap. When they do not answer, our own pictures stay.
+
+`src/timeline/clock.ts` is the only thing that moves time. The year in the store changes when the
+clock has come to rest, and the panels follow the store.
+
+## Who was where
+
+- "In power" comes from `public/data/reigns/`: a ruler is matched with the state that the border map
+  draws at their capital in those years. There is no list of names.
+- `sure` holds the years in which somebody was certainly alive, whichever way their vague dates fall.
+  Nobody is listed as alive outside them.
+- `stays` holds dated homes and workplaces from Wikidata, read by `scripts/wikidata/stays.mjs`. Only
+  about 2,200 people have any. Everybody else is "born in", which does not say that they were there.
+- A portrait without a clear face is not shown. `scripts/app/faces.py` looks for the face.
+- `scripts/pipeline/names.py` mends state names that are no names ("history of Ecuador") by rule.
+  `facts/rival-governments.json` holds the two entries that stood for the wrong government.
+- `scripts/pipeline/cities.py` leaves out listings that cannot be right and writes them down in
+  `facts/cities-left-out.json`.
 
 To fix a wrong border: add the place and year to `facts/known-borders.json`, see
 the check fail, then change a rule in `scripts/pipeline/rules.py` that compares

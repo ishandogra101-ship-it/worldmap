@@ -474,7 +474,7 @@ export class OverlayEngine {
       const CELL_AREA = 96 * 96, zoom = this.map.getZoom();
       const minArea = labelMinArea(zoom);
       // far out the big states are known without asking the map what is where, so their names stay right while the globe turns
-      const far = zoom < FAR ? [...this.polityByGroup.values()].filter((p) => p.tier < (zoom < 2 ? 1 : 2) && p.hasHome).map((p) => ({ p, lng: p.lng, lat: p.lat, cells: p.area / 20, tier: (p.tier === 0 ? 1 : 2) as 1 | 2 })) : null;
+      const far = zoom < FAR ? [...this.polityByGroup.values()].filter((p) => p.tier < 2 && p.hasHome).map((p) => ({ p, lng: p.lng, lat: p.lat, cells: p.area / 20, tier: (p.tier === 0 ? 1 : 2) as 1 | 2 })) : null;
       for (const v of far ?? this.visibleSov) {
         // A realm is named if it fills enough of this view, or if it is one of
         // the handful of world powers of its year by total extent. The second

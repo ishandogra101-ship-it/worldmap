@@ -13,7 +13,8 @@ shows who controlled what in that year, with the people and events recorded for 
   Rules that compare the sources decide which, in
   [`scripts/pipeline/rules.py`](scripts/pipeline/rules.py). A few old corrections that no source settles are kept and listed in
   [`docs/borders-report.md`](docs/borders-report.md).
-- **Coasts, hills, sea floor and rivers:** [Natural Earth](https://www.naturalearthdata.com/).
+- **The Earth itself:** NASA's Blue Marble from above, [Natural Earth](https://www.naturalearthdata.com/) for coasts,
+  rivers and lakes. A lake made by a dam shows only once the dam was built. [`CREDITS.md`](CREDITS.md) has every source.
 - **Capitals and independence dates since 1816:** checked against the Gleditsch and Ward list of
   independent states.
 - **People and events:** [Wikidata](https://www.wikidata.org). A record with no usable date or
