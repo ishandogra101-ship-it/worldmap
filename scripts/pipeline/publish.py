@@ -16,6 +16,7 @@ from sources import GRID
 OUT = ROOT / "public/data/borders"
 CUTS = [-3000, -500, 1, 400, 800, 1100, 1300, 1500, 1650, 1780, 1850, 1886, 1920, 1950, LAST + 1]
 HEAVY = 300_000 # bytes as sent; a longer download than this on a phone means the period is cut in two
+OWNERS = json.loads((ROOT / "facts/owner-names.json").read_text())["owners"]
 LIGHT = 4000    # metres; under a pixel until the map is well zoomed in
 
 
@@ -49,6 +50,17 @@ def join(job):
     return key, [o for o in out if o[2]]
 
 
+def owner_names(name, realm, a, b):
+    """[(a, b, owner)]: a colony's record can outlast the government that owned it, and then the name changes with the year."""
+    for o in OWNERS.values():
+        if realm in o["names"] and name != realm:
+            cuts = [(from_hist(y), n) for y, n in o["from"]]
+            out = [(a, min(b, cuts[0][0] - 1), realm)]
+            out += [(max(a, y), min(b, z - 1), n) for (y, n), (z, _) in zip(cuts, cuts[1:] + [(b + 1, None)])]
+            return [x for x in out if x[0] <= x[1]]
+    return [(a, b, realm)]
+
+
 def main():
     chosen = pickle.load(open(WORK / "chosen.pkl", "rb"))
     G["wd"] = json.loads((WORK / "wikidata.json").read_text())
@@ -72,7 +84,7 @@ def main():
 
     feats, held = [], dict(parts=collections.defaultdict(list), wholes=collections.defaultdict(list))
     for (name, realm, wp), rows in joined:
-        for a, b, gj, area, srcs in rows:
+        for a, b, gj, area, srcs, realm in [(x, y, *r[2:], o) for r in rows for x, y, o in owner_names(name, realm, r[0], r[1])]:
             p = dict(NAME=name, SUBJECTO=realm, FROM=show(a), TO=show(b), S="".join({"cshapes": "s", "ohm": "o", "clio": "c"}[s] for s in srcs))
             if wp:
                 p["WP"] = wp

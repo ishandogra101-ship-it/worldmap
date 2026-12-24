@@ -133,6 +133,15 @@ def what_field(p, pairs):
     return (t if ok else pairs.SAY[p["field"]]).capitalize()
 
 
+def maker(t):
+    """The name of the maker, without file names, web addresses and loose brackets left over from the page."""
+    t = re.sub(r"\(?\s*(?:at )?https?://\S+\s*\)?", "", t)
+    t = re.sub(r"^(?:File:)?[\w ,.'-]+\.(?:jpe?g|png|tiff?)\s*:?\s*\*?", "", t)
+    t = re.sub(r"\s+([,.;:)])", r"\1", re.sub(r"\(\s+", "(", t)).strip(" ,;:*–-")
+    if t.count("(") != t.count(")"): t = re.sub(r"\s*\([^)]*$", "", t) if "(" in t else t.replace(")", "")
+    return re.sub(r"\s+(?:deri\w*|deriva\w*)$", "", t).strip(" ,;:") or "Unknown artist"
+
+
 def rounds():
     """One small file for each round, so that nobody downloads tomorrow's answer, and the pairs that open the app."""
     import pairs
@@ -153,7 +162,7 @@ def rounds():
             im.thumbnail((500, 760)); im.save(out, quality=80, method=6)
 
     def known(q, stranger=False):
-        p, i = by[q], pics[q]
+        p, i = by[q], {**pics[q], "by": maker(pics[q]["by"])}
         return dict(id=q, name=p["name"], what=p["what"], born=p["born"], died=p["died"], lng=p["lng"], lat=p["lat"], place=p["place"], wp=p["wp"], pic=[i["by"], i["licence"], i["link"]],
                     **({"face": faces[q]} if q in faces else {}), **({"field": what_field(p, pairs)} if stranger else {}))
 
@@ -168,7 +177,7 @@ def rounds():
     (ROOT / "src/sky/openers.json").write_text("[\n" + ",\n".join(json.dumps(made(r, False), ensure_ascii=False, separators=(",", ":")) for r in chosen["openers"]) + "\n]\n")
     page = ROOT / "CREDITS.md"
     text = page.read_text()
-    lines = sorted(f"- **{by[q]['name']}**: {pics[q]['by']}, {pics[q]['licence']}. [Wikimedia Commons]({pics[q]['link'].replace('(', '%28').replace(')', '%29')})" for q in used)
+    lines = sorted(f"- **{by[q]['name']}**: {maker(pics[q]['by'])}, {pics[q]['licence']}. [Wikimedia Commons]({pics[q]['link'].replace('(', '%28').replace(')', '%29')})" for q in used)
     text = re.sub(r"## The (?:two )?large portraits in Same Sky.*?(?=## Portraits \()", lambda _: f"## The large portraits in Same Sky ({len(lines)})\n\nEach one links to its page, with the maker and the licence. Cut to fit a frame, otherwise unchanged.\n\n" + "\n".join(lines) + "\n\n", text, flags=re.S)
     page.write_text(text)
     print(len(chosen["rounds"]), "rounds,", len(chosen["openers"]), "opening pairs,", len(used), "portraits,", sum(f.stat().st_size for f in meet.glob("*")) // 1_000_000, "MB")

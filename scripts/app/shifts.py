@@ -39,6 +39,7 @@ def load(f):
 
 
 ROWS = []
+SAME = [{*o["names"], *(n for _, n in o["from"])} for o in json.loads((DATA.parents[1] / "facts/owner-names.json").read_text())["owners"].values()]
 
 
 def before(y):
@@ -63,6 +64,8 @@ def look(y):
         for k in tree.query(r[5], predicate="intersects"):
             o = old[k]
             if o[1] == r[1] or not (o[4] & r[4]):
+                continue
+            if r[0] != r[1] and any({r[1], o[1]} <= f for f in SAME):  # a colony whose owner took a new name
                 continue
             both = shapely.intersection(r[5], o[5])
             a = both.area * R2

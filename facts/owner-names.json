@@ -1,0 +1,8 @@
+{
+"about": "Colonies in the sources keep the name their owner had when the record begins. These give the owner the name that the same map gives Paris and Lisbon in that year. From: the first year of the name.",
+"source": "Cliopatria (the names drawn at Paris and Lisbon), as on our own map",
+"owners": {
+"France": {"names": ["French Third Republic", "Vichy France", "France", "French Fourth Republic", "French Fifth Republic"], "from": [[1941, "France"], [1945, "French Fourth Republic"], [1958, "French Fifth Republic"]]},
+"Portugal": {"names": ["Kingdom of Portugal"], "from": [[1910, "Portugal"]]}
+}
+}
