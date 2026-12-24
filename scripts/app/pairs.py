@@ -1,6 +1,7 @@
 """365 puzzles for Same Sky, chosen by rule, and the pairs that open the app.
 
-    pairs.py 230 pictures    choose them, write facts/same-sky.json, and print the first 30
+  .cache/venv/bin/python scripts/app/pairs.py mend pictures   replace only the rounds that break a rule
+  .cache/venv/bin/python scripts/app/pairs.py 230 pictures    choose them, write facts/same-sky.json, and print the first 30
     (samesky.py makes one file a day from that list; check-sky.mjs checks them all again)
 
 The rules, from the brief: both widely known, with a picture, exact dates and a birthplace on the map; far
@@ -101,7 +102,7 @@ def load():
         head = re.sub(r"\s+", " ", p["intro"])[:700]
         if not all(re.search(rf"(?<!\d){abs(y)}(?!\d)", head) for y in (p["born"][0], p["died"][0])): why["article gives other years, or none"] += 1; p["odd"] = 1; odd.append((p["name"], p["born"], p["died"], head[:160])); continue
         # "c. 1451", "1828 or 1835", "baptised": the article itself is not sure of the day
-        if re.search(r"\bc\. ?\d|\bcirca\b|\d\d\d\d ?(?:/|or) ?\d|[Dd]isputed|[Bb]apti[sz]ed (?:on )?\d|[Pp]robably|[Pp]ossibly|uncertain|\bca\. ?\d", re.split(r"\)[,;]? (?:was|is|also|known|better|served|reigned|of)\b", head)[0][:420]): why["article is not sure of a date"] += 1; unsure.append((p["name"], head[:170])); continue
+        if re.search(r"\bc\. ?(?:\d|[A-Z][a-z]+ \d)|\bcirca\b|\bbetween \d|\d\d\d\d,? ?(?:/|or) ?\d|[Dd]isputed|[Bb]apti[sz]ed (?:on )?\d|[Pp]robably|[Pp]ossibly|uncertain|\bca\. ?\d", re.split(r"\)[,;]? (?:was|is|also|known|better|served|reigned|of)\b", head)[0][:420]): why["article is not sure of a date"] += 1; unsure.append((p["name"], head[:170])); continue
         p["field"] = "ruler" if p["seat"] else field(p["what"], facts["did"].get(q, []))
         if not p["field"]: why["no field"] += 1; continue
         p["fame"] = math.log(p["views"] + 1) + .6 * math.log(p["f"] / 60)
@@ -289,6 +290,30 @@ def year_for(a, b):
     return hi if hi - lo < 12 else lo + (hi - lo) * 2 // 3
 
 
+def mend(P, fits):
+    """Keeps the plan as it is and puts the best free pair where somebody in it may no longer be used."""
+    d = json.loads((ROOT / "facts/same-sky.json").read_text()); at = {p["q"]: i for i, p in enumerate(P)}
+    old = [(at.get(z["shown"]), at.get(z["stranger"])) for z in d["rounds"]]; on = {i: [] for i in range(len(P))}
+    for n, x in enumerate(old):
+        for i in x:
+            if None not in x: on[i].append(n)
+    met = {frozenset(x) for x in old} | {frozenset((at.get(z["shown"]), at.get(z["stranger"]))) for z in d["openers"]}
+    for n in [n for n, x in enumerate(old) if None in x]:
+        want = n == DAYS - 1 or n % 7 in (1, 4)
+        free = lambda i: len(on[i]) < 2 and all(min(abs(n - x), DAYS - abs(n - x)) >= 182 for x in on[i])
+        by = {P[i][k] for m in (n - 1, (n + 1) % DAYS) if None not in old[m] for i in old[m] for k in ("field", "region")}
+        best = max(((i, j) for i, j in fits if free(i) and free(j) and (P[i]["indian"] or P[j]["indian"]) == want and frozenset((i, j)) not in met),
+                   key=lambda x: fits[x][0] - 1.5 * sum(len(on[i]) for i in x) - .5 * sum(P[i][k] in by for i in x for k in ("field", "region")))
+        a, b = sorted(best, key=lambda i: P[i]["fame"]); old[n] = (a, b); met.add(frozenset(best)); on[a].append(n); on[b].append(n)
+        print("round", n + 1, "is now", P[a]["name"], "and", P[b]["name"])
+    rounds = [(P[a], P[b]) for a, b in old]
+    gone = [z for z in d["openers"] if z["shown"] not in at or z["stranger"] not in at]
+    keep = [(P[at[z["shown"]]], P[at[z["stranger"]]]) for z in d["openers"] if z not in gone]
+    seen = {p["q"] for x in keep for p in x}
+    more = [x for x in openers(P, rounds, fits, 400) if x[0]["q"] not in seen and x[1]["q"] not in seen][:len(gone)]
+    print(len(gone), "opening pairs replaced"); return rounds, keep + more
+
+
 if __name__ == "__main__" and "look" not in sys.argv:
     # read about often on English Wikipedia, or written about in most of the others: Hokusai is no search trend
     P = [p for p in load() if p["views"] >= (16_000 if p["indian"] else 85_000) or p["f"] >= 125 and p["views"] >= 30_000
@@ -298,12 +323,15 @@ if __name__ == "__main__" and "look" not in sys.argv:
         pics, none = json.loads((ROOT / ".cache/sky/pics.json").read_text()), json.loads((ROOT / "facts/same-sky-pictures.json").read_text())["none"]
         P = [p for p in P if (ROOT / ".cache/sky/pics" / p["q"]).exists() and p["q"] not in none and p["q"] in pics and "bad" not in pics[p["q"]]]
         print(len(P), "of them with a fair portrait;", sum(p["indian"] for p in P), "Indian")
-    fits, seconds = all_fits(P), int(sys.argv[1]) if len(sys.argv) > 1 else 240
-    with multiprocessing.get_context("fork").Pool(3) as pool:
-        tries = pool.starmap(choose, [(P, fits, seconds, seed) for seed in (5, 6, 7)])
-    print("three plans:", [round(t) for t, _ in tries])
-    rounds = max(tries, key=lambda t: t[0])[1]
-    first = openers(P, rounds, fits)
+    fits = all_fits(P)
+    seconds = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 240
+    if "mend" in sys.argv: rounds, first = mend(P, fits)
+    else:
+        with multiprocessing.get_context("fork").Pool(3) as pool:
+            tries = pool.starmap(choose, [(P, fits, seconds, seed) for seed in (5, 6, 7)])
+        print("three plans:", [round(t) for t, _ in tries])
+        rounds = max(tries, key=lambda t: t[0])[1]
+        first = openers(P, rounds, fits)
     people = {p["q"]: dict(name=p["name"], field=p["field"], region=p["region"], indian=p["indian"]) for pair in rounds + first for p in pair}
     row = lambda a, b: dict(shown=a["q"], stranger=b["q"], year=year_for(a, b))
     (ROOT / "facts/same-sky.json").write_text("{\n" + ",\n".join(f'"{k}": ' + (("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in v) + "\n]") if isinstance(v, list) else "{\n" + ",\n".join(f'"{q}": ' + json.dumps(x, ensure_ascii=False) for q, x in sorted(v.items())) + "\n}")
