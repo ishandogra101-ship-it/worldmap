@@ -13,7 +13,12 @@
     "caption": "1946. Britain is leaving India, and nobody agrees on what comes next. In August, riots break out in Calcutta.",
     "fact": "More than 4,000 people died and 100,000 lost their homes within 72 hours.",
     "source": "Direct Action Day",
-    "place": "Calcutta"
+    "place": "Calcutta",
+    "pic": {
+     "what": "A Muslim League rally on Direct Action Day, 1946",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Muslim_League_rally_on_Direct_Action_Day.jpg"
+    }
    },
    {
     "year": 1947,
@@ -25,7 +30,12 @@
     "fact": "Radcliffe had never been east of Paris.",
     "source": "Cyril Radcliffe, 1st Viscount Radcliffe",
     "from": "Radcliffe Line",
-    "place": "Lahore"
+    "place": "Lahore",
+    "pic": {
+     "what": "A 1947 newspaper map of how India might be split",
+     "by": "Columnist of Daily Herald, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:How_India_be_split_up_(1947).jpg"
+    }
    },
    {
     "year": 1947,
@@ -37,7 +47,12 @@
     "fact": "In the Chittagong Hill Tracts nobody had been asked. People there heard which country they were in two days after partition.",
     "source": "Radcliffe Line",
     "from": "Cyril Radcliffe, 1st Viscount Radcliffe",
-    "place": "Amritsar"
+    "place": "Amritsar",
+    "pic": {
+     "what": "The Lahore sheet of a 1955 map",
+     "by": "U.S. Army Map Service, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Map_India_and_Pakistan_1-250,000_Tile_NH_43-2_Lahore.jpg"
+    }
    },
    {
     "year": 1948,
@@ -49,7 +64,12 @@
     "fact": "When Radcliffe saw what followed, he turned down his fee of 40,000 rupees.",
     "source": "Cyril Radcliffe, 1st Viscount Radcliffe",
     "from": "Partition of India",
-    "place": "Lahore"
+    "place": "Lahore",
+    "pic": {
+     "what": "A refugee train at Ambala station, 1947",
+     "by": "Photo Division, Government of India, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:A_refugee_special_train_at_Ambala_Station_during_partition_of_India.jpg"
+    }
    },
    {
     "year": 1965,
@@ -61,7 +81,12 @@
     "fact": "At the start the two halves had about the same number of people: some 30 million each.",
     "source": "Partition of India",
     "from": "East Pakistan",
-    "place": "Dhaka"
+    "place": "Dhaka",
+    "pic": {
+     "what": "Baitul Mukarram market in Dacca, 1967",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Dacca_East_Pakistan_1967.jpg"
+    }
    },
    {
     "year": 1972,
@@ -72,7 +97,12 @@
     "caption": "1972. The eastern half has fought its way out. It is now Bangladesh.",
     "fact": "Over 93,000 Pakistani troops gave themselves up on 16 December 1971. No surrender since the Second World War had been bigger.",
     "source": "Bangladesh Liberation War",
-    "place": "Dhaka"
+    "place": "Dhaka",
+    "pic": {
+     "what": "The surrender signed in Dacca, 1971",
+     "by": "Ministry of Liberation War Affairs, CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pakistani_Instrument_of_Surrender_1971.jpg"
+    }
    }
   ],
   "open": {
@@ -101,7 +131,12 @@
     "caption": "November 1957. The Soviet Union sends a dog into orbit. Her name is Laika.",
     "fact": "She was a stray from the streets of Moscow. Strays were chosen because they already knew cold and hunger.",
     "source": "Laika",
-    "place": "Baikonur"
+    "place": "Baikonur",
+    "pic": {
+     "what": "Laika before her flight, 1957",
+     "by": "Museum of Cosmonautics, Moscow, CC BY 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Laika_in_1957.jpg"
+    }
    },
    {
     "year": 1961,
@@ -112,7 +147,12 @@
     "caption": "April 1961. Yuri Gagarin goes once around the Earth, the first human in space.",
     "fact": "He came down by parachute, away from his ship. Officials hid that, because the rules for a record said a pilot must land with his craft.",
     "source": "Yuri Gagarin",
-    "place": "Near Saratov"
+    "place": "Near Saratov",
+    "pic": {
+     "what": "Yuri Gagarin's capsule",
+     "by": "SiefkinDR, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Gagarin_Capsule.jpg"
+    }
    },
    {
     "year": 1965,
@@ -123,7 +163,12 @@
     "caption": "March 1965. Alexei Leonov is the first person to float outside a spacecraft. His suit swells up and he can hardly get back in.",
     "fact": "Then they landed 386 km off course and spent a freezing night in the forest, with wolves and bears about.",
     "source": "Voskhod 2",
-    "place": "Upper Kama"
+    "place": "Upper Kama",
+    "pic": {
+     "what": "A 1965 Soviet stamp of the first spacewalk",
+     "by": "Post of the USSR, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Soviet_Union-1965-Stamp-0.10._Voskhod-2._First_Spacewalk.jpg"
+    }
    },
    {
     "year": 1968,
@@ -134,7 +179,12 @@
     "caption": "December 1968. Three Americans leave to fly around the Moon.",
     "fact": "The night before, Charles Lindbergh came to visit. He worked out that every second their rocket would burn ten times the fuel of his whole flight to Paris.",
     "source": "Apollo 8",
-    "place": "Cape Kennedy"
+    "place": "Cape Kennedy",
+    "pic": {
+     "what": "Earthrise, seen from Apollo 8 in 1968",
+     "by": "NASA, Bill Anders, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg"
+    }
    },
    {
     "year": 1969,
@@ -145,7 +195,12 @@
     "caption": "July 1969. Neil Armstrong and Buzz Aldrin walk on the Moon.",
     "fact": "The switch that would arm the engine to take them home had broken. Aldrin pushed it in with a felt-tip pen.",
     "source": "Apollo 11",
-    "place": "Cape Kennedy"
+    "place": "Cape Kennedy",
+    "pic": {
+     "what": "Buzz Aldrin on the Moon, 1969",
+     "by": "NASA, Neil Armstrong, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:A_Man_on_the_Moon,_AS11-40-5903_(cropped).jpg"
+    }
    },
    {
     "year": 1975,
@@ -157,7 +212,12 @@
     "fact": "Leonov was on board again. He took pencils along and drew the American crew.",
     "source": "Alexei Leonov",
     "from": "Apollo–Soyuz",
-    "place": "Baikonur"
+    "place": "Baikonur",
+    "pic": {
+     "what": "Slayton and Leonov aboard Soyuz, 1975",
+     "by": "NASA, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Astronaut_Donald_K._Slayton_and_cosmonaut_Aleksey_A._Leonov_in_the_Soyuz_Orbital_Module.jpg"
+    }
    }
   ],
   "open": {
@@ -170,7 +230,7 @@
    "stop": 4,
    "place": "Cape Kennedy"
   },
-  "cover": 3
+  "cover": 4
  },
  {
   "id": "silk",
@@ -186,7 +246,12 @@
     "caption": "138 BCE. The Chinese court sends Zhang Qian west with about a hundred men, to look for allies.",
     "fact": "He was caught on the way out and again on the way back. Only he and his guide got home.",
     "source": "Zhang Qian",
-    "place": "Chang'an"
+    "place": "Chang'an",
+    "pic": {
+     "what": "Zhang Qian's travels to the west, on a cave wall in Dunhuang",
+     "by": "PHG, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:ZhangQianTravels.jpg"
+    }
    },
    {
     "year": 20,
@@ -197,7 +262,12 @@
     "caption": "20 CE. At the other end of the road, rich Romans want Chinese silk.",
     "fact": "The Senate tried several times to ban it. Too much gold was leaving Rome, and silk was thought indecent.",
     "source": "Silk Road",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "Woven silk from the Western Han",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Woven_silk,_Western_Han_Dynasty.jpg"
+    }
    },
    {
     "year": 552,
@@ -208,7 +278,12 @@
     "caption": "552. Constantinople believes that silk comes from India. Two monks tell the emperor they have seen how it is really made, in China.",
     "fact": "He sent them back for silkworms. They smuggled the eggs or young grubs out inside their bamboo canes.",
     "source": "Smuggling of silkworm eggs into the Byzantine Empire",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Silkworms",
+     "by": "Fastily, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Silkworms3000px.jpg"
+    }
    },
    {
     "year": 645,
@@ -219,7 +294,12 @@
     "caption": "645. The monk Xuanzang is back from India, some sixteen years after he left.",
     "fact": "He had gone in spite of a ban on travelling abroad. He came home with 657 books on twenty horses, and the emperor welcomed him.",
     "source": "Xuanzang",
-    "place": "Chang'an"
+    "place": "Chang'an",
+    "pic": {
+     "what": "Xuanzang coming home from India, on a cave wall in Dunhuang",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Eighth_century_Dunhuang_cave_mural_depicting_Xuanzang_returning_from_India.jpg"
+    }
    },
    {
     "year": 1298,
@@ -230,7 +310,12 @@
     "caption": "1298. Marco Polo is home from Asia after 24 years, and sitting in prison in Genoa.",
     "fact": "He told his story to a cellmate, who wrote it down and put in some tales of his own.",
     "source": "Marco Polo",
-    "place": "Genoa"
+    "place": "Genoa",
+    "pic": {
+     "what": "Marco Polo's caravan in the Catalan Atlas, 1375",
+     "by": "Abraham Cresques, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Caravane_Marco_Polo.jpg"
+    }
    },
    {
     "year": 1900,
@@ -242,7 +327,12 @@
     "fact": "It was packed with old writings. One is the oldest printed book that carries a date: 11 May 868.",
     "source": "Diamond Sutra",
     "from": "Mogao Caves",
-    "place": "Dunhuang"
+    "place": "Dunhuang",
+    "pic": {
+     "what": "The Diamond Sutra, printed in 868",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Jingangjing.jpg"
+    }
    }
   ],
   "open": {
@@ -255,7 +345,7 @@
    "stop": 2,
    "place": "On the way"
   },
-  "cover": 4
+  "cover": 2
  },
  {
   "id": "berlin",
@@ -272,7 +362,12 @@
     "fact": "Four years earlier a con man in a second-hand captain's uniform ordered some soldiers to follow him, arrested the mayor of Köpenick and walked off with the town's money.",
     "source": "Wilhelm Voigt",
     "from": "German Empire",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "Friedrich Wilhelm Voigt, the captain of Köpenick, about 1910",
+     "by": "Bain News Service, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Friedrich_Wilhelm_Voight.jpg"
+    }
    },
    {
     "year": 1925,
@@ -284,7 +379,12 @@
     "fact": "When she was 13, a loaf of bread in Berlin cost 200 billion marks.",
     "source": "Hyperinflation in the Weimar Republic",
     "from": "Weimar Republic",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "Collecting money at the Reichsbank in Berlin, 1923",
+     "by": "Bundesarchiv, CC BY-SA 3.0 de",
+     "link": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-R1215-506,_Berlin,_Reichsbank,_Geldauflieferungsstelle.jpg"
+    }
    },
    {
     "year": 1938,
@@ -296,7 +396,12 @@
     "fact": "That December two chemists in Berlin split the atom without knowing what they had done. Lise Meitner worked it out. She had fled Nazi Germany a few months before.",
     "source": "Discovery of nuclear fission",
     "from": "Anschluss",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "Otto Hahn and Lise Meitner in 1909 or 1912",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Hahn_and_Meitner_in_1912.jpg"
+    }
    },
    {
     "year": 1946,
@@ -308,7 +413,12 @@
     "fact": "Two years later the west of the city was cut off and fed by air. One American pilot dropped sweets on tiny parachutes, and wiggled his wings so that the children would know his plane.",
     "source": "Gail Halvorsen",
     "from": "Allied-occupied Germany",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "A plane landing at Tempelhof in the airlift, 1948",
+     "by": "USAF, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:C-54_landing_at_Tempelhof_1948.jpg"
+    }
    },
    {
     "year": 1970,
@@ -319,7 +429,12 @@
     "caption": "She is 60 and lives in East Germany. West Berlin is the small patch next door, behind a wall.",
     "fact": "The wall went all the way round West Berlin. The border was shut in one night, in August 1961.",
     "source": "Berlin Wall",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "Building the Berlin Wall, November 1961",
+     "by": "National Archives, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Berlin_Wall_1961-11-20.jpg"
+    }
    },
    {
     "year": 1995,
@@ -331,7 +446,12 @@
     "fact": "The wall opened by accident. A spokesman who had missed the briefing told reporters that people could travel \"immediately, without delay\".",
     "source": "Günter Schabowski",
     "from": "Reunification of Germany",
-    "place": "Berlin"
+    "place": "Berlin",
+    "pic": {
+     "what": "At the Brandenburg Gate, 1989",
+     "by": "Reproduced by Lear 21, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:West_and_East_Germans_at_the_Brandenburg_Gate_in_1989.jpg"
+    }
    }
   ],
   "open": {
@@ -360,7 +480,12 @@
     "caption": "Sarajevo, 28 June 1914. A bomb has already missed Archduke Franz Ferdinand this morning. Then his driver takes a wrong turn.",
     "fact": "The car stalled right by one of the plotters. Another had swallowed old poison and jumped into the river. The river was 13 centimetres deep.",
     "source": "Assassination of Archduke Franz Ferdinand",
-    "place": "Sarajevo"
+    "place": "Sarajevo",
+    "pic": {
+     "what": "The killing in Sarajevo, on an Italian front page of July 1914",
+     "by": "Achille Beltrame, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:DC-1914-27-d-Sarajevo-cropped.jpg"
+    }
    },
    {
     "year": 1914,
@@ -371,7 +496,12 @@
     "caption": "Christmas 1914. The war is five months old. Along the front, soldiers climb out of their trenches to sing, talk and swap buttons and tobacco.",
     "fact": "About 100,000 British and German soldiers stopped fighting, without orders.",
     "source": "Christmas truce",
-    "place": "Ypres"
+    "place": "Ypres",
+    "pic": {
+     "what": "British and German soldiers in no man’s land, Christmas 1914",
+     "by": "Harold Burge Robson, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Christmas_Truce_1914_IWM_Q_50719.jpg"
+    }
    },
    {
     "year": 1917,
@@ -382,7 +512,12 @@
     "caption": "1917. Germany secretly offers Mexico an alliance against the United States. British code breakers read the telegram on its way.",
     "fact": "Many Americans thought it was a fake, until the German minister who sent it told a reporter: \"I cannot deny it. It is true.\"",
     "source": "Zimmermann telegram",
-    "place": "Mexico City"
+    "place": "Mexico City",
+    "pic": {
+     "what": "The Zimmermann telegram, still in code, 1917",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Zimmermann_Telegram_as_Received_by_the_German_Ambassador_to_Mexico_-_NARA_-_302025.jpg"
+    }
    },
    {
     "year": 1919,
@@ -393,7 +528,12 @@
     "caption": "The peace treaty with Germany is signed at Versailles on 28 June 1919. That is five years to the day since Sarajevo.",
     "fact": "The economist John Maynard Keynes called it too harsh. The French marshal Ferdinand Foch called it too soft.",
     "source": "Treaty of Versailles",
-    "place": "Versailles"
+    "place": "Versailles",
+    "pic": {
+     "what": "The signing at Versailles, painted in 1919",
+     "by": "William Orpen, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:William_Orpen_%E2%80%93_The_Signing_of_Peace_in_the_Hall_of_Mirrors,_Versailles_1919,_Ausschnitt.jpg"
+    }
    },
    {
     "year": 1940,
@@ -404,7 +544,12 @@
     "caption": "May 1940. An Allied army is trapped on the beach at Dunkirk. Then the German tanks are ordered to stop.",
     "fact": "More than 800 boats, many of them small private ones, brought 338,226 soldiers away.",
     "source": "Dunkirk evacuation",
-    "place": "Dunkirk"
+    "place": "Dunkirk",
+    "pic": {
+     "what": "British soldiers waiting on the beach at Dunkirk, 1940",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Dunkirk_26-29_May_1940_NYP68075.jpg"
+    }
    },
    {
     "year": 1942,
@@ -415,7 +560,12 @@
     "caption": "1942. The German army reaches Stalingrad, on the Volga.",
     "fact": "The tractor factory went on building tanks until German soldiers broke into the plant.",
     "source": "Battle of Stalingrad",
-    "place": "Stalingrad"
+    "place": "Stalingrad",
+    "pic": {
+     "what": "A Soviet gun crew in Stalingrad, November 1942",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%87%D0%B5%D1%82_%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B9_76,2-%D0%BC%D0%BC_%D0%BF%D1%83%D1%88%D0%BA%D0%B8_%D0%97%D0%B8%D0%A1-3_%D0%B2%D0%B5%D0%B4%D0%B5%D1%82_%D0%BE%D0%B3%D0%BE%D0%BD%D1%8C_%D0%B2_%D0%A1%D1%82%D0%B0%D0%BB%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4%D0%B5._%D0%9D%D0%BE%D1%8F%D0%B1%D1%80%D1%8C_1942_%D0%B3.jpg"
+    }
    },
    {
     "year": 1945,
@@ -427,7 +577,12 @@
     "fact": "Kokura had been a back-up target for the first bomb too.",
     "source": "Atomic bombings of Hiroshima and Nagasaki",
     "from": "Kokura",
-    "place": "Kokura"
+    "place": "Kokura",
+    "pic": {
+     "what": "Kokura castle today",
+     "by": "Historian~commonswiki, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:Kokura_castle_from_the_Japanese_garden.jpg"
+    }
    }
   ],
   "open": {
@@ -456,7 +611,12 @@
     "caption": "1207. A year ago Temujin was named Genghis Khan. This is what he has.",
     "fact": "His father died when he was eight, and the tribe left the family behind.",
     "source": "Genghis Khan",
-    "place": "Mongolia"
+    "place": "Mongolia",
+    "pic": {
+     "what": "Temüjin is named Genghis Khan, in a manuscript of about 1430",
+     "by": "Sayf al-Vahidi, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Tem%C3%BCjin_proclaimed_as_Genghis_Khan_in_1206_Jami'_al-tawarikh_manuscript.jpg"
+    }
    },
    {
     "year": 1228,
@@ -468,7 +628,12 @@
     "fact": "Nobody knows where he is buried. He is said to have asked his sons to keep it secret.",
     "source": "Burial place of Genghis Khan",
     "from": "Genghis Khan",
-    "place": "Mongolia"
+    "place": "Mongolia",
+    "pic": {
+     "what": "The mountain Burkhan Khaldun",
+     "by": "Ganzorig Gavaa, CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Burkhan_Khaldun_mount3.jpg"
+    }
    },
    {
     "year": 1245,
@@ -479,7 +644,12 @@
     "caption": "1245. Kyiv was sacked in 1240. Mongol riders have since been as far as Hungary, and turned back.",
     "fact": "They left soon after the great khan Ögedei died, far away in Mongolia. Historians still argue over whether that is what saved Europe.",
     "source": "Mongol invasion of Europe",
-    "place": "Kyiv"
+    "place": "Kyiv",
+    "pic": {
+     "what": "Mongols in Hungary in 1241, in a medieval manuscript",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:MongolsInHungary1241.jpg"
+    }
    },
    {
     "year": 1259,
@@ -490,7 +660,12 @@
     "caption": "1259. Baghdad fell last year, and with it the caliphs who had reigned there for most of five centuries.",
     "fact": "Mongols thought it wrong to spill royal blood. So the caliph was rolled up in a carpet and trampled by horses.",
     "source": "Siege of Baghdad",
-    "place": "Baghdad"
+    "place": "Baghdad",
+    "pic": {
+     "what": "The fall of Baghdad, painted in the 1300s",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Fall_Of_Baghdad_(Diez_Albums).jpg"
+    }
    },
    {
     "year": 1280,
@@ -502,7 +677,12 @@
     "fact": "Twice Kublai sent a fleet against Japan. The storms that wrecked them gave the Japanese the word kamikaze, \"divine wind\".",
     "source": "Mongol invasions of Japan",
     "from": "Yuan dynasty",
-    "place": "Khanbaliq (Beijing)"
+    "place": "Khanbaliq (Beijing)",
+    "pic": {
+     "what": "The storm that broke the Mongol fleet, painted in 1847",
+     "by": "Kikuchi Yosai, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Kikuchi_Yoosai_-_Mongol_Invasion_(m%C5%8Dko_sh%C5%ABrai)_-_Tokyo_National_Museum.jpg"
+    }
    },
    {
     "year": 1300,
@@ -514,7 +694,12 @@
     "fact": "It was part of a deal: changing his faith was the price of a general's support.",
     "source": "Ghazan",
     "from": "Ilkhanate",
-    "place": "Tabriz"
+    "place": "Tabriz",
+    "pic": {
+     "what": "Ghazan on horseback, painted about 1300",
+     "by": "Rashid-al-Din, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:GhazanOnHorse.JPG"
+    }
    },
    {
     "year": 1370,
@@ -526,7 +711,12 @@
     "fact": "The first Ming emperor had been an orphan who begged for his food as a young monk.",
     "source": "Hongwu Emperor",
     "from": "Ming dynasty",
-    "place": "Beijing"
+    "place": "Beijing",
+    "pic": {
+     "what": "The first Ming emperor",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Portrait_assis_de_l'empereur_Ming_Taizu.jpg"
+    }
    }
   ],
   "cover": 0
@@ -545,7 +735,12 @@
     "caption": "1338. Near Lake Issyk-Kul, in what is now Kyrgyzstan, far more people than usual are being buried.",
     "fact": "Their gravestones say why: \"pestilence\". In 2022 their teeth showed it was the direct ancestor of the plague that later hit Europe.",
     "source": "Black Death",
-    "place": "Issyk-Kul"
+    "place": "Issyk-Kul",
+    "pic": {
+     "what": "A gravestone from Issyk Kul, 1312",
+     "by": "PHGCOM, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:NestorianTombstoneIssykKul1312.jpg"
+    }
    },
    {
     "year": 1346,
@@ -556,7 +751,12 @@
     "caption": "1346. A Mongol army outside the port of Caffa falls ill.",
     "fact": "One writer says they threw their dead over the walls. He is the only one who says so. It more likely came in by ship.",
     "source": "Siege of Caffa",
-    "place": "Caffa"
+    "place": "Caffa",
+    "pic": {
+     "what": "The Genoese fortress in Feodosia, once Caffa",
+     "by": "Qypchak, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:THEODOSIA_01.jpg"
+    }
    },
    {
     "year": 1347,
@@ -568,7 +768,12 @@
     "fact": "Much of Poland was spared this first time. Nobody is sure why.",
     "source": "Consequences of the Black Death",
     "from": "Black Death",
-    "place": "Messina"
+    "place": "Messina",
+    "pic": {
+     "what": "The Triumph of Death, a fresco from Palermo, about 1446",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Trionfo_della_morte,_gi%C3%A0_a_palazzo_sclafani,_galleria_regionale_di_Palazzo_Abbatellis,_palermo_(1446)_,_affresco_staccato.jpg"
+    }
    },
    {
     "year": 1381,
@@ -579,7 +784,12 @@
     "caption": "1381. So many workers have died that the rest can ask for more. The government holds wages down and puts a new tax on everyone. England revolts.",
     "fact": "It is called the Peasants' Revolt, but nobody called it that then. The word \"peasant\" was not in English yet.",
     "source": "Peasants' Revolt",
-    "place": "London"
+    "place": "London",
+    "pic": {
+     "what": "John Ball with the rebels of 1381, in a manuscript of about 1470",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:John_Ball_encouraging_Wat_Tyler_rebels_from_ca_1470_MS_of_Froissart_Chronicles_in_BL.jpg"
+    }
    },
    {
     "year": 1423,
@@ -590,7 +800,12 @@
     "caption": "By the 1400s, ships that may carry plague have to wait before anyone can land.",
     "fact": "At first it was thirty days. Then it was forty, and the Venetian word for that gave us \"quarantine\".",
     "source": "Quarantine",
-    "place": "Venice"
+    "place": "Venice",
+    "pic": {
+     "what": "A ship used for quarantine in England",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Quarantine_Guard_Ship_Rhin_Standgate_creek.jpg"
+    }
    },
    {
     "year": 1666,
@@ -601,7 +816,12 @@
     "caption": "1666. Plague has come to the village of Eyam in a bundle of cloth. The villagers decide to shut themselves in, so that it goes no further.",
     "fact": "Neighbours left food at the edge of the village. The money for it lay in holes filled with vinegar.",
     "source": "Eyam",
-    "place": "Eyam"
+    "place": "Eyam",
+    "pic": {
+     "what": "The boundary stone at Eyam, where coins were left for food",
+     "by": "Smb1001, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Boundary_Stone,_Eyam.jpg"
+    }
    }
   ],
   "open": {
@@ -631,7 +851,12 @@
     "fact": "Sultan Iltutmish, who made Delhi the capital, had been bought by a man who was a slave himself. That made him the slave of a slave.",
     "source": "Iltutmish",
     "from": "Mamluk dynasty (Delhi)",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The tomb of Iltutmish in Delhi",
+     "by": "Khanshahab06, CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Illtumish_Tomb_in_Qutub_Minar_Complex.jpg"
+    }
    },
    {
     "year": 1300,
@@ -643,7 +868,12 @@
     "fact": "Alauddin set the prices in Delhi's markets. One writer of his century said the aim was to make low pay bearable for his soldiers.",
     "source": "Alauddin Khalji",
     "from": "Khalji dynasty",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The Alai Darwaza gate in Delhi",
+     "by": "Alimallick, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Alai_Darwaza.JPG"
+    }
    },
    {
     "year": 1350,
@@ -654,7 +884,12 @@
     "caption": "1350. Now the Tughlaqs. Their second sultan once moved the capital from Delhi to Daulatabad, far to the south, and then moved it back.",
     "fact": "He also made brass and copper coins worth as much as gold and silver. Nobody could tell his from the forged ones, and they were soon gone.",
     "source": "Muhammad bin Tughluq",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "A token coin of Muhammad bin Tughlak",
+     "by": "Drnsreedhar1959, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:Forced_token_currency_coin_of_Muhammad_bin_Tughlak.jpg"
+    }
    },
    {
     "year": 1500,
@@ -666,7 +901,12 @@
     "fact": "Sultan Sikandar Lodi wrote poetry on the side: a book of 9,000 verses, in Persian.",
     "source": "Sikandar Khan Lodi",
     "from": "Lodi dynasty",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The tomb of Sikandar Lodi in Delhi",
+     "by": "Anupamg, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Tomb_of_Sikandar_Lodi_028.jpg"
+    }
    },
    {
     "year": 1530,
@@ -678,7 +918,12 @@
     "fact": "Babur had 12,000 men. The sultan had at least 50,000, and 1,000 elephants. The noise of Babur's cannon made the elephants panic.",
     "source": "First Battle of Panipat",
     "from": "Babur",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The battle of Panipat, painted about 1590",
+     "by": "Deo Gujarati, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Vaki'at-i_Baburi_-_The_Battle_of_Panipat_(1526)_by_Deo_Gujarati.jpg"
+    }
    },
    {
     "year": 1545,
@@ -690,7 +935,12 @@
     "fact": "Humayun won Delhi back in 1555. Six months later he tripped on his library stairs with his arms full of books, and died.",
     "source": "Humayun",
     "from": "Sher Shah Suri",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The walls of the Purana Qila in Delhi",
+     "by": "Varun Shiv Kapur, CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Purana_Qila_ramparts,_Delhi.jpg"
+    }
    },
    {
     "year": 1700,
@@ -702,7 +952,12 @@
     "fact": "He ruled one of the largest empires on Earth and lies in a plain grave under the open sky.",
     "source": "Aurangzeb",
     "from": "Mughal Empire",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "Aurangzeb on his throne",
+     "by": "Bichitr, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Aurangzeb_enthroned_in_a_darbar_scene.jpg"
+    }
    },
    {
     "year": 1800,
@@ -714,7 +969,12 @@
     "fact": "The emperor, Shah Alam II, is blind. A man who had ransacked the palace for treasure and not found enough put out his eyes in 1788.",
     "source": "Shah Alam II",
     "from": "Maratha Empire",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "Shah Alam II, painted about 1800",
+     "by": "Perhaps by Khairullah, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Shah_Alam_II_(1759-1806),_the_blind_mughal_Emperor,_seated_on_a_golden_throne..jpg"
+    }
    },
    {
     "year": 1900,
@@ -726,7 +986,12 @@
     "fact": "The last Mughal emperor, Bahadur Shah Zafar, was also a poet. Part of his work was lost in the uprising.",
     "source": "Bahadur Shah Zafar",
     "from": "British Raj",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "Bahadur Shah Zafar",
+     "by": "Robert Tytler and Charles Shepard, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Bahadur_Shah_Zafar.jpg"
+    }
    },
    {
     "year": 1955,
@@ -738,7 +1003,12 @@
     "fact": "The constitution of India was written out by hand, by one calligrapher, and every page was decorated by artists.",
     "source": "Constitution of India",
     "from": "Delhi",
-    "place": "Delhi"
+    "place": "Delhi",
+    "pic": {
+     "what": "The Constituent Assembly of India",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:A_Constituent_Assembly_of_India_meeting_in_1950.jpg"
+    }
    }
   ],
   "open": {
@@ -767,7 +1037,12 @@
     "caption": "About 1145 BCE. The pharaoh Ramesses V dies in his early thirties.",
     "fact": "His mummy has marks on its face. If they are from smallpox, he is one of the first people we know who had it.",
     "source": "Ramesses V",
-    "place": "Thebes"
+    "place": "Thebes",
+    "pic": {
+     "what": "A small obelisk with the name of Ramesses V",
+     "by": "Khruner, CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Ramesses_V_obelisk_Bologna.JPG"
+    }
    },
    {
     "year": 1718,
@@ -778,7 +1053,12 @@
     "caption": "1718. In Constantinople, old women scratch a little smallpox into healthy people to protect them. An English visitor, Lady Mary Wortley Montagu, has it done to her small son.",
     "fact": "Back in England, seven prisoners waiting to be executed were offered the same thing instead. All seven lived, and went free.",
     "source": "Lady Mary Wortley Montagu",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Lady Mary Wortley Montagu and her son, painted about 1717",
+     "by": "Jean-Baptiste van Mour, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Lady_Mary_Wortley_Montagu_with_her_son_Edward_by_Jean_Baptiste_Vanmour.jpg"
+    }
    },
    {
     "year": 1721,
@@ -789,7 +1069,12 @@
     "caption": "1721. Smallpox reaches Boston. An enslaved African man, Onesimus, has told the man who owns him how it is prevented where he comes from.",
     "fact": "Of 280 people who tried it, six died. Of nearly 5,900 who did not, 844 did.",
     "source": "Onesimus (Bostonian)",
-    "place": "Boston"
+    "place": "Boston",
+    "pic": {
+     "what": "Cotton Mather",
+     "by": "Peter Pelham, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Cotton_Mather.jpg"
+    }
    },
    {
     "year": 1796,
@@ -800,7 +1085,12 @@
     "caption": "1796. Edward Jenner scratches the arm of his gardener's son with pus from a milder disease, cowpox. The boy is now safe from smallpox.",
     "fact": "The cow was called Blossom. Her hide still hangs in a London medical school, and \"vaccine\" comes from the Latin for cow.",
     "source": "Edward Jenner",
-    "place": "Berkeley"
+    "place": "Berkeley",
+    "pic": {
+     "what": "An 1802 cartoon of people afraid of the new vaccine",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:The_cow_pock.jpg"
+    }
    },
    {
     "year": 1803,
@@ -811,7 +1101,12 @@
     "caption": "1803. A Spanish ship takes the vaccine to the Americas. There is no way to keep it cold, so it travels in children.",
     "fact": "Twenty-two orphan boys were on board. Two were infected at a time, and each pair passed it on to the next.",
     "source": "Balmis Expedition",
-    "place": "A Coruña"
+    "place": "A Coruña",
+    "pic": {
+     "what": "The monument to the vaccine voyage in A Coruña",
+     "by": "Caronium, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:Monumento_homenaxe_expedici%C3%B3n_Balmis_Coru%C3%B1a.JPG"
+    }
    },
    {
     "year": 1977,
@@ -822,7 +1117,12 @@
     "caption": "1977. In Merca, Somalia, a hospital cook called Ali Maow Maalin shows two sick children the way. He becomes the last person to catch smallpox in the wild.",
     "fact": "The ride took 15 minutes at most. He got well, and nobody caught it from him.",
     "source": "Ali Maow Maalin",
-    "place": "Merca"
+    "place": "Merca",
+    "pic": {
+     "what": "A smallpox vaccine kit",
+     "by": "James Gathany, CDC, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Smallpox_vaccine.jpg"
+    }
    }
   ],
   "open": {
@@ -851,7 +1151,12 @@
     "caption": "100 BCE. Rome is a republic. Julius Caesar has just been born.",
     "fact": "As a young man Caesar was caught by pirates and had to be ransomed. Writers later improved the story a good deal.",
     "source": "Julius Caesar",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "Julius Caesar, carved around his own time",
+     "by": "Ángel M. Felicísimo, CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Retrato_de_Julio_C%C3%A9sar_(26724093101)_(cropped).jpg"
+    }
    },
    {
     "year": 117,
@@ -862,7 +1167,12 @@
     "caption": "117. The Roman Empire at its largest, in the year the emperor Trajan died.",
     "fact": "Parts of two hills were dug away to make room for Trajan's new forum. Loot from his war in Dacia paid for it.",
     "source": "Trajan",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "Trajan's Column in Rome",
+     "by": "Livioandronico2013, CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Trajan's_Column_HD.jpg"
+    }
    },
    {
     "year": 400,
@@ -874,7 +1184,12 @@
     "fact": "Rome was sacked ten years later. One old story says the emperor panicked because he thought his pet chicken had died. It was called Rome. The story is probably made up.",
     "source": "Honorius (emperor)",
     "from": "Western Roman Empire",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "Honorius and his birds, painted in 1883",
+     "by": "John William Waterhouse, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:John_Williams_Waterhouse_-_The_Favourites_of_the_Emperor_Honorius_(1883).jpg"
+    }
    },
    {
     "year": 510,
@@ -886,7 +1201,12 @@
     "fact": "He got Italy at a dinner. He raised a toast to the old ruler, then drew his sword and cut him down.",
     "source": "Theodoric the Great",
     "from": "Ostrogothic Kingdom",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "Theodoric, king of the Goths",
+     "by": "Maker unknown, CC BY 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Teodorico_re_dei_Goti_(493-526).png"
+    }
    },
    {
     "year": 560,
@@ -898,7 +1218,12 @@
     "fact": "In the siege of 537 the Goths cut the water that drove Rome's flour mills. The defenders built mills that floated on the Tiber.",
     "source": "Siege of Rome (537–538)",
     "from": "Gothic War (535–554)",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "The Goths besiege Rome in 537, drawn about 1890",
+     "by": "Lodovico Pogliaghi, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Vitige,_king_of_the_Goths,_besieging_the_mausoleum_of_Hadrian_in_Rome_in_537_(L._Pogliaghi).png"
+    }
    },
    {
     "year": 900,
@@ -910,7 +1235,12 @@
     "fact": "Three years ago a pope had a dead pope dug up, propped on a throne and put on trial.",
     "source": "Cadaver Synod",
     "from": "Papal States",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "The dead pope Formosus on trial, painted in 1870",
+     "by": "Jean-Paul Laurens, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Jean_Paul_Laurens_Le_Pape_Formose_et_Etienne_VI_1870.jpg"
+    }
    },
    {
     "year": 1810,
@@ -921,7 +1251,12 @@
     "caption": "1810. Napoleon has annexed Rome, and the pope is his prisoner.",
     "fact": "Six years earlier the same pope had been a guest at Napoleon's coronation.",
     "source": "Pope Pius VII",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "The arrest of Pope Pius VII in 1809",
+     "by": "Benoit Lhoest, GFDL",
+     "link": "https://commons.wikimedia.org/wiki/File:Pie_VII_Arrestation_par_le_G%C3%A9n%C3%A9ral_Radet.png"
+    }
    },
    {
     "year": 1900,
@@ -933,7 +1268,12 @@
     "fact": "For 59 years no pope would set foot outside the Vatican.",
     "source": "Prisoner in the Vatican",
     "from": "Capture of Rome",
-    "place": "Rome"
+    "place": "Rome",
+    "pic": {
+     "what": "The hole in the wall at Porta Pia, 1870",
+     "by": "Ludovico Tuminello, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:BrecciaPortaPia.jpg"
+    }
    }
   ],
   "open": {
@@ -963,7 +1303,12 @@
     "fact": "A legend says the first of the Ottomans dreamed of a tree whose branches grew to cover the world. The story turns up more than a century after he died.",
     "source": "Osman's Dream",
     "from": "Osman I",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Osman I in an Ottoman miniature",
+     "by": "Nakkaş Osman, CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Osman_I_miniature_by_Nakka%C5%9F_Osman.jpg"
+    }
    },
    {
     "year": 1400,
@@ -974,7 +1319,12 @@
     "caption": "1400. The Ottomans are now on both sides of the city. The Byzantine emperor is touring Paris and London, asking for help.",
     "fact": "He stayed with the king of England for two months and went home showered with gifts. He was the only Byzantine emperor ever to visit England.",
     "source": "Manuel II Palaiologos",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Manuel II with Henry IV of England",
+     "by": "St Albans Chronicle, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Manuel_II_Palaiologos_with_Henry_IV_of_England.png"
+    }
    },
    {
     "year": 1453,
@@ -985,7 +1335,12 @@
     "caption": "1453. Mehmed II takes the city on 29 May. He is 21.",
     "fact": "One of his cannon was so big that it took 60 oxen and more than 400 men to drag it there.",
     "source": "Fall of Constantinople",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "The conquest of Constantinople",
+     "by": "Fausto Zonaro, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Conquest_of_Constantinople,_Zonaro.jpg"
+    }
    },
    {
     "year": 1600,
@@ -997,7 +1352,12 @@
     "fact": "Sultan Mehmed III began his reign, in 1595, by having all nineteen of his brothers killed.",
     "source": "Mehmed III",
     "from": "Ottoman Empire",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Mehmet III",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Sultan_Mehmet_III_of_the_Ottoman_Empire.jpg"
+    }
    },
    {
     "year": 1914,
@@ -1009,7 +1369,12 @@
     "fact": "Two German warships joined the Ottoman navy that summer. The German crews came with them and put on fezzes.",
     "source": "SMS Goeben",
     "from": "Ottoman Empire",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "The harbour at Stenia on the Bosporus, with the warship Goeben",
+     "by": "Bundesarchiv, CC BY-SA 3.0 de",
+     "link": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_134-B0024,_Stenia,_Bosporus,_Kreuzer_Goeben.jpg"
+    }
    },
    {
     "year": 1920,
@@ -1020,7 +1385,12 @@
     "caption": "1920. British, French and Italian troops occupy the city.",
     "fact": "The troops had come in 1918. That was the first time the city had changed hands since 1453.",
     "source": "Occupation of Istanbul",
-    "place": "Constantinople"
+    "place": "Constantinople",
+    "pic": {
+     "what": "Foreign troops in Constantinople",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Occupation_of_Constantinople_2.jpg"
+    }
    },
    {
     "year": 1925,
@@ -1032,7 +1402,12 @@
     "fact": "In November 1925 the new parliament banned the fez and told its members to wear hats.",
     "source": "Hat Revolution",
     "from": "Atatürk's reforms",
-    "place": "Istanbul"
+    "place": "Istanbul",
+    "pic": {
+     "what": "Atatürk in Istanbul, 1929",
+     "by": "Maker unknown, Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_1929'da_%C4%B0stanbul'da.jpg"
+    }
    }
   ],
   "open": {

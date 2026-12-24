@@ -100,6 +100,7 @@ export default function HistoricalMap() {
         zoom: o ? Math.max(homeZoom(o.lat), Math.min(o.zoom ?? 3, homeZoom(o.lat) + 1)) : homeZoom(START[1]),
         minZoom: 0,
         maxZoom: 9,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         renderWorldCopies: false,
         attributionControl: false,
         dragRotate: false,

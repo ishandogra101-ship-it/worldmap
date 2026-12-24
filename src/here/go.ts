@@ -1,3 +1,4 @@
+import { still } from "../util";
 import { setYear, store, say } from "../app/store";
 import { mapController } from "../map/HistoricalMap";
 import { holdersOf, nearestTown } from "./spot";
@@ -17,7 +18,7 @@ export async function goHere(lng: number, lat: number, name?: string, run = true
     const [holders, town] = await Promise.all([holdersOf(lng, lat), name ? null : nearestTown(lng, lat).catch(() => null)]);
     if (mine !== asked || store.get().here === null) return;
     const first = Math.max(0, holders.findIndex((h) => h.what !== "blank"));
-    store.set({ here: { ...at, name: town ? (town.km < 25 ? town.name : `Near ${town.name}`) : at.name, holders, at: run ? first : Math.max(0, holders.findIndex((h) => h.to >= store.get().year)), running: run && holders.some((h) => h.what !== "blank") } });
+    store.set({ here: { ...at, name: town ? (town.km < 25 ? town.name : `Near ${town.name}`) : at.name, holders, at: run && !still() ? first : Math.max(0, holders.findIndex((h) => h.to >= store.get().year)), running: run && !still() && holders.some((h) => h.what !== "blank") } });
   } catch {
     if (mine === asked) store.set({ fault: "borders", here: null });
   }

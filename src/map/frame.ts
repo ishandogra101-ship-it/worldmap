@@ -18,6 +18,9 @@ function room(): Room {
     else if (q.left + q.width / 2 > W / 2) o.r = Math.min(o.r, q.left);
     else o.l = Math.max(o.l, q.right);
   }
+  // on a phone held upright the opening words cover the lower half of the map
+  const words = document.querySelector(".opening")?.getBoundingClientRect();
+  if (words && words.width > W * 0.7 && words.top > H * 0.25) o.b = Math.min(o.b, words.top);
   if (o.b - o.t < 120) o.t = 0;
   return o;
 }

@@ -358,7 +358,7 @@ ul { list-style: none; padding: 0 }
 
 /* ---------- compare ---------- */
 .cmp { z-index: 1; pointer-events: auto }
-.cmp__seam { position: absolute; z-index: 8; top: 0; bottom: var(--line); width: 0; cursor: ew-resize; touch-action: none; outline-offset: 6px }
+.cmp__seam { position: absolute; z-index: 8; top: 72px; bottom: var(--line); width: 0; cursor: ew-resize; touch-action: none; outline-offset: 6px }
 .cmp__seam::before { content: ""; position: absolute; inset: 0 -3px; background: var(--gold) }
 .cmp__seam::after { content: ""; position: absolute; inset: 0 -22px }
 .cmp__grip { position: absolute; top: 50%; left: 0; translate: -50% -50%; z-index: 1; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: var(--on-gold) }
@@ -442,7 +442,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .year__big--two { font-size: 34px; grid-template-columns: auto auto auto; gap: 8px; align-items: baseline }
   .year__news { font-size: 24px; margin-top: 6px }
   .year__row { margin-top: 6px }
-  .zoomer { background: none; box-shadow: none; right: 12px; bottom: calc(var(--line) + 12px) } .zoomer button:not(.zoomer__home) { display: none } .zoomer__home { min-height: 44px; background: var(--deep); border-radius: 6px }
+  .zoomer { background: none; box-shadow: none; right: 12px; top: calc(6px + env(safe-area-inset-top)); bottom: auto } .zoomer button:not(.zoomer__home) { display: none } .zoomer__home { min-height: 44px; background: var(--deep); border-radius: 6px }
   .app:has(.sheet, .story, .opening, .game) .zoomer { display: none }
   .shade { background: linear-gradient(rgba(var(--night), .85), rgba(var(--night), 0) 90px), linear-gradient(0deg, rgba(var(--night), .98) 200px, rgba(var(--night), .8) 250px, rgba(var(--night), 0) 380px) }
   .ov-label--t0 { font-size: 19px } .ov-label--t1 { font-size: 16px } .ov-label--t2 { font-size: 14px } .ov-label--people { font-size: 14px }
@@ -466,7 +466,8 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .app:has(.sheet, .story) .timeline, .app:has(.sheet, .story) .year { visibility: hidden }
   .app:has(.game) .timeline { visibility: visible; bottom: calc(52dvh + 58px) }
   .cmp__tag { display: none }
-  .cmp__seam { bottom: 128px }
+  .cmp__seam { top: 56px; bottom: 236px }
+  .app:has(.cmp) .zoomer { display: none }
   .palette-scrim, .modal-scrim { padding: 0; align-items: stretch }
   .palette, .modal { max-height: none; height: 100dvh; border-radius: 0 }
   .palette__field input { font-size: 20px }
@@ -500,7 +501,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
   .app:has(.sheet, .story) .timeline { right: var(--side) }
   .app:has(.sheet, .story) .top__nav { visibility: hidden }
   .story__caption { font-size: 18px }
-  .cmp__tag { top: 52px; font-size: 26px }
+  .cmp__tag { top: 52px; font-size: 26px } .cmp__seam { top: 48px }
 }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }

@@ -9,6 +9,7 @@ import { regionOf, type Region } from "../data/regions";
 import { beforeAndAfter, entitiesWithin, polityAt, type HeldBy } from "../map/pointLookup";
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
+import { stateHolding } from "../map/pick";
 import { arcFor, type Arc } from "../data/arcs";
 import Sheet from "./Sheet";
 import Picture from "./Picture";
@@ -139,7 +140,12 @@ export default function EntityPanel() {
   const selection = useAtlas((s) => s.selection);
   const entities = useAtlas((s) => s.entities);
   const polities = useAtlas((s) => s.polities);
-  const year = useAtlas((s) => s.year);
+  // in Compare, a state pressed on the right belongs to the other year
+  const year = useAtlas((s) => {
+    const c = s.selection, other = s.compareYear;
+    if (other === null || c?.kind !== "polity") return s.year;
+    return Math.abs(c.snapshotYear - other) < Math.abs(c.snapshotYear - s.year) ? other : s.year;
+  });
 
   const told = useAtlas((s) => s.story !== null);
   // a story lights up its state on the map, and does its own talking
@@ -320,11 +326,9 @@ function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
 
 /** The state that holds a spot in a year, opened. */
 async function openThere(lng: number, lat: number, year: number): Promise<void> {
-  const snap = nearestSnapshot(await loadManifest(), year);
-  const { fc, byGroup } = await loadSnapshot(snap.file);
-  const held = polityAt(fc, lng, lat), s = held && byGroup.get(held.group);
+  const held = await stateHolding(lng, lat, year);
   setYear(year);
-  if (held && s) select({ kind: "polity", name: held.name, group: s.group, color: s.color, tier: s.tier, area: s.area, lng, lat, snapshotYear: snap.year, subjectTo: s.group !== held.name ? s.group : undefined });
+  if (held) select(held);
 }
 
 function CityFacts({ e }: { e: Entity }) {

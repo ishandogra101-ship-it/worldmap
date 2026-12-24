@@ -61,6 +61,7 @@ function Split() {
       minZoom: 0,
       renderWorldCopies: false,
       maxZoom: 9,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -101,6 +102,7 @@ function Split() {
 
     // --- the readout: what each year holds under the cursor, wherever it is ---
     const readout = (ev: maplibregl.MapMouseEvent) => {
+      if (!map.getSource("borders") || !map.isSourceLoaded("borders") || host.style.opacity !== "1") return;
       const left = polityAt(a, ev.lngLat);
       const right = polityAt(map, ev.lngLat);
       if (!left && !right) { store.set({ hover: null }); return; }
