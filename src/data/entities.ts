@@ -50,12 +50,15 @@ function merged(): Entity[] {
 }
 
 let index: Promise<Period[]> | null = null;
-const periods = () => (index ??= json<Period[]>("data/time/index.json", []));
+const periods = () => (index ??= json<Period[]>("data/time/index.json", []).then((l) => { if (!l.length) index = null; return l; }));
 
 function file(key: string): Promise<Entity[]> {
   let p = files.get(key);
   if (!p) {
-    p = json<Entity[]>(`data/time/${key}.json`, []).then((l) => l.map(ready));
+    p = json<Entity[] | null>(`data/time/${key}.json`, null).then((l) => {
+      if (!l) files.delete(key); // a lost connection: ask again next time
+      return (l ?? []).map(ready);
+    });
     files.set(key, p);
   }
   return p;
@@ -84,7 +87,7 @@ export async function loadFor(years: number[], view: View | null): Promise<Entit
   const fresh = [...new Set(want)].filter((k) => !held.has(k));
   if (!fresh.length) return null;
   const got = await Promise.all(fresh.map(file));
-  fresh.forEach((k, i) => held.set(k, got[i]));
+  fresh.forEach((k, i) => { if (files.has(k)) held.set(k, got[i]); });
   for (const k of held.keys()) {
     if (held.size <= KEEP) break;
     if (!want.includes(k)) { held.delete(k); files.delete(k); }
@@ -111,7 +114,7 @@ export async function findNames(query: string, limit = 30): Promise<NameRow[]> {
   if (!lead) return [];
   const key = lead.slice(0, 2);
   let p = shards.get(key);
-  if (!p) { p = json<NameRow[]>(`data/names/${key}.json`, []); shards.set(key, p); }
+  if (!p) { p = json<NameRow[]>(`data/names/${key}.json`, []); shards.set(key, p); void p.then((l) => { if (!l.length) shards.delete(key); }); }
   const out: NameRow[] = [];
   for (const row of await p) {
     const has = plain(row[0]).split(" ");

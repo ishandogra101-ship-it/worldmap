@@ -204,7 +204,9 @@ def kept_fixes(before, cs, wd, coarse, note):
         if not x.get("under"):
             add(x, 0, k, g, a, b)
             continue
-        there = [before[i] for i in tree.query(g, predicate="intersects")]     # only where Cliopatria is blank
+        there = [before[i] for i in tree.query(g, predicate="intersects")]     # only where Cliopatria turns blank
+        held = [t["geom"] for t in there if t["f"] <= a - 1 <= t["t"]]
+        g = shapely.intersection(g, shapely.union_all(held))
         cuts = sorted({a, b + 1} | {y for t in there for y in (t["f"], t["t"] + 1) if a < y <= b})
         for f, t in zip(cuts, cuts[1:]):
             full = [t_["geom"] for t_ in there if t_["f"] <= f <= t_["t"]]
