@@ -41,9 +41,16 @@ function scoreMatch(haystack: string, needle: string): number {
   let s = 60 - Math.min(idx, 30);
   if (idx === 0) s += 30;                        // prefix
   else if (/\s|-/.test(h[idx - 1])) s += 18;     // word start
-  if (h.length === n.length) s += 20;            // exact
+  const after = h[idx + n.length];
+  // a whole word counts the same wherever it stands: Modi is not Modibo, and Lincoln may be Abraham
+  if ((idx === 0 || /\s|-/.test(h[idx - 1])) && (after === undefined || /[\s,'-]/.test(after))) s = 120;
+  if (h.length === n.length) s += 12;            // exact
   return s;
 }
+
+/** Someone alive, or in office, in the map's last year has no end to show. */
+const spanOf = (kind: string, from: number, to: number) =>
+  from === to ? formatYear(from) : kind !== "event" && to >= MAX_YEAR ? `${kind === "ruler" ? "from" : "born"} ${formatYear(from)}` : `${formatYear(from)} – ${formatYear(to)}`;
 
 export interface BuildArgs {
   query: string;
@@ -91,11 +98,9 @@ export function search({ query, entities, polities, rows = [], limit = 24 }: Bui
     if (!s && e.category) s = scoreMatch(e.category, q) * 0.5;
     if (!s) continue;
     // prominence nudges ties, so famous names surface first
-    s += e.prominence * 0.25;
+    s += e.prominence * 0.6;
     const span =
-      e.kind === "event" && e.startYear === e.endYear
-        ? formatYear(e.startYear)
-        : `${formatYear(e.startYear)} – ${formatYear(e.endYear)}`;
+      e.kind === "city" ? `${formatYear(e.startYear)} – ${formatYear(e.endYear)}` : spanOf(e.kind, e.startYear, e.endYear);
     out.push({
       id: `e:${e.id}`,
       kind: e.kind,
@@ -111,10 +116,10 @@ export function search({ query, entities, polities, rows = [], limit = 24 }: Bui
   for (const row of rows) {
     const [name, k, from, to, prominence, id] = row;
     if (have.has(`e:${id}`)) continue;
+    const kind = k === "r" ? "ruler" : k === "f" ? "figure" : "event";
     out.push({
-      id: `e:${id}`, kind: k === "r" ? "ruler" : k === "f" ? "figure" : "event", title: name,
-      detail: from === to ? formatYear(from) : `${formatYear(from)} – ${formatYear(to)}`,
-      score: (scoreMatch(name, q) || 30) + prominence * 0.25, row,
+      id: `e:${id}`, kind, title: name, detail: spanOf(kind, from, to),
+      score: (scoreMatch(name, q) || 30) + prominence * 0.6, row,
     });
   }
 

@@ -114,7 +114,7 @@ export type NameRow = [name: string, kind: "r" | "f" | "e", from: number, to: nu
 const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const shards = new Map<string, Promise<NameRow[]>>();
 
-/** Everybody whose name has every word typed, best known first. */
+/** Everybody whose name has every word typed, best known first. Whole words have their own places in the list. */
 export async function findNames(query: string, limit = 30): Promise<NameRow[]> {
   const words = plain(query).split(" ").filter(Boolean);
   const lead = words.filter((w) => w.length >= 2).sort((a, b) => b.length - a.length)[0];
@@ -122,12 +122,14 @@ export async function findNames(query: string, limit = 30): Promise<NameRow[]> {
   const key = lead.slice(0, 3);
   let p = shards.get(key);
   if (!p) { p = json<NameRow[]>(`data/names/${key}.json`, []); shards.set(key, p); void p.then((l) => { if (!l.length) shards.delete(key); }); }
-  const out: NameRow[] = [];
+  const whole: NameRow[] = [], begun: NameRow[] = [];
   for (const row of await p) {
     const has = plain(row[0]).split(" ");
-    if (words.every((w) => has.some((h) => h.startsWith(w)))) { out.push(row); if (out.length >= limit) break; }
+    if (words.every((w) => has.includes(w))) whole.push(row);
+    else if (begun.length < limit && words.every((w) => has.some((h) => h.startsWith(w)))) begun.push(row);
+    if (whole.length >= limit) break;
   }
-  return out;
+  return [...whole, ...begun];
 }
 
 export async function entityOf(row: NameRow): Promise<Entity | null> {

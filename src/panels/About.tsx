@@ -56,7 +56,7 @@ export default function About() {
           <p>
             A ruler stands at the capital used in the middle of the reign, and only if the border map has the
             same state there. Someone who held several thrones at once is shown at one of them. Everyone else
-            stands at their birthplace, or where they died if no single birthplace is known. People who never
+            stands at their birthplace, or where they died if the source gives no birthplace that can be put on the map. People who never
             ruled need a Wikipedia article in at least five languages.
           </p>
           <p>
