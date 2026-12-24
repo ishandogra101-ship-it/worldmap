@@ -53,7 +53,7 @@ export default function Year() {
         {playing ? <div className="speed" role="group" aria-label="Speed">{(["slow", "normal", "fast"] as const).map((v) => <button key={v} aria-pressed={v === speed} onClick={() => store.set({ speed: v })}>{v[0].toUpperCase() + v.slice(1)}</button>)}</div>
           : other !== null ? <button className="year__all" onClick={toggleCompare}>Leave compare</button>
           : followed ? <button className="year__all" onClick={unfollow}>Stop playing {followed.label}</button>
-          : <>{TRY && <button className="year__all" onClick={() => openSky()}>Play the round again</button>}<button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button></>}
+          : <>{TRY && <button className="year__all" onClick={() => openSky()}>Play the next round</button>}<button className="year__all" aria-expanded={page === "year"} onClick={() => openPage("year")}>Everything in {formatYear(year)}</button></>}
       </div>
     </div>
   );

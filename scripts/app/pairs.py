@@ -1,6 +1,6 @@
 """365 puzzles for Same Sky, chosen by rule, and the pairs that open the app.
 
-    pairs.py            choose them, write facts/same-sky.json, and print the first 30
+    pairs.py 230 pictures    choose them, write facts/same-sky.json, and print the first 30
     (samesky.py makes one file a day from that list; check-sky.mjs checks them all again)
 
 The rules, from the brief: both widely known, with a picture, exact dates and a birthplace on the map; far
@@ -182,16 +182,20 @@ def choose(P, fits, seconds, seed):
     ind = [p["indian"] for p in P]
     yank = [p["region"] == "North America" and p["field"] == "ruler" for p in P]
     day, on = [[]] * DAYS, {i: [] for i in range(len(P))}
-    fresh = lambda want, but=(): next(i for i in iter(lambda: rnd.choice(everybody), None) if ind[i] == want and not on[i] and i not in but)
     late = lambda i, d: all(min(abs(d - x), DAYS - abs(d - x)) >= 182 for x in on[i] if x != d)
+
+    def somebody(want, d, but=None):
+        """Anybody to start with: best somebody new, else somebody from half a year away, else whoever is left."""
+        who = [i for i in everybody if ind[i] == want and i != but and len(on[i]) < 2]
+        return rnd.choice([i for i in who if not on[i]] or [i for i in who if late(i, d)] or who)
     for d in (DAYS - 1, *range(DAYS - 1)):      # the last day first: nobody from half a year before fits it
-        a = next((i for i in everybody if ind[i] and len(on[i]) < 2 and late(i, d)), None) if slot[d] and all(on[i] for i in everybody if ind[i]) else fresh(slot[d])
-        on[a].append(d)
-        b = fresh(False); on[b].append(d); day[d] = [a, b]
+        a = somebody(slot[d], d); on[a].append(d)
+        b = somebody(False, d, a); on[b].append(d); day[d] = [a, b]
 
     def one(d):
         a, b = day[d]
         f = fits.get((a, b)) or (-60, 0, 3)
+        if not late(a, d) or not late(b, d): return f[0] - 60, *f[1:]
         # the same two never meet twice
         return (f[0] - 40, *f[1:]) if len(on[a]) > 1 and len(on[b]) > 1 and set(on[a]) == set(on[b]) else f
 
@@ -290,6 +294,10 @@ if __name__ == "__main__" and "look" not in sys.argv:
     P = [p for p in load() if p["views"] >= (16_000 if p["indian"] else 85_000) or p["f"] >= 125 and p["views"] >= 30_000
          or p["died"][0] < 1850 and (p["views"] >= 50_000 or p["f"] >= 80 and p["views"] >= 15_000)]
     print(len(P), "of them known widely enough;", sum(p["indian"] for p in P), "Indian")
+    if "pictures" in sys.argv:      # only people whose portrait is here, has been looked at and is free to use
+        pics, none = json.loads((ROOT / ".cache/sky/pics.json").read_text()), json.loads((ROOT / "facts/same-sky-pictures.json").read_text())["none"]
+        P = [p for p in P if (ROOT / ".cache/sky/pics" / p["q"]).exists() and p["q"] not in none and p["q"] in pics and "bad" not in pics[p["q"]]]
+        print(len(P), "of them with a fair portrait;", sum(p["indian"] for p in P), "Indian")
     fits, seconds = all_fits(P), int(sys.argv[1]) if len(sys.argv) > 1 else 240
     with multiprocessing.get_context("fork").Pool(3) as pool:
         tries = pool.starmap(choose, [(P, fits, seconds, seed) for seed in (5, 6, 7)])

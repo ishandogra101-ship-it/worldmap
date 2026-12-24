@@ -1,6 +1,6 @@
 """Portraits for Same Sky, 500 pixels wide, from the picture on each person's Wikidata record.
 
-Only pictures whose licence reads as public domain or Creative Commons. Saves the originals in .cache/sky/pics
+Only public domain, Creative Commons, and the open licences of the Indian and British governments. Saves the originals in .cache/sky/pics
 and what is known about them in .cache/sky/pics.json. A stopped run goes on where it was.
 
     skypics.py Q935 Q83672 ...      or, with no names, everybody in facts/same-sky.json
@@ -14,7 +14,7 @@ DIR, FILE = ROOT / ".cache/sky/pics", ROOT / ".cache/sky/pics.json"
 DIR.mkdir(parents=True, exist_ok=True)
 known = json.loads(FILE.read_text()) if FILE.exists() else {}
 facts = json.loads((ROOT / ".cache/sky/facts.json").read_text())
-FREE = re.compile(r"public domain|^cc|creative commons|no restrictions|pd", re.I)
+FREE = re.compile(r"public domain|^cc|creative commons|no restrictions|pd|^GODL|^OGL|^attribution$", re.I)
 
 
 def get(url, tries=60):

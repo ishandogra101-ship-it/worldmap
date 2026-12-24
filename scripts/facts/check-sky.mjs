@@ -27,7 +27,7 @@ function pair(at, z, facts) {
     if (age < 1 || age > 100) fail(at, `${p.name} lived ${age} years`);
     if (!Number.isFinite(p.lng) || !Number.isFinite(p.lat) || !p.place) fail(at, `${p.name} has no birthplace`);
     if (!there(`public/meet/${p.id}.webp`)) fail(at, `${p.name} has no portrait`);
-    if (!p.pic?.[0] || !/^(public domain|cc|pd|no restrictions)/i.test(p.pic[1]) || !p.pic[2].startsWith("https://commons.wikimedia.org/wiki/File:")) fail(at, `${p.name} has a portrait with no maker, licence or link`);
+    if (!p.pic?.[0] || !/^(public domain|cc|pd|no restrictions|godl|ogl|attribution)/i.test(p.pic[1]) || !p.pic[2].startsWith("https://commons.wikimedia.org/wiki/File:")) fail(at, `${p.name} has a portrait with no maker, licence or link`);
   }
   const from = before(a.born, b.born) > 0 ? a.born : b.born, to = before(a.died, b.died) < 0 ? a.died : b.died, shared = years(from, to);
   if (shared < 5) fail(at, `${a.name} and ${b.name} share ${shared} years`);
