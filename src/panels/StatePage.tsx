@@ -3,6 +3,7 @@ import { follow, MAX_YEAR, MIN_YEAR, select, setYear, store } from "../app/store
 import { arcFor, type Arc } from "../data/arcs";
 import { disputedAt } from "../data/disputed";
 import { entityOf } from "../data/entities";
+import { rulerOf } from "../data/elsewhere";
 import { reignsIn, type Reign } from "../data/reigns";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { goHere } from "../here/go";
@@ -11,18 +12,16 @@ import { mapController } from "../map/HistoricalMap";
 import { showState } from "../map/goTo";
 import { isCultureArea } from "../map/kinds";
 import { beforeAndAfter, entitiesWithin, type HeldBy } from "../map/pointLookup";
-import { ageIn, formatYear, wasIn } from "../util";
+import { ageIn, formatYear, stayText, wasIn } from "../util";
 import type { Entity, PolitySelection } from "../types";
 import Elsewhere from "./Elsewhere";
 import { BaRow, EntityRow, Line, openThere, Section, Wiki } from "./parts";
 
-type Stay = NonNullable<Entity["stays"]>[number];
 /** What the source says about this shape. */
 interface Fact { wp?: string; src: string; ohm?: number }
-interface Got { year: number; reigns: Reign[]; others: Reign[]; alive: { e: Entity; note: string }[]; fact: Fact | null }
+interface Got { year: number; reigns: Reign[]; /** the ruler of the power it answered to, when it had none of its own that we know */ above?: Reign; others: Reign[]; alive: { e: Entity; note: string }[]; fact: Fact | null }
 
 const base = (id: string) => id.split("#")[0];
-const inYears = ([from, to]: Stay) => (from === to ? `in ${formatYear(from)}` : `from ${formatYear(from)} to ${formatYear(to)}`);
 
 /** Everybody with something to do with this land in this year, and what exactly that is. */
 async function peopleOf(p: PolitySelection, entities: Entity[], year: number): Promise<Got> {
@@ -33,21 +32,22 @@ async function peopleOf(p: PolitySelection, entities: Entity[], year: number): P
   const inside = <T extends { lng: number; lat: number }>(list: T[]) => entitiesWithin(fc, (x) => names.has(String(x.NAME)), list);
   const once = <T extends { id: string }>(list: T[]) => list.filter((e, i) => list.findIndex((x) => base(x.id) === base(e.id)) === i);
   const reigns = once(all.filter((r) => r.states.some((n) => names.has(n))));
+  const over = p.subjectTo && p.subjectTo !== p.name && !reigns.length ? rulerOf(all, namesOf(fc, p.subjectTo)) : undefined;
   const own = new Set(reigns.map((r) => base(r.id)));
   // known to have lived or worked here in this very year, or else only born here
   const people = entities.filter((e) => e.kind === "figure" && wasIn(e, year));
   const stay = (e: Entity) => e.stays?.filter((s) => s[0] <= year && year <= s[1]);
   const here = inside(people.flatMap((e) => (stay(e) ?? []).filter((s) => s[4] !== undefined).map((s) => ({ e, s, lng: s[4]!, lat: s[5]! }))));
-  const alive = new Map(here.map(({ e, s }) => [e.id, { e, note: `${s[3]} in ${s[2]} ${inYears(s)}` }]));
+  const alive = new Map(here.map(({ e, s }) => [e.id, { e, note: stayText(s) }]));
   for (const e of inside(people)) {
     if (alive.has(e.id)) continue;
     const s = stay(e)?.[0], where = e.placeRole === "died" ? "died" : "born";
-    alive.set(e.id, { e, note: `${where} in ${e.place}${s ? `, ${s[3]} in ${s[2]} ${inYears(s)}` : ""}` });
+    alive.set(e.id, { e, note: `${where} in ${e.place}${s ? `, ${stayText(s)}` : ""}` });
   }
   const f = fc.features.find((x) => names.has(x.properties?.NAME))?.properties;
   return {
-    year, reigns, alive: [...alive.values()].sort((a, b) => b.e.prominence - a.e.prominence),
-    others: once(inside(all)).filter((r) => !own.has(base(r.id))),
+    year, reigns, above: over, alive: [...alive.values()].sort((a, b) => b.e.prominence - a.e.prominence),
+    others: once(inside(all)).filter((r) => !own.has(base(r.id)) && r !== over),
     fact: f ? { wp: f.WP, src: String(f.S ?? ""), ohm: f.O } : null,
   };
 }
@@ -113,6 +113,8 @@ export default function StatePage({ p, entities, year }: { p: PolitySelection; e
       {arc && <Held arc={arc} color={p.color} year={year} name={p.name} india={india} />}
 
       {got && got.reigns.length > 0 && <Section title="In power">{got.reigns.slice(0, 6).map(reignRow)}</Section>}
+
+      {got?.above && <Section title={`In power over the ${p.subjectTo!.replace(/^the /i, "")}`}>{reignRow(got.above)}</Section>}
 
       {got && got.alive.length > 0 && <Some title="Alive then" items={got.alive} row={({ e, note }) => <EntityRow key={e.id} e={e} note={note} end={ageIn(e, year)} />} />}
 

@@ -14,8 +14,8 @@
   "Suez Canal": "the search did not find it"
  },
  "ohm_shapes": 2982,
- "people": 674109,
- "rulers": 11666,
+ "people": 674110,
+ "rulers": 11667,
  "events": 44972,
  "pinned": 35487,
  "kinds": {
@@ -43,7 +43,7 @@
   "no date": 18794,
   "the office names no state": 13265,
   "no English name": 13040,
-  "the map shows another state holding the capital": 9766,
+  "the map shows another state holding the capital": 9765,
   "no place recorded": 7940,
   "no start of reign": 5990,
   "no birth date": 4842,
@@ -1618,7 +1618,7 @@
    "Russia",
    "Moscow",
    1920,
-   "Republics of the Soviet Union"
+   "Russian Soviet Federative Socialist Republic"
   ],
   [
    184,
@@ -4394,7 +4394,7 @@
    "Russia",
    "Moscow",
    1919,
-   "Russian State"
+   "Russian Soviet Federative Socialist Republic"
   ],
   [
    68,
@@ -4773,7 +4773,7 @@
    "Duchy of Bavaria"
   ]
  ],
- "clash_count": 9776,
+ "clash_count": 9775,
  "lives": {
   "rulers": 9591,
   "both": 7103,

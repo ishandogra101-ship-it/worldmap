@@ -8,7 +8,7 @@ from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 import shapely
-import compose
+import compose, names
 from common import LAST, ROOT, WORK, from_hist, show
 from compose import FIRST, G, name_of
 from sources import GRID
@@ -61,6 +61,25 @@ def owner_names(name, realm, a, b):
     return [(a, b, realm)]
 
 
+def extents(held):
+    """How much land each state held, and each empire with everything under it: data/extent.json."""
+    extent = {}
+    for kind, lists in held.items():
+        extent[kind] = {}
+        for n, xs in lists.items():
+            if kind == "wholes" and len(held["parts"].get(n, [])) == len(xs):
+                continue
+            out = []
+            for a, b, ids in runs(xs):
+                k = round(sum(xs[i][2] for i in ids))
+                if out and out[-1][3] == a - 1 and abs(out[-1][2] - k) < k * 0.002:
+                    out[-1][1], out[-1][3] = show(b), b
+                elif k:
+                    out.append([show(a), show(b), k, b])
+            extent[kind][n] = [o[:3] for o in out]
+    (ROOT / "public/data/extent.json").write_text(json.dumps(extent, ensure_ascii=False, separators=(",", ":")))
+
+
 def main():
     chosen = pickle.load(open(WORK / "chosen.pkl", "rb"))
     G["wd"] = json.loads((WORK / "wikidata.json").read_text())
@@ -91,25 +110,14 @@ def main():
             r = sorted({i for f, t, src, i in records[name] if src == "ohm" and f <= b and t >= a}, key=int)
             if "ohm" in srcs and r:
                 p["O"] = int(r[0])
-            feats.append((a, b, p, gj))
-            held["parts"][name].append((a, b, area))
-            held["wholes"][realm].append((a, b, area))
+            feats.append((a, b, p, gj, area))
+    names.fix([f[2] for f in feats])
+    for a, b, p, _, area in feats:
+        held["parts"][p["NAME"]].append((a, b, area))
+        held["wholes"][p["SUBJECTO"]].append((a, b, area))
+    feats = [f[:4] for f in feats]
 
-    extent = {}
-    for kind, names in held.items():
-        extent[kind] = {}
-        for n, xs in names.items():
-            if kind == "wholes" and len(held["parts"].get(n, [])) == len(xs):
-                continue
-            out = []
-            for a, b, ids in runs(xs):
-                k = round(sum(xs[i][2] for i in ids))
-                if out and out[-1][3] == a - 1 and abs(out[-1][2] - k) < k * 0.002:
-                    out[-1][1], out[-1][3] = show(b), b
-                elif k:
-                    out.append([show(a), show(b), k, b])
-            extent[kind][n] = [o[:3] for o in out]
-    (ROOT / "public/data/extent.json").write_text(json.dumps(extent, ensure_ascii=False, separators=(",", ":")))
+    extents(held)
 
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)

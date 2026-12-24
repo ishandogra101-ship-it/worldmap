@@ -3,7 +3,7 @@ import { store, useAtlas, select, setYear, follow } from "../app/store";
 import { Icon } from "../design/icons";
 import { mapController } from "../map/HistoricalMap";
 import { portrait } from "../data/faces";
-import { aliveIn, formatYear, lifeText, roughDistance, seenFrom, spanText, spanYears } from "../util";
+import { aliveIn, formatYear, lifeText, placeIn, roughDistance, seenFrom, spanText, spanYears } from "../util";
 import type { Entity, PeopleInfo, PlaceSelection, Selection, SiteInfo } from "../types";
 import { regionOf } from "../data/regions";
 import { beforeAndAfter, polityAt, type HeldBy } from "../map/pointLookup";
@@ -406,9 +406,10 @@ function EntityView({ e, entities }: { e: Entity; entities: Entity[] }) {
       {(e.kind === "ruler" || e.kind === "figure") && <Neighbour e={e} />}
 
       {e.wide && <p className="sheet__fine">{e.wide === "country" ? "The source names only the country, so this has no mark on the map." : "Spread over too large an area to mark at one spot."}</p>}
+      {e.stays && <Section title="Where they were">{e.stays.map((s) => <Row key={s[0] + s[2] + s[3]} label={spanYears(s[0], s[1])} value={`${s[3] === "lived" ? "Lived" : "Worked"} in ${s[2]}`} />)}</Section>}
       {e.place && (
         <p className="sheet__fine">
-          {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no birthplace that can be put on the map. Shown at the place of death, ${e.place}, in the year they died.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
+          {placeIn(e, year).stay ? `Shown at ${placeIn(e, year).stay![2]} in this year, and at the birthplace when nothing says where they were.` : e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no birthplace that can be put on the map. Shown at the place of death, ${e.place}, in the year they died.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
         </p>
       )}
 

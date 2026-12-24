@@ -437,7 +437,8 @@ def main():
     renamed = json.loads((ROOT / "facts/renamed.json").read_text()) if (ROOT / "facts/renamed.json").exists() else {}
     WANTED.update({renamed.get(t, t): [] for t in must["people"] + must["events"]})
     portraits = json.loads((ROOT / "facts/portraits.json").read_text())
-    hidden = {r["q"] for r in rows(READ / "family.jsonl")}
+    faces = json.loads((ROOT / "public/portraits/faces.json").read_text())
+    hidden = {r["q"] for r in rows(READ / "family.jsonl")} | {q for q, p in portraits.items() if p["portrait"].split("/")[-1] not in faces}
     citizen = {r["q"]: r["c"] for r in rows(READ / "citizen.jsonl")}
     stays = {r["q"]: r["s"] for r in rows(READ / "stays.jsonl") if r["s"]}
     spots = {r["q"]: r for r in rows(READ / "places.jsonl")}
@@ -596,7 +597,7 @@ def ohm_count():
 
 
 def credits(portraits, hidden, names):
-    """No portrait of Muhammad or his family is kept, and every one that is kept is credited."""
+    """No portrait of Muhammad or his family is kept, nor one without a face to see (scripts/app/faces.py), and every one that is kept is credited."""
     keep = {q: p for q, p in portraits.items() if q not in hidden}
     for q in set(portraits) - set(keep):
         for f in (ROOT / "public").rglob(portraits[q]["portrait"].split("/")[-1]):

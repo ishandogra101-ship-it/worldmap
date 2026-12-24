@@ -1,0 +1,322 @@
+{
+ "note": "Listings of people in a city that cannot stand beside the ones before and after them, found by scripts/pipeline/cities.py and not shown.",
+ "list": [
+  {
+   "city": "Algiers",
+   "year": 1925,
+   "listed": 2220000,
+   "beside": [
+    [
+     1900,
+     140000
+    ],
+    [
+     1950,
+     430000
+    ]
+   ]
+  },
+  {
+   "city": "Baghdad",
+   "year": 1150,
+   "listed": 10000,
+   "beside": [
+    [
+     1100,
+     150000
+    ],
+    [
+     1200,
+     100000
+    ]
+   ]
+  },
+  {
+   "city": "Bauru",
+   "year": 2000,
+   "listed": 3014000,
+   "townToday": 392947
+  },
+  {
+   "city": "Birmingham",
+   "year": 1970,
+   "listed": 2705000,
+   "beside": [
+    [
+     1950,
+     445000
+    ],
+    [
+     1975,
+     679000
+    ]
+   ]
+  },
+  {
+   "city": "Cirebon",
+   "year": 2000,
+   "listed": 2080000,
+   "townToday": 344851
+  },
+  {
+   "city": "Cordoba",
+   "year": 900,
+   "listed": 20000,
+   "beside": [
+    [
+     800,
+     160000
+    ],
+    [
+     1000,
+     450000
+    ]
+   ]
+  },
+  {
+   "city": "Danzhou",
+   "year": 2000,
+   "listed": 1391000,
+   "townToday": 256652
+  },
+  {
+   "city": "Delhi",
+   "year": 1375,
+   "listed": 1250000,
+   "beside": [
+    [
+     1354,
+     125000
+    ],
+    [
+     1398,
+     125000
+    ]
+   ]
+  },
+  {
+   "city": "Delhi",
+   "year": 1596,
+   "listed": 8000,
+   "beside": [
+    [
+     1530,
+     130000
+    ],
+    [
+     1666,
+     400000
+    ]
+   ]
+  },
+  {
+   "city": "Dingzhou",
+   "year": 2000,
+   "listed": 1025000,
+   "townToday": 152934
+  },
+  {
+   "city": "Huadian",
+   "year": 2000,
+   "listed": 1133000,
+   "townToday": 139047
+  },
+  {
+   "city": "Inwa",
+   "year": 1755,
+   "listed": 8000,
+   "beside": [
+    [
+     1750,
+     60000
+    ],
+    [
+     1770,
+     170000
+    ]
+   ]
+  },
+  {
+   "city": "Inwa",
+   "year": 1800,
+   "listed": 4000,
+   "beside": [
+    [
+     1770,
+     170000
+    ],
+    [
+     1832,
+     125665
+    ]
+   ]
+  },
+  {
+   "city": "Kediri",
+   "year": 2000,
+   "listed": 1663000,
+   "townToday": 301424
+  },
+  {
+   "city": "Lahore",
+   "year": 1600,
+   "listed": 34000,
+   "beside": [
+    [
+     1590,
+     300000
+    ],
+    [
+     1622,
+     500000
+    ]
+   ]
+  },
+  {
+   "city": "Leiyang",
+   "year": 2000,
+   "listed": 1112000,
+   "townToday": 129116
+  },
+  {
+   "city": "Magelang",
+   "year": 2000,
+   "listed": 1174000,
+   "townToday": 198971
+  },
+  {
+   "city": "Manado",
+   "year": 2000,
+   "listed": 3173000,
+   "townToday": 458582
+  },
+  {
+   "city": "Montevideo",
+   "year": 2000,
+   "listed": 13303000,
+   "beside": [
+    [
+     1975,
+     1430000
+    ]
+   ]
+  },
+  {
+   "city": "Nanhai",
+   "year": 1750,
+   "listed": 10000,
+   "beside": [
+    [
+     1725,
+     75000
+    ],
+    [
+     1800,
+     124000
+    ]
+   ]
+  },
+  {
+   "city": "Nanjing",
+   "year": 1970,
+   "listed": 200000,
+   "beside": [
+    [
+     1950,
+     1020000
+    ],
+    [
+     1975,
+     2000000
+    ]
+   ]
+  },
+  {
+   "city": "Nimes",
+   "year": 1399,
+   "listed": 1000,
+   "beside": [
+    [
+     1320,
+     16000
+    ],
+    [
+     1592,
+     10000
+    ]
+   ]
+  },
+  {
+   "city": "Palermo",
+   "year": 1150,
+   "listed": 125,
+   "beside": [
+    [
+     1100,
+     90000
+    ],
+    [
+     1200,
+     150000
+    ]
+   ]
+  },
+  {
+   "city": "Philadelphia",
+   "year": 1914,
+   "listed": 17600000,
+   "beside": [
+    [
+     1900,
+     1418000
+    ],
+    [
+     1925,
+     2085000
+    ]
+   ]
+  },
+  {
+   "city": "Setif",
+   "year": 2000,
+   "listed": 1311000,
+   "townToday": 252127
+  },
+  {
+   "city": "Tegal",
+   "year": 2000,
+   "listed": 1633000,
+   "townToday": 297173
+  },
+  {
+   "city": "Tianmen",
+   "year": 2000,
+   "listed": 1507000,
+   "townToday": 224871
+  },
+  {
+   "city": "Xiantao",
+   "year": 2000,
+   "listed": 1371000,
+   "townToday": 239406
+  },
+  {
+   "city": "Xinghua",
+   "year": 2000,
+   "listed": 1497000,
+   "townToday": 105918
+  },
+  {
+   "city": "Yangcheng",
+   "year": 2000,
+   "listed": 1367000,
+   "townToday": 62375
+  },
+  {
+   "city": "Yixing",
+   "year": 2000,
+   "listed": 1075000,
+   "townToday": 146610
+  }
+ ]
+}

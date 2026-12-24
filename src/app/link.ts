@@ -12,6 +12,7 @@ import { mapController } from "../map/HistoricalMap";
 import { loadFor } from "../data/entities";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { loadSnapshot } from "../map/borders";
+import { showState } from "../map/goTo";
 import { goHere } from "../here/go";
 import { formatYear } from "../util";
 import { say, select, setYear, startStory, store, type AtlasState, type Page } from "./store";
@@ -131,6 +132,7 @@ export async function person(id: string, year: number, at: number[] | null): Pro
 }
 
 async function openState(name: string, spot: number[] | null): Promise<void> {
+  if (!spot && (await showState(name, store.get().year))) return;
   const file = nearestSnapshot(await loadManifest(), store.get().year);
   const { fc, byGroup } = await loadSnapshot(file.file);
   const f = fc.features.find((x) => x.properties?.__name === name || x.properties?.__group === name);

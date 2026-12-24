@@ -20,7 +20,7 @@ import { peopleKind } from "./kinds";
 import { goHere } from "../here/go";
 import { spin } from "./spin";
 import { bringInTerrain } from "./terrain";
-import { spanYears, still } from "../util";
+import { placeIn, spanYears, still } from "../util";
 import { keep } from "../data/fetch";
 import type { Entity, PolitySummary } from "../types";
 
@@ -95,7 +95,7 @@ export const mapController = {
     });
   },
   /** Frame a state on its own land; its size gives a sensible zoom. */
-  frameEntity(e: Entity) { if (!e.wide) this.flyTo(e.lng, e.lat, 4.6); },
+  frameEntity(e: Entity) { if (!e.wide) { const at = placeIn(e, store.get().year); this.flyTo(at.lng, at.lat, 4.6); } },
   framePolity(p: Pick<PolitySummary, "lng" | "lat" | "area" | "mid">) {
     const z = p.area > 400 ? 2.6 : p.area > 80 ? 3.6 : p.area > 12 ? 4.6 : 5.6;
     this.flyTo(...(p.mid ?? [p.lng, p.lat]), z);

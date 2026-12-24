@@ -1,0 +1,7 @@
+{
+ "note": "Names on the map that belong to a government seated somewhere else, or to a union that did not exist yet. Found by comparing the capital CShapes 2.0 gives for the country with the capitals Wikidata gives for the name (more than 1,000 km apart, and not an occupation). The name is then the one OpenHistoricalMap has around that capital for the whole of those years.",
+ "list": [
+  { "name": "Russian State", "seat": [37.6156, 55.7522], "why": "CShapes: Moscow. The Russian State (Q4398229) sat in Ufa, Omsk and Irkutsk." },
+  { "name": "Republics of the Soviet Union", "seat": [37.6156, 55.7522], "why": "CShapes: Moscow. There was no Soviet Union until the end of 1922." }
+ ]
+}

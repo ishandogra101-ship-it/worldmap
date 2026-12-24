@@ -72,6 +72,20 @@ export function wasIn(e: { startYear: number; endYear: number; placeRole?: strin
   return e.sure.length > 0 && e.sure[0] <= year && year <= e.sure[1] && (e.placeRole !== "died" || year === e.endYear);
 }
 
+type Stay = [from: number, to: number, place: string, how: "lived" | "worked", lng?: number, lat?: number];
+/**
+ * Where somebody is shown in one year, and what the source says about them and
+ * that place. A birthplace is all that is known of most people, and then the
+ * words are "born here": nobody is said to have been where no source puts them.
+ */
+export function placeIn(e: { kind: string; lng: number; lat: number; place?: string; placeRole?: string; stays?: Stay[] }, year: number): { lng: number; lat: number; words: string; stay?: Stay } {
+  const stay = e.stays?.find((s) => s[0] <= year && year <= s[1] && s[4] !== undefined);
+  if (stay) return { lng: stay[4]!, lat: stay[5]!, words: `${stay[3]} here then`, stay };
+  return { lng: e.lng, lat: e.lat, words: e.kind !== "figure" ? "" : e.placeRole === "died" ? "died here" : "born here" };
+}
+/** "worked in Rome from 1508 to 1512" */
+export const stayText = (s: Stay) => `${s[3]} in ${s[2]} ${s[0] === s[1] ? `in ${formatYear(s[0])}` : `from ${formatYear(s[0])} to ${formatYear(s[1])}`}`;
+
 interface Alive { kind: string; sure?: number[]; startYear: number; endYear: number; placeRole?: string; ongoing?: boolean; born?: number; died?: number; living?: boolean; lifeApprox?: boolean; lifeVague?: boolean }
 /**
  * The years somebody was certainly alive, for every question of who lived at the
@@ -89,7 +103,7 @@ export function ageIn(e: Alive & { approx?: boolean; vague?: boolean }, year: nu
   const ruler = e.kind === "ruler", born = ruler ? e.born : e.startYear;
   if (born === undefined || born > year || (ruler ? e.lifeVague : e.vague)) return "";
   const n = year - born - (born < 0 && year > 0 ? 1 : 0);
-  return `${(ruler ? e.lifeApprox : e.approx) ? "about" : "aged"} ${n}`;
+  return n === 0 ? "born that year" : `${(ruler ? e.lifeApprox : e.approx) ? "about" : "aged"} ${n}`;
 }
 
 /** A ruler's birth and death in words, or nothing if neither is known. */

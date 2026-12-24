@@ -153,9 +153,8 @@ const HOME: Record<string, string[]> = {
 /** The names a page about a state covers: its own, or for an empire whose home has another name, that one. */
 export function namesOf(fc: FeatureCollection, name: string): Set<string> {
   const all = new Map(fc.features.map((f) => [String(f.properties?.NAME ?? ""), String(f.properties?.SUBJECTO ?? "")]));
-  if (all.has(name)) return new Set([name]);
-  const home = (HOME[name] ?? []).filter((n) => all.has(n));
-  return new Set(home.length ? home : [...all].filter(([, over]) => over === name).map(([n]) => n));
+  const own = [name, ...(HOME[name] ?? [])].filter((n) => all.has(n));
+  return new Set(own.length ? own : [...all].filter(([, over]) => over === name).map(([n]) => n));
 }
 
 interface Acc {

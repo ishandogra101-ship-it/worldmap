@@ -51,10 +51,24 @@ for (const e of all.values()) {
     reigning.set(base, life);
   }
   if (e.wide ? e.lng !== undefined || e.kind !== "event" : !Number.isFinite(e.lng) || Math.abs(e.lng) > 180 || !Number.isFinite(e.lat) || Math.abs(e.lat) > 90) fail(`${who} has no proper place`);
+  if (e.sure && !(e.sure.length === 0 || e.sure.length === 2 && e.startYear <= e.sure[0] && e.sure[0] <= e.sure[1] && e.sure[1] <= e.endYear)) fail(`${who} is sure of years outside their own dates`);
+  if ((e.vague || e.approx) && e.kind !== "event" && !e.sure && e.endYear < LAST) fail(`${who} has vague dates and does not say which years are certain`);
+  for (const [from, to, place, how, lng, lat] of e.stays ?? []) if (!(e.startYear <= from && from <= to && to <= e.endYear) || !place || !["lived", "worked"].includes(how) || (lng !== undefined && !(Math.abs(lng) <= 180 && Math.abs(lat) <= 90))) fail(`${who} has a stay that does not fit`);
   if (!/^Q\d+/.test(e.id)) fail(`${who} has no source`);
   if (e.kind === "figure" && !e.ongoing && !e.vague && !e.approx) { figures++; lives[span] = (lives[span] ?? 0) + 1; }
 }
 if (figures > 500) for (let k = 40; k < 95; k++) if ((lives[k] ?? 0) > 1.2 * (((lives[k - 1] ?? 0) + (lives[k + 1] ?? 0)) / 2) + 40) fail(`${lives[k]} people lived exactly ${k} years, more than the ages beside it`);
+// who was in power, by period: everybody once in each, under a state that is on the map in the reign
+const spans = new Map();
+for (const f of readdirSync(path.join(DATA, "borders"))) if (/^era_\d+\.json$/.test(f)) for (const g of read(`borders/${f}`).objects.b.geometries) { const p = g.properties; spans.set(p.NAME, [...(spans.get(p.NAME) ?? []), [p.FROM, p.TO]]); }
+index.forEach((p, n) => {
+  const rows = read(`reigns/${n}.json`), want = [...all.values()].filter((e) => e.kind === "ruler" && e.startYear <= p.to && e.endYear >= p.from);
+  if (new Set(rows.map((r) => r[5])).size !== want.length || rows.length !== want.length) fail(`${rows.length} reigns are listed from ${p.from} to ${p.to}, and there are ${want.length}`);
+  for (const r of rows) {
+    if (!at.has(`${r[5]}|${r[6]}|${r[7]}`)) fail(`the list of reigns sends ${r[0]} (${r[5]}) to the wrong file`);
+    for (const state of r[8]) if (!(spans.get(state) ?? []).some(([a, b]) => a <= r[3] && b >= r[2])) fail(`${r[0]} (${r[5]}) is said to rule ${state}, which is not on the map in those years`);
+  }
+});
 const found = new Set();
 for (const f of readdirSync(path.join(DATA, "names"))) for (const r of read(`names/${f}`)) {
   found.add(r[5]);

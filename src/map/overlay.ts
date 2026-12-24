@@ -1,7 +1,7 @@
 import type maplibregl from "maplibre-gl";
 import type { Entity, LayerId, PeopleInfo, PolitySummary } from "../types";
 import { iconSvg, figureIcon } from "../design/icons";
-import { formatYearShort, seenFrom, spanText, wasIn } from "../util";
+import { formatYearShort, placeIn, seenFrom, spanText, wasIn } from "../util";
 import { portrait } from "../data/faces";
 import { isCultureArea, peopleKind } from "./kinds";
 import { peoplesUnder, shortName } from "./ground";
@@ -535,7 +535,7 @@ export class OverlayEngine {
       if (e.kind === "city" && !this.layers.cities) continue;
       if (far && e.kind === "event" && LASTING.has(e.category ?? "")) continue;
       if (faces && (e.kind === "ruler" || e.kind === "figure") && !e.portrait) continue;
-      const size = e.kind === "city" ? 16 : markSize(e);
+      const size = e.kind === "city" ? 16 : markSize(e), at = placeIn(e, this.year);
       const weight =
         e.kind === "ruler" ? 700 + e.prominence * 2
         : e.kind === "figure" ? 660 + e.prominence * 2
@@ -544,7 +544,7 @@ export class OverlayEngine {
       c.push({
         key: `${e.kind[0].toUpperCase()}:${e.id}`,
         kind: e.kind as Kind,
-        lng: e.lng, lat: e.lat,
+        lng: at.lng, lat: at.lat,
         weight,
         w: size + 6, h: size + 6,
         entity: e,
@@ -869,9 +869,10 @@ export class OverlayEngine {
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectEntity(e); });
     el.addEventListener("pointerenter", (ev) => {
       this.hoveredKey = `${e.kind[0].toUpperCase()}:${e.id}`;
+      const words = placeIn(e, this.year).words;
       const years = e.kind === "event" && e.startYear === e.endYear
         ? undefined
-        : spanText(e);
+        : spanText(e) + (words && `, ${words}`);
       this.cb.onHover({
         name: e.name,
         subtitle: e.category,
