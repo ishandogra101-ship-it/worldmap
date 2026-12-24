@@ -94,7 +94,7 @@ export function baseStyle(year: number): StyleSpecification {
       sites: { type: "geojson", data: EMPTY },
       water: { type: "geojson", data: asset("ground/water.json") },
       coast: { type: "vector", url: `pmtiles://${new URL(asset("data/coast.pmtiles"), window.location.href).href}` },
-      ground: { type: "raster", tiles: [new URL(asset("ground/"), window.location.href).href + "{z}/{x}-{y}.webp"], tileSize: 512, maxzoom: 4 },
+      ground: { type: "raster", tiles: [new URL(asset("ground/"), window.location.href).href + "{z}/{x}-{y}.avif"], tileSize: 512, maxzoom: 4 },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": LAND } },

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useAtlas } from "../app/store";
+import { lookYear, useAtlas } from "../app/store";
 import { ageOf, skyPicture, type Age } from "../look/ages";
 
 /** The night sky as people of this age painted it. A new age fades in over the last one. */
 export default function Sky() {
-  const age = useAtlas((s) => ageOf(s.year));
+  const age = useAtlas((s) => ageOf(lookYear(s)));
   const [shown, setShown] = useState<Age[]>([age]);
   useEffect(() => {
     setShown((a) => (a[a.length - 1] === age ? a : [a[a.length - 1], age]));

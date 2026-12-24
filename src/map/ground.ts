@@ -75,6 +75,15 @@ export async function loadSites(year: number): Promise<FeatureCollection> {
 }
 
 /** Puts one year's peoples and sites on a map, dropping answers that arrive too late. */
+/** An old browser that cannot read the light tiles gets the heavier ones. */
+export function heavyGroundIfNeeded(map: maplibregl.Map): void {
+  map.on("error", (e) => {
+    if ((e as unknown as { sourceId?: string }).sourceId !== "ground") return;
+    const src = map.getSource("ground") as maplibregl.RasterTileSource | undefined;
+    if (src?.tiles?.[0].endsWith(".avif")) src.setTiles([src.tiles[0].replace(/avif$/, "webp")]);
+  });
+}
+
 export class GroundPainter {
   private seq = 0;
   constructor(private map: maplibregl.Map, private done: () => void = () => {}) {}

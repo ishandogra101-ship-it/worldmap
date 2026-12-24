@@ -11,6 +11,10 @@ import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { arcFor, type Arc } from "../data/arcs";
 import Sheet from "./Sheet";
+import Picture from "./Picture";
+import { nextAfter, worth } from "./next";
+import { mayPicture, useLead } from "../data/picture";
+import { goHere } from "../here/go";
 import { isCultureArea, peopleKind } from "../map/kinds";
 import { disputedAt } from "../data/disputed";
 
@@ -109,6 +113,21 @@ function realmsElsewhere(
     .slice(0, limit);
 }
 
+/** Opens a person or an event, and goes to where and when it was. */
+function goTo(e: Entity): void {
+  setYear(e.kind === "event" ? e.startYear : e.kind === "ruler" ? seenFrom(e) : midYear(e));
+  select({ kind: "entity", entity: e });
+  mapController.frameEntity(e);
+}
+
+/** Plays the years of one life, with the panel out of the way and the globe where it began. */
+function playLife(e: Entity): void {
+  follow(e.name, seenFrom(e), e.endYear, e);
+  setYear(seenFrom(e));
+  store.set({ playing: true, selection: null, page: null, story: null });
+  if (!e.wide) mapController.flyTo(e.lng, e.lat, 3.6);
+}
+
 const KIND_LABEL: Record<Entity["kind"], string> = {
   ruler: "Ruler",
   figure: "Person",
@@ -122,10 +141,15 @@ export default function EntityPanel() {
   const polities = useAtlas((s) => s.polities);
   const year = useAtlas((s) => s.year);
 
-  if (!selection) return null;
+  const told = useAtlas((s) => s.story !== null);
+  // a story lights up its state on the map, and does its own talking
+  if (!selection || (told && selection.kind === "polity")) return null;
   const id = selection.kind === "entity" ? selection.entity.id : selection.kind === "polity" ? selection.group + selection.name : selection.kind;
+  const keep = selection.kind === "entity" ? { name: selection.entity.name, note: spanText(selection.entity) }
+    : selection.kind === "polity" ? { name: `${selection.name}, ${formatYear(year)}`, note: "" }
+    : selection.kind === "place" ? { name: selection.name, note: selection.region } : undefined;
   return (
-    <Sheet id={id} label="Details" onClose={() => select(null)}>
+    <Sheet id={id} label="Details" onClose={() => select(null)} keep={keep}>
       {selection.kind === "polity"
         ? <PolityView p={selection} entities={entities} polities={polities} year={year} />
         : selection.kind === "people" ? <PeopleView p={selection.people} others={selection.others} />
@@ -266,11 +290,6 @@ function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
     })().catch(() => {});
     return () => { alive = false; };
   }, [p, year]);
-  const open = async () => {
-    const snap = nearestSnapshot(await loadManifest(), year);
-    const s = (await loadSnapshot(snap.file)).byGroup.get(got!.now!.group);
-    if (s) select({ kind: "polity", name: got!.now!.name, group: s.group, color: s.color, tier: s.tier, area: s.area, lng: p.lng, lat: p.lat, snapshotYear: snap.year });
-  };
   return (
     <div className="sheet__body">
       <div className="eyebrow">Town today</div>
@@ -288,16 +307,24 @@ function PlaceView({ p, year }: { p: PlaceSelection; year: number }) {
           </div>
         </Section>
       )}
-      {got?.now && (
-        <div className="sheet__actions">
-          <button className="btn" onClick={() => void open()}>About {got.now.name}</button>
-        </div>
-      )}
+      <div className="sheet__actions sheet__actions--main">
+        <button className="btn" onClick={() => void goHere(p.lng, p.lat, p.name)}>Everyone who held {p.name}</button>
+        {got?.now && <button className="btn btn--quiet" onClick={() => void openThere(p.lng, p.lat, year)}>About {got.now.name}</button>}
+      </div>
       <div className="sheet__foot">
         <Out href="https://www.geonames.org">Position from GeoNames</Out>
       </div>
     </div>
   );
+}
+
+/** The state that holds a spot in a year, opened. */
+async function openThere(lng: number, lat: number, year: number): Promise<void> {
+  const snap = nearestSnapshot(await loadManifest(), year);
+  const { fc, byGroup } = await loadSnapshot(snap.file);
+  const held = polityAt(fc, lng, lat), s = held && byGroup.get(held.group);
+  setYear(year);
+  if (held && s) select({ kind: "polity", name: held.name, group: s.group, color: s.color, tier: s.tier, area: s.area, lng, lat, snapshotYear: snap.year, subjectTo: s.group !== held.name ? s.group : undefined });
 }
 
 function CityFacts({ e }: { e: Entity }) {
@@ -474,6 +501,11 @@ function PolityView({ p, entities, polities, year }: {
         </Section>
       )}
 
+      <div className="sheet__actions sheet__actions--main">
+        {ba?.after && <button className="btn btn--next" onClick={() => void openThere(p.lng, p.lat, ba.after!.year)}><small>What happened next</small>{ba.after.group === p.group ? ba.after.name : `${ba.after.name} takes over`}, {formatYear(ba.after.year)}</button>}
+        <button className="btn btn--quiet" onClick={() => void goHere(p.lng, p.lat)}>Everyone who held this spot</button>
+      </div>
+
       {arc && <ArcView arc={arc} color={p.color} year={year} name={p.name} />}
 
       <Wiki title={fact?.wp} />
@@ -551,34 +583,23 @@ function EntityView({ e, entities, polities }: {
   const contemporaries = useMemo(
     () => entities
       .filter((o) => o.id !== e.id && o.kind !== "event" && o.kind !== "city"
-        && o.startYear <= mid && mid <= o.endYear)
-      .sort((a, b) => b.prominence - a.prominence)
+        && seenFrom(o) <= mid && mid <= o.endYear)
+      .sort((a, b) => worth(b, e) - worth(a, e))
       .slice(0, 5),
-    [entities, e.id, mid],
+    [entities, e, mid],
   );
 
   /**
-   * Events falling inside this life or reign, anywhere on earth.
-   *
-   * Sorted by how near they happened, not by when. Sorted by year, Mehmed II's
-   * list opened on the Battle of St. Jakob an der Birs in Switzerland and
-   * closed on the Tumu Crisis in China, under a heading reading "While Mehmed
-   * ruled" — every word of it true, and an invitation to read a connection
-   * that is not there. Nearest first puts Varna and Kosovo at the top, where
-   * a reader of the Ottoman panel expects them.
-   *
-   * Nothing is filtered out. Choosing a radius would mean picking a number
-   * with nothing behind it, and a distant event in the same years is worth
-   * seeing. Anything outside the subject's own region carries that region
-   * beside it, so the list says where as well as when and claims nothing by
-   * sitting under the heading.
+   * Events inside this life or reign: the best known first, less so the further
+   * away. Anything in another part of the world says where it was, so that the
+   * list never hints at a link that is not there.
    */
   const during = useMemo(() => {
     if (e.kind === "event" || e.startYear === e.endYear) return [];
     const home = regionOf(e.lng, e.lat);
     return entities
       .filter((o) => o.kind === "event" && o.startYear >= e.startYear && o.startYear <= e.endYear)
-      .sort((a, b) => (a.wide || e.wide ? 1e9 : roughDistance(a, e)) - (b.wide || e.wide ? 1e9 : roughDistance(b, e)) || b.prominence - a.prominence)
+      .sort((a, b) => worth(b, e) - worth(a, e))
       .slice(0, 6)
       .map((o) => {
         // The region boundaries are meridians and parallels, so two points a
@@ -602,29 +623,51 @@ function EntityView({ e, entities, polities }: {
     : e.kind === "figure" ? "In the same years"
     : "";
 
+  const year = useAtlas((s) => s.year);
+  const next = useMemo(() => nextAfter(e, entities, year, related), [e, entities, year]);
+  const may = mayPicture(e);
+  const l = useLead(e.wp);
+  const pic = may ? l?.pic : undefined;
+  const name = (
+    <div className="hero__name">
+      <h2 className="sheet__title">{e.name}</h2>
+      <p className="sheet__sub">{e.kind === "event" ? "" : `${kindLabel}${e.category ? `, ${e.category}` : ""}`}</p>
+    </div>
+  );
+
   return (
     <div className="sheet__body">
-      <div className="sheet__head">
-        {e.portrait ? (
-          <Portrait file={e.portrait} />
-        ) : (
-          <span className="sheet__badge" aria-hidden="true">
-            <Icon
-              name={e.kind === "ruler" ? "ruler" : e.kind === "event" ? eventIcon(e.category) : figureIcon(e.category)}
-              size={20}
-            />
-          </span>
-        )}
-        <div>
-          <div className="eyebrow">{kindLabel}</div>
-          <h2 className="sheet__title">{e.name}</h2>
-          {e.category && <div className="sheet__sub">{e.category}</div>}
+      {pic ? <Picture pic={pic} face={e.kind !== "event"}>{name}</Picture> : (
+        <div className="sheet__head">
+          {e.portrait && <Portrait file={e.portrait} />}
+          {name}
         </div>
-      </div>
+      )}
 
       <div className="sheet__dates">
         <span className="eyebrow">{verb}</span>
         <span className="tnum">{span}</span>
+      </div>
+
+      {l?.text ? (
+        <>
+          <p className="sheet__prose">{l.text}</p>
+          <p className="sheet__fine"><a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(e.wp!.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">From Wikipedia</a>, CC BY-SA 4.0</p>
+        </>
+      ) : e.description && <p className="sheet__prose">{e.description}</p>}
+      {e.disputed && <p className="sheet__fine">Historians disagree about whether this person lived.</p>}
+      {e.kind === "city" && e.pops && <CityFacts e={e} />}
+
+      <div className="sheet__actions sheet__actions--main">
+        {next && (
+          <button className="btn btn--next" onClick={() => goTo(next)}>
+            <small>What happened next</small>{next.name}{next.startYear !== year && `, ${formatYear(next.startYear)}`}
+          </button>
+        )}
+        {!isPoint && e.kind !== "event" && e.kind !== "city" && (
+          <button className="btn btn--quiet" onClick={() => playLife(e)}>{e.kind === "ruler" ? "Play this reign" : "Play this life"}</button>
+        )}
+        <button className="btn btn--quiet" onClick={() => { setYear(isPoint ? e.startYear : midYear(e)); mapController.frameEntity(e); }}>Show on the map</button>
       </div>
 
       {e.wide && <p className="sheet__fine">{e.wide === "country" ? "The source names only the country, so this has no mark on the map." : "Spread over too large an area to mark at one spot."}</p>}
@@ -633,37 +676,6 @@ function EntityView({ e, entities, polities }: {
           {e.placeRole === "born" ? `Shown at the birthplace, ${e.place}.` : e.placeRole === "died" ? `The sources give no birthplace that can be put on the map. Shown at the place of death, ${e.place}, in the year they died.` : e.placeRole === "seat" ? `Shown at ${e.place}${e.oneOf ? ", one of several capitals its source lists" : ""}.` : `At ${e.place}.`}
         </p>
       )}
-
-      {e.disputed && <p className="sheet__fine">Historians disagree about whether this person lived.</p>}
-      {e.description && <p className="sheet__prose">{e.description}</p>}
-      {e.kind === "city" && e.pops && <CityFacts e={e} />}
-      <Wiki title={e.wp} />
-
-      <div className="sheet__actions">
-        <button
-          className="btn"
-          onClick={() => {
-            const mid = isPoint ? e.startYear : midYear(e);
-            setYear(mid);
-            mapController.frameEntity(e);
-          }}
-        >
-          <Icon name="globe" size={14} />
-          Show on the map
-        </button>
-        {!isPoint && (
-          <button
-            className="btn btn--quiet"
-            onClick={() => {
-              follow(e.name, e.startYear, e.endYear);
-              setYear(seenFrom(e));
-            }}
-          >
-            <Icon name="follow" size={14} />
-            Follow
-          </button>
-        )}
-      </div>
 
       {e.kind !== "city" && peers.length > 0 && (
         <Section title="Others who ruled here">
@@ -765,9 +777,8 @@ function ArcView({
       <div className="sheet__actions sheet__actions--tight">
         <button
           className="btn btn--quiet"
-          onClick={() => { follow(name, Math.max(first, -3000), last); setYear(first); store.set({ playing: true }); }}
+          onClick={() => { follow(name, Math.max(first, -3000), last); setYear(first); store.set({ playing: true, page: null, story: null }); }}
         >
-          <Icon name="follow" size={14} />
           Watch it change
         </button>
       </div>

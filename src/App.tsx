@@ -13,10 +13,16 @@ import EntityPanel from "./panels/EntityPanel";
 import About from "./panels/About";
 import CommandPalette from "./search/CommandPalette";
 import { loadEntities, lostSome } from "./data/entities";
-import { store, useAtlas, setYear, select, toggleCompare, togglePlay } from "./app/store";
+import { store, useAtlas, setYear, select, togglePlay, handleYear, moveHandle } from "./app/store";
 import { stepToChange, stepOneYear, loadChanges } from "./timeline/changes";
 import { Trouble } from "./hud/Trouble";
 import { yearToFrac, fracToYear } from "./timeline/timeScale";
+import { startLinks, open } from "./app/link";
+import { startSound } from "./app/sound";
+import { recall, watchSeen } from "./app/kept";
+import Game, { closeGame, openGame } from "./game/Game";
+import Said, { Spoken } from "./hud/Said";
+import { startCompare } from "./hud/Top";
 
 function isTyping(t: EventTarget | null): boolean {
   const el = t as HTMLElement | null;
@@ -30,6 +36,20 @@ function isPressable(t: EventTarget | null): boolean {
   return !!(t as HTMLElement | null)?.closest?.("button, a[href], summary, select, [role=button], [role=separator]");
 }
 
+/**
+ * The first screen shows a place and a year, no people. They are the heaviest
+ * download, so they wait for the map, or for the reader to move on.
+ */
+function mapDrawn(): Promise<void> {
+  if (!store.get().opening) return Promise.resolve();
+  return new Promise((done) => {
+    const go = () => { stop(); window.clearTimeout(late); done(); };
+    const stop = store.subscribe(() => { const s = store.get(); if (!s.opening || (!s.loadingMap && !waiting)) { if (!s.opening) go(); else { waiting = window.setTimeout(go, 2500); } } });
+    let waiting = 0;
+    const late = window.setTimeout(go, 15000);
+  });
+}
+
 export default function App() {
   const attempt = useAtlas((s) => s.attempt);
 
@@ -39,7 +59,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadEntities()
+    mapDrawn().then(loadEntities)
       .then((entities) => store.set(lostSome() ? { entities, booted: true, fault: store.get().fault ?? "people" } : { entities, booted: true }))
       .catch(() => store.set({ booted: true }));
     void loadChanges().catch(() => {});
@@ -63,17 +83,27 @@ export default function App() {
         if (s.commandOpen) store.set({ commandOpen: false });
         else if (s.aboutOpen) store.set({ aboutOpen: false });
         else if (s.selection) select(null);
-        else if (s.page) store.set({ page: null });
+        else if (s.page) store.set({ page: null, here: null });
+        else if (s.game) closeGame();
+        else if (s.playing) store.set({ playing: false });
         else if (s.compareYear !== null) store.set({ compareYear: null });
         return;
       }
       // behind an open window or menu, keys must not move the map
       if (s.commandOpen || s.aboutOpen) return;
+      const letter = e.key.length === 1 && e.key !== " ";
+      if (letter && (!recall().letters || e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (s.game && e.key !== "/" && !e.key.startsWith("Arrow")) return;
       if (e.key === " " && isPressable(e.target)) return;
       if (e.key === "/") { e.preventDefault(); store.set({ commandOpen: true }); return; }
-      if (e.key === "c" || e.key === "C") { e.preventDefault(); toggleCompare(); return; }
+      if (e.key === "c" || e.key === "C") { e.preventDefault(); startCompare(); return; }
       if (e.key === " ") { e.preventDefault(); togglePlay(); return; }
 
+      if (s.game && !s.game.done) {
+        const by = e.shiftKey ? 25 : e.altKey ? 1 : 5;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); moveHandle(handleYear(s) + (e.key === "ArrowLeft" ? -by : by)); }
+        return;
+      }
       const nudge = (mult: number) => {
         e.preventDefault();
         store.set({ playing: false });
@@ -95,8 +125,18 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // the first thing on screen: a link that was opened, today's puzzle, or the middle of a story
+  useEffect(() => {
+    const stop = [startLinks(), watchSeen(), startSound()];
+    const h = window.location.hash;
+    if (h === "#puzzle") openGame();
+    else if (h.length > 1) void open(h);
+    return () => stop.forEach((f) => f());
+  }, []);
+
   return (
     <div className="app">
+      <a className="skip" href="#year" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>(".timeline__track")?.focus(); }}>Skip the map and go to the timeline</a>
       <Sky />
       <Top />
       <HistoricalMap />
@@ -107,12 +147,15 @@ export default function App() {
       <Zoomer />
       <StoryPlayer />
       <Pages />
+      <Game />
       <EntityPanel />
 
       <Tooltip />
       <CommandPalette />
       <About />
       <Trouble />
+      <Said />
+      <Spoken />
     </div>
   );
 }

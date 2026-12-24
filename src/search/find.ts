@@ -211,3 +211,11 @@ export async function find(query: string, loaded: Entity[]): Promise<Found> {
 export const GROUP_LABEL: Record<ResultKind, string> = {
   year: "Time", action: "Actions", state: "Countries and states", place: "Towns and cities", ruler: "Rulers", figure: "People", event: "Events",
 };
+
+/** Towns only, for "What was here?". */
+export async function townsLike(query: string, loaded: Entity[]): Promise<{ id: string; title: string; subtitle?: string; lng: number; lat: number }[]> {
+  const words = plain(query).split(" ").filter(Boolean);
+  if (!words.length) return [];
+  const list = await findTowns(words, loaded.filter((e) => e.kind === "city"));
+  return list.flatMap((r) => { const at = r.town ?? r.entity; return at ? [{ id: r.id, title: r.title, subtitle: r.town ? r.subtitle : undefined, lng: at.lng, lat: at.lat }] : []; });
+}

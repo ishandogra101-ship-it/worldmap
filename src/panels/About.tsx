@@ -1,17 +1,25 @@
 import { store, useAtlas } from "../app/store";
+import { useHold } from "../app/focus";
 import { Icon } from "../design/icons";
 import Coverage from "./Coverage";
 import { AGES } from "../look/ages";
 
 export default function About() {
   const open = useAtlas((s) => s.aboutOpen);
-  if (!open) return null;
+  return open ? <Window /> : null;
+}
+
+function Window() {
+  const box = useHold();
   const close = () => store.set({ aboutOpen: false });
 
   return (
     <div className="modal-scrim" onPointerDown={close}>
       <div
         className="modal"
+        ref={box}
+        tabIndex={-1}
+        aria-modal="true"
         role="dialog"
         aria-label="About this atlas"
         onPointerDown={(e) => e.stopPropagation()}
@@ -124,6 +132,17 @@ export default function About() {
         <Section title="The skies">
           <p>The sky behind the globe changes with the age. Each one is the night as people of that time painted it, or a photograph of it for our own.</p>
           {AGES.map((a) => <p key={a.id}>{a.name}: <A href={a.sky.link}>{a.sky.what}</A>. {a.sky.by}.</p>)}
+        </Section>
+
+        <Section title="Stories, sounds and the puzzle">
+          <p>
+            Every stop in a story links to the Wikipedia articles its facts come from, and every picture says who made it.
+            The sounds are real recordings of today, by Joseph Sardin (<A href="https://bigsoundbank.com">BigSoundBank</A>, CC0).
+            Town names in &ldquo;What was here?&rdquo; come from <A href="https://www.geonames.org">GeoNames</A> (CC BY 4.0).
+          </p>
+          <p>
+            Your favourites, your puzzle days and the countries you have opened are kept in this browser only. Nobody else sees them.
+          </p>
         </Section>
 
         <Section title="Keyboard">

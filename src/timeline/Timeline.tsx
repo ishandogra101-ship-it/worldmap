@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { yearToFrac, fracToYear, buildTicks } from "./timeScale";
-import { store, useAtlas, setYear, setCompareYear } from "../app/store";
+import { store, useAtlas, handleYear, moveHandle, setCompareYear } from "../app/store";
+import { play } from "./play";
 import { AGES, ageOf } from "../look/ages";
 import { MIN_YEAR, MAX_YEAR, formatYear } from "../util";
 
-/** A full sweep of history takes this long, measured on the track rather than
- *  in years — so playback moves at a constant visual speed across a non-linear
- *  scale instead of racing through antiquity. */
-const SWEEP_MS = 78_000;
-
 export default function Timeline() {
-  const year = useAtlas((s) => s.year);
+  const year = useAtlas(handleYear);
+  const game = useAtlas((s) => s.game);
   const playing = useAtlas((s) => s.playing);
   const followed = useAtlas((s) => s.followed);
   const compareYear = useAtlas((s) => s.compareYear);
@@ -35,42 +32,7 @@ export default function Timeline() {
   const frac = yearToFrac(year);
   const age = ageOf(year);
 
-  // --- playback: advance along the track, not along the years ---
-  //
-  // Following a realm scopes the sweep to the years it was mapped in, so play
-  // watches one empire rise and fall instead of all of history. A short span
-  // still gets enough seconds to read rather than flashing past.
-  useEffect(() => {
-    if (!playing) return;
-    const f = store.get().followed;
-    const lo = f ? yearToFrac(f.from) : 0;
-    const hi = f ? yearToFrac(f.to) : 1;
-    const span = Math.max(hi - lo, 1e-4);
-    const duration = f ? Math.max(SWEEP_MS * span, 9_000) : SWEEP_MS;
-
-    // Position is held as a fraction of the track. Reading it back out of the
-    // year each frame rounds the sub-year step away and stops playback dead
-    // wherever the scale is dense, which is most of the last six centuries.
-    let pos = yearToFrac(store.get().year);
-    if (pos < lo || pos >= hi) pos = lo;
-
-    let raf = 0;
-    let last = performance.now();
-    const step = (now: number) => {
-      const dt = now - last;
-      last = now;
-      pos += (dt / duration) * span;
-      if (pos >= hi) {
-        setYear(f ? f.to : MAX_YEAR);
-        store.set({ playing: false });
-        return;
-      }
-      setYear(fracToYear(pos));
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  useEffect(() => (playing ? play() : undefined), [playing, followed]);
 
   const seekFromClientX = useCallback((clientX: number) => {
     const el = trackRef.current;
@@ -78,7 +40,7 @@ export default function Timeline() {
     const r = el.getBoundingClientRect();
     const y = fracToYear((clientX - r.left) / r.width);
     if (grabbed.current === "b") setCompareYear(y);
-    else setYear(y);
+    else moveHandle(y);
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -108,7 +70,7 @@ export default function Timeline() {
 
   const onWheel = (e: React.WheelEvent) => {
     const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
-    setYear(fracToYear(yearToFrac(store.get().year) + delta * 0.00035));
+    moveHandle(fracToYear(yearToFrac(handleYear(store.get())) + delta * 0.00035));
   };
 
   // everything that floats above the timeline is placed from its real height
@@ -131,7 +93,7 @@ export default function Timeline() {
         ref={trackRef}
         role="slider"
         tabIndex={0}
-        aria-label="Year"
+        aria-label={game && !game.done ? "Your guess" : "Year"}
         aria-valuemin={MIN_YEAR}
         aria-valuemax={MAX_YEAR}
         aria-valuenow={year}
@@ -155,6 +117,11 @@ export default function Timeline() {
             );
           })}
         </div>
+
+        {game && !game.done && [
+          [0, Math.max(0, ...game.guesses.filter((g) => g < game.year).map(yearToFrac))],
+          [Math.min(1, ...game.guesses.filter((g) => g > game.year).map(yearToFrac)), 1],
+        ].map(([a, b], i) => b > a && <div key={i} className="tl-out" style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }} />)}
 
         {followed && (
           <div

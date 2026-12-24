@@ -1,8 +1,17 @@
 import { useEffect, useReducer, useRef } from "react";
+import type { Holder } from "../here/spot";
 import type { Entity, LayerId, PolitySummary, Selection, HoverInfo } from "../types";
 
-/** year: everything known for the year on screen; stories: pick one; more: settings and the rest */
-export type Page = "year" | "stories" | "more";
+/** year: everything known for the year on screen; here: who held one spot; saved: what you kept and where you have been */
+export type Page = "year" | "stories" | "here" | "saved" | "more";
+export type Speed = "slow" | "normal" | "fast";
+/** One spot through all of time. `at` is the holder on screen, and `running` steps through them. */
+export interface Here { lng: number; lat: number; name: string; holders: Holder[] | null; at: number; running: boolean }
+/** A line said while history plays. */
+export interface Call { year: number; text: string; lng?: number; lat?: number }
+/** The puzzle of the day, while it is being played. Everything else that gives the year away is hidden. */
+export interface Game { day: number; year: number; guesses: number[]; done: boolean; /** where the timeline handle stands */ pick: number }
+export interface Followed { label: string; from: number; to: number; who?: Entity }
 /** What has gone wrong; hud/Trouble.tsx says it in words. */
 export type Fault = "no-map" | "lost" | "crash" | "borders" | "people";
 
@@ -21,7 +30,15 @@ export interface AtlasState {
   commandOpen: boolean;
   aboutOpen: boolean;
   /** entity or polity the timeline is scoped to, if any */
-  followed: { label: string; from: number; to: number } | null;
+  followed: Followed | null;
+  speed: Speed;
+  call: Call | null;
+  here: Here | null;
+  game: Game | null;
+  /** the first screen, until anything is pressed */
+  opening: boolean;
+  /** a short word at the bottom of the screen, such as "Link copied" */
+  said: string | null;
   /**
    * The second year, when the map is split. `year` remains the left-hand year,
    * so every other part of the app keeps working unchanged while compare is on.
@@ -51,6 +68,12 @@ const initial: AtlasState = {
   commandOpen: false,
   aboutOpen: false,
   followed: null,
+  speed: "normal",
+  call: null,
+  here: null,
+  game: null,
+  opening: false,
+  said: null,
   compareYear: null,
   story: null,
   booted: false,
@@ -86,6 +109,8 @@ class AtlasStore {
 }
 
 export const store = new AtlasStore();
+/** The year that decides sky and colours. While the puzzle hides the year, so must they. */
+export const lookYear = (s: AtlasState) => (s.game && !s.game.done ? 1700 : s.year);
 
 /**
  * Subscribe to a slice. Components only re-render when their own slice changes,
@@ -135,19 +160,27 @@ export function setYear(year: number): void {
   store.set({ year: clamped });
 }
 
+/** The timeline moves the year, or your guess while the puzzle is on. */
+export const handleYear = (s: AtlasState) => (s.game && !s.game.done ? s.game.pick : s.year);
+export function moveHandle(year: number): void {
+  const g = store.get().game;
+  if (g && !g.done) store.set({ game: { ...g, pick: Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || 1 } });
+  else setYear(year);
+}
+
 /** Playing leaves a story: its card would go on talking about a year long gone. */
 export function togglePlay(): void {
   const s = store.get();
-  store.set(s.playing ? { playing: false } : { playing: true, story: null });
+  store.set(s.playing ? { playing: false } : { playing: true, story: null, page: null, opening: false, selection: s.followed ? s.selection : null });
 }
 
 export function select(selection: Selection | null): void {
-  store.set(selection ? { selection, page: null } : { selection });
+  store.set(selection ? { selection, page: null, opening: false } : { selection });
 }
 
 /** Opens a page of our own, or closes it if it is the one that is open. */
 export function openPage(page: Page | null): void {
-  store.set((s) => ({ page: s.page === page ? null : page, selection: null, story: null, commandOpen: false }));
+  store.set((s) => ({ page: s.page === page ? null : page, selection: null, story: null, commandOpen: false, opening: false }));
 }
 
 export function toggleLayer(id: LayerId): void {
@@ -156,7 +189,7 @@ export function toggleLayer(id: LayerId): void {
 }
 
 export function startStory(id: string): void {
-  store.set({ story: { id, index: 0 }, playing: false, compareYear: null, commandOpen: false, page: null });
+  store.set({ story: { id, index: 0 }, playing: false, compareYear: null, commandOpen: false, page: null, opening: false, followed: null });
 }
 
 export function stopStory(): void {
@@ -168,7 +201,8 @@ export function stepStory(delta: number, length: number): void {
   const st = store.get().story;
   if (!st) return;
   const next = st.index + delta;
-  if (next < 0 || next >= length) { store.set({ story: null }); return; }
+  if (next < 0) return;
+  if (next >= length) { store.set({ story: null, selection: null, page: "stories" }); return; }
   store.set({ story: { id: st.id, index: next } });
 }
 
@@ -176,17 +210,36 @@ export function setCompareYear(year: number): void {
   store.set({ compareYear: Math.max(MIN_YEAR, Math.min(MAX_YEAR, Math.round(year))) || 1 });
 }
 
-/** Opens the split on a year far enough from the current one to show a change. */
-export function toggleCompare(): void {
-  const s = store.get();
-  if (s.compareYear !== null) { store.set({ compareYear: null }); return; }
-  const other = s.year + (s.year > MAX_YEAR - 400 ? -300 : 300);
-  store.set({ compareYear: Math.max(MIN_YEAR, Math.min(MAX_YEAR, other)), playing: false });
+/** Two years worth holding side by side, offered when the split opens. */
+export const PAIRS: { a: number; b: number; what: string; lng: number; lat: number; zoom: number }[] = [
+  { a: 1914, b: 1920, what: "Before and after the First World War", lng: 22, lat: 47, zoom: 3.4 },
+  { a: 1938, b: 1950, what: "Before and after the Second World War", lng: 20, lat: 50, zoom: 3.4 },
+  { a: 1946, b: 1950, what: "India before and after partition", lng: 79, lat: 23, zoom: 3.6 },
+  { a: 1945, b: 1975, what: "Africa before and after independence", lng: 18, lat: 4, zoom: 2.7 },
+  { a: 1200, b: 1280, what: "Before and after the Mongols", lng: 85, lat: 42, zoom: 2.6 },
+  { a: 1490, b: 1600, what: "The Americas before and after Spain came", lng: -80, lat: 5, zoom: 2.4 },
+];
+
+export function comparePair(p: { a: number; b: number }): void {
+  setYear(p.a);
+  store.set({ compareYear: p.b, playing: false, story: null, selection: null, page: null, followed: null, opening: false });
 }
 
-export function follow(label: string, from: number, to: number): void {
-  store.set({ followed: { label, from, to } });
+export function toggleCompare(): void {
+  if (store.get().compareYear !== null) { store.set({ compareYear: null }); return; }
+  comparePair(PAIRS[0]);
+}
+
+export function follow(label: string, from: number, to: number, who?: Entity): void {
+  store.set({ followed: { label, from, to, who } });
 }
 export function unfollow(): void {
-  store.set({ followed: null });
+  store.set({ followed: null, playing: false, call: null });
+}
+
+let hush = 0;
+export function say(said: string): void {
+  window.clearTimeout(hush);
+  store.set({ said });
+  hush = window.setTimeout(() => store.set({ said: null }), 2600);
 }

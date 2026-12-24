@@ -610,7 +610,7 @@ export class OverlayEngine {
 
     const visible: Placed[] = [];
     for (let cand of this.candidates) {
-      if (this.labelsOnly && cand.kind !== "label") continue;
+      if (this.labelsOnly && cand.kind !== "label" && cand.key !== "pin") continue;
       const s = cand.kind === "label" ? null : slot(cand.kind);
       if (s && taken[s] >= budget[s]) continue;
       if (!facing(map, cand.lng, cand.lat, cand.kind === "label" ? 0.6 : 0.42)) continue;
@@ -775,6 +775,7 @@ export class OverlayEngine {
     const people = isCultureArea(p.name);
     el.className = `ov-label ov-label--t${tier}${people ? " ov-label--people" : ""}`;
     el.textContent = text;
+    el.setAttribute("aria-label", `${p.name}, ${people ? "a people" : p.tier === 0 ? "large state" : p.tier === 1 ? "medium state" : "small state"}`);
     el.addEventListener("click", (ev) => { ev.stopPropagation(); this.cb.onSelectPolity(p); });
     el.addEventListener("pointerenter", (ev) => {
       this.hoveredKey = `L:${p.group}`;
@@ -799,7 +800,9 @@ export class OverlayEngine {
     el.className = `ov-marker ov-marker--${kind}`;
     el.style.setProperty("--mark", `${Math.round(markSize(e))}px`);
     if (faceless(e)) el.classList.add("ov-marker--plain");
-    el.setAttribute("aria-label", e.name);
+    // who they are, in the source's own few words
+    const about = kind === "event" ? `event, ${spanText(e)}` : kind === "city" ? "city" : e.description?.replace(/\s*\([^)]*\)\s*$/, "") || (kind === "ruler" ? `ruler, ${e.category ?? ""}` : "");
+    el.setAttribute("aria-label", about ? `${e.name}, ${about}` : e.name);
 
     const dot = document.createElement("span");
     dot.className = "ov-marker__shape";

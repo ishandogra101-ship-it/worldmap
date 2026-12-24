@@ -6,6 +6,7 @@ import { find, warmUp, GROUP_LABEL, type Found, type SearchResult, type ResultKi
 import { loadWords } from "./spelling";
 import { mapController } from "../map/HistoricalMap";
 import { goToState, goToTown } from "../map/goTo";
+import { useHold } from "../app/focus";
 import { Icon, type IconName } from "../design/icons";
 
 const KIND_ICON: Record<ResultKind, IconName> = {
@@ -32,6 +33,7 @@ function Palette() {
   /** the last answer, and the question it belongs to */
   const [got, setGot] = useState<{ q: string; found: Found }>({ q: "", found: NOTHING });
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const box = useHold(inputRef);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -46,7 +48,6 @@ function Palette() {
   const done = got.q === q;
 
   useLayoutEffect(() => {
-    inputRef.current?.focus();
     warmUp();
     loadWords();
   }, []);
@@ -105,7 +106,9 @@ function Palette() {
     <div className="palette-scrim" onPointerDown={close}>
       <div
         className="palette"
+        ref={box}
         role="dialog"
+        aria-modal="true"
         aria-label="Search history"
         onPointerDown={(e) => e.stopPropagation()}
       >
@@ -119,12 +122,16 @@ function Palette() {
             placeholder="A town, country, person, event or year"
             aria-label="Search"
             spellCheck={false}
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="found"
+            aria-activedescendant={results.length ? `found-${active}` : undefined}
             autoComplete="off"
           />
-          <kbd className="palette__esc">esc</kbd>
+          <button className="palette__esc" onClick={close}>Close</button>
         </div>
 
-        <div className="palette__body" ref={listRef}>
+        <div className="palette__body" id="found" ref={listRef}>
           {!q && (
             <div className="palette__empty">
               <p className="palette__emptyTitle">Try one of these</p>
@@ -152,6 +159,7 @@ function Palette() {
                 <button
                   key={r.id}
                   data-i={i}
+                  id={`found-${i}`}
                   className={`presult ${i === active ? "is-active" : ""}`}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => void run(r)}

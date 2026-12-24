@@ -5,17 +5,21 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { baseStyle, LAYER_IDS, NO_MATCH, showAge, showChosen, stateUnder } from "./mapStyle";
 import { homeZoom, onGlobe, padding } from "./frame";
 import { ageOf } from "../look/ages";
-import { GroundPainter, peoplesUnder, siteUnder, whyBlank } from "./ground";
+import { GroundPainter, heavyGroundIfNeeded, peoplesUnder, siteUnder } from "./ground";
+import { storyById } from "../data/stories";
+import { openingStory } from "../hud/Opening";
+import { pickAt } from "./pick";
 import { BorderPainter } from "./draw";
 import { loadSnapshot } from "./borders";
 import { OverlayEngine, onMap } from "./overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
-import { store, select } from "../app/store";
+import { store, select, lookYear } from "../app/store";
 import { peopleKind } from "./kinds";
-import { spanYears } from "../util";
+import { goHere } from "../here/go";
+import { Fader } from "./fade";
+import { spanYears, still } from "../util";
 import type { Entity, PolitySummary } from "../types";
 
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Once the page has put its panels where they belong. */
 const settled = (f: () => void) => requestAnimationFrame(() => requestAnimationFrame(f));
 
@@ -44,6 +48,15 @@ export const mapController = {
       const c = m.getCenter(), to: [number, number] = [lng ?? c.lng, Math.max(-50, Math.min(50, lat ?? c.lat))];
       m.easeTo({ center: to, zoom: homeZoom(to[1]), padding: padding(), duration: still() ? 0 : ms, essential: true });
     });
+  },
+  /** Turns the globe while history plays, without changing how close it is. */
+  turnTo(lng: number, lat: number, ms: number) {
+    const m = this.map;
+    if (!m) return;
+    this.moves++;
+    const far = m.getZoom() < homeZoom(m.getCenter().lat) + 0.6;
+    const to: [number, number] = [lng, far ? Math.max(-35, Math.min(42, lat)) : onMap(lat)];
+    m.easeTo({ center: to, ...(far ? { zoom: homeZoom(to[1]) } : {}), duration: still() ? 0 : ms, essential: true });
   },
   /** A panel opened or closed: move the globe to the middle of what is left. */
   makeRoom() {
@@ -76,15 +89,15 @@ export default function HistoricalMap() {
 
   useEffect(() => {
     if (!ref.current) return;
-    const s = store.get();
+    const s = store.get(), o = s.opening ? openingStory()?.open : undefined;
 
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
         container: ref.current,
         style: baseStyle(s.year),
-        center: START,
-        zoom: homeZoom(START[1]),
+        center: o ? [o.lng, o.lat] : START,
+        zoom: o ? Math.max(homeZoom(o.lat), Math.min(o.zoom ?? 3, homeZoom(o.lat) + 1)) : homeZoom(START[1]),
         minZoom: 0,
         maxZoom: 9,
         renderWorldCopies: false,
@@ -131,41 +144,10 @@ export default function HistoricalMap() {
     let clicks = 0;
     map.on("click", (ev) => {
       const click = ++clicks;
+      if (store.get().game) return;
       if (!onGlobe(map, ev.point)) { select(null); return; }
-      const site = siteUnder(map, ev.point);
-      if (site) { select({ kind: "site", site }); return; }
-      const f = stateUnder(map, ev.point);
-      if (!f) {
-        const [first, ...others] = peoplesUnder(map, ev.point);
-        if (first) { select({ kind: "people", people: first, others }); return; }
-        const { layers, year } = store.get();
-        select(null);
-        // the sea clears the selection; blank land says why it is blank
-        const sea = map.queryRenderedFeatures(ev.point, { layers: ["sea"] }).length > 0;
-        if (sea || !layers.political || !layers.peoples) return;
-        void whyBlank(ev.lngLat.lng, ev.lngLat.lat, year).then((why) => {
-          if (click === clicks && store.get().selection === null && store.get().year === year) select(why);
-        });
-        return;
-      }
-      const p = f.properties as Record<string, string | number>;
-      const group = String(p.__group || "");
-      if (!group) return;
-      select({
-        kind: "polity",
-        name: String(p.__name || p.NAME || group),
-        group,
-        subjectTo: p.SUBJECTO ? String(p.SUBJECTO) : undefined,
-        partOf: p.PARTOF ? String(p.PARTOF) : undefined,
-        color: String(p.__color || "#888"),
-        // tier 0 is the largest band, so `||` would read it as missing and
-        // relabel every major realm as a small one
-        tier: (p.__tier === undefined ? 2 : Number(p.__tier)) as 0 | 1 | 2,
-        area: 0,
-        lng: ev.lngLat.lng,
-        lat: ev.lngLat.lat,
-        snapshotYear: shownSnapshot.current ?? store.get().year,
-      });
+      if (store.get().page === "here") { void goHere(ev.lngLat.lng, ev.lngLat.lat); return; }
+      pickAt(map, ev, store.get().year, shownSnapshot.current ?? store.get().year, () => click === clicks);
     });
     let hoverGroup = "";
     const unhover = () => {
@@ -178,6 +160,7 @@ export default function HistoricalMap() {
       if (store.get().compareYear === null) store.set({ hover: null });
     };
     map.on("mousemove", (ev) => {
+      if (store.get().game && !store.get().game!.done) return;
       if (!map.getLayer("polity-fill")) return;
       if (!onGlobe(map, ev.point)) { if (hoverGroup) unhover(); return; }
       const site = siteUnder(map, ev.point);
@@ -251,7 +234,9 @@ export default function HistoricalMap() {
      * re-asserting a year whose data had been overwritten.
      */
     const painter = new BorderPainter(map);
+    heavyGroundIfNeeded(map);
     const ground = new GroundPainter(map);
+    const fader = new Fader(map);
     const showLayers = (on: typeof s.layers) => {
       for (const [k, ids] of Object.entries(LAYER_IDS)) for (const id of ids) {
         if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on[k as keyof typeof LAYER_IDS] ? "visible" : "none");
@@ -281,8 +266,11 @@ export default function HistoricalMap() {
       const drawn = await loadSnapshot(snap.file);
       const { polities } = drawn;
       if (seq !== loadSeq) return;
+      if (shownSnapshot.current !== null && !still()) await fader.hold();
+      if (seq !== loadSeq) return;
       shownSnapshot.current = snap.year;
       painter.show(snap.file, drawn);
+      fader.release();
       overlay.setPolities(polities);
       store.set({ snapshotYear: snap.year, polities, loadingMap: false });
     };
@@ -291,13 +279,14 @@ export default function HistoricalMap() {
       const sel = store.get().selection;
       showChosen(map, { group: sel?.kind === "polity" ? sel.group : undefined, people: sel?.kind === "people" ? sel.people.name : undefined });
     };
-    const sideOf = (x: typeof s) => (x.selection || x.page ? "sheet" : x.story ? "story" : "");
+    const sideOf = (x: typeof s) => (x.selection || x.page ? "sheet" : x.story ? "story" : x.game ? "game" : "");
     let side = sideOf(s);
     let lastAttempt = s.attempt;
     let lastCover = "";
+    let lastTold = "";
     const unsub = store.subscribe(() => {
       const st = store.get();
-      const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.page}`;
+      const cover = `${st.selection?.kind}|${st.story?.id}|${st.year}|${st.playing}|${st.page}|${st.here?.at}`;
       if (cover !== lastCover) { lastCover = cover; overlay.refresh(); }
       if (st.attempt !== lastAttempt) { lastAttempt = st.attempt; void applyYear(st.year); }
       if (st.year !== lastYear) { lastYear = st.year; void applyYear(st.year); }
@@ -310,7 +299,7 @@ export default function HistoricalMap() {
         lastSelection = st.selection;
         const sel = st.selection;
         light();
-        overlay.setPin(sel?.kind === "place" ? sel : null);
+        if (!st.story && !st.opening) overlay.setPin(sel?.kind === "place" ? sel : null);
         overlay.setSelectedKey(
           sel
             ? sel.kind === "place" ? "pin" : sel.kind === "polity"
@@ -322,8 +311,16 @@ export default function HistoricalMap() {
             : null,
         );
       }
-      const age = ageOf(st.year);
-      if (age !== lastAge) { lastAge = age; showAge(map, st.year); }
+      // a story is about one place: its pin and the states around it, without everybody else alive that year
+      const told = st.story ? `${st.story.id}${st.story.index}` : st.opening ? "open" : "";
+      if (told !== lastTold) {
+        lastTold = told;
+        const stop = st.story ? storyById(st.story.id)?.stops[st.story.index] : st.opening ? openingStory()?.open : undefined;
+        if (st.compareYear === null) overlay.setLabelsOnly(!!stop);
+        overlay.setPin(stop ? { name: stop.place ?? "", lng: stop.lng, lat: stop.lat } : null);
+      }
+      const age = ageOf(lookYear(st));
+      if (age !== lastAge) { lastAge = age; showAge(map, lookYear(st)); }
       if (sideOf(st) !== side) { side = sideOf(st); mapController.makeRoom(); }
     });
 
@@ -338,6 +335,7 @@ export default function HistoricalMap() {
 
     return () => {
       unsub();
+      fader.destroy();
       window.removeEventListener("resize", onResize);
       overlay.destroy();
       map.remove();

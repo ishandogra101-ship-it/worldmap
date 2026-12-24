@@ -1,16 +1,16 @@
 import { useEffect, useRef } from "react";
-import { storyById, type StoryStop } from "../data/stories";
+import { picOf, sourcesOf, storyById, type StoryStop } from "../data/stories";
 import { store, useAtlas, setYear, select, stepStory, stopStory } from "../app/store";
 import { mapController } from "../map/HistoricalMap";
 import { loadSnapshot } from "../map/borders";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
 import { Icon } from "../design/icons";
-import { formatYear } from "../util";
+import { useDrag } from "../app/drag";
+import { useVisit } from "../app/focus";
+import { recall, remember } from "../app/kept";
 
 /** Opens the state this stop is about, once the year's borders are in. */
 async function applyFocus(stop: StoryStop): Promise<void> {
-  // on a phone the panel would sit on top of the caption
-  if (window.matchMedia("(max-width: 760px)").matches) { select(null); return; }
   const snap = nearestSnapshot(await loadManifest(), stop.year);
   const { fc, byGroup } = await loadSnapshot(snap.file);
   const group = fc.features.find((f) => f.properties?.__name === stop.holder)?.properties?.__group;
@@ -23,6 +23,14 @@ async function applyFocus(stop: StoryStop): Promise<void> {
 }
 
 export default function StoryPlayer() {
+  const story = useAtlas((s) => s.story);
+  return story && storyById(story.id) ? <Player /> : null;
+}
+
+function Player() {
+  const box = useRef<HTMLElement | null>(null), words = useRef<HTMLDivElement | null>(null);
+  useDrag(box, words, stopStory);
+  useVisit(box, "story");
   const story = useAtlas((s) => s.story);
   const s = story ? storyById(story.id) : undefined;
   const index = story?.index ?? 0;
@@ -55,46 +63,36 @@ export default function StoryPlayer() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [s]);
 
+  useEffect(() => {
+    if (s && index === s.stops.length - 1 && !recall().told?.includes(s.id)) remember({ told: [...(recall().told ?? []), s.id] });
+  }, [s, index]);
+
   if (!s || !stop) return null;
   const last = index === s.stops.length - 1;
-
   return (
-    <aside className="story" aria-label={s.title}>
-      <div className="story__head">
-        <span className="eyebrow">{s.title}</span>
-        <button className="story__close" onClick={stopStory} aria-label="Leave this story">
-          <Icon name="close" size={12} />
-        </button>
+    <aside className="story" ref={box} tabIndex={-1} aria-label={s.title}>
+      <button className="sheet__grab" aria-label="Make this panel taller or shorter" onClick={() => box.current?.toggleAttribute("data-tall")} />
+      <div className="story__scroll" key={index} ref={words}>
+        {stop.pic && (
+          <figure className="hero">
+            <img src={picOf(s, index)} alt={stop.pic.what} />
+            <figcaption><a className="hero__by" href={stop.pic.link} target="_blank" rel="noopener noreferrer">{stop.pic.what}. {stop.pic.by}</a></figcaption>
+          </figure>
+        )}
+        <div className="story__words">
+          <h2 className="story__title">{s.title}</h2>
+          <p className="story__caption" aria-live="polite">{stop.caption}</p>
+          {stop.fact && <p className="story__fact">{stop.fact}</p>}
+          <p className="story__from">Read more: {sourcesOf(stop).map((t, i) => <span key={t}>{i > 0 && ", "}<a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, "_"))}`} target="_blank" rel="noopener noreferrer">{t.replace(/ \(.*\)$/, "")}</a></span>)}</p>
+        </div>
       </div>
-
-      <p className="story__caption">{stop.caption}</p>
-
+      <button className="sheet__tool story__close" onClick={stopStory} aria-label="Leave this story"><Icon name="close" size={20} /></button>
       <div className="story__foot">
-        <div className="story__marks" aria-hidden="true">
-          {s.stops.map((st, i) => (
-            <button
-              key={i}
-              className={`story__mark ${i === index ? "is-on" : ""} ${i < index ? "is-done" : ""}`}
-              onClick={() => store.set({ story: { id: s.id, index: i } })}
-              title={formatYear(st.year)}
-              tabIndex={-1}
-            />
-          ))}
+        <button className="tbtn" onClick={() => stepStory(-1, s.stops.length)} disabled={index === 0} aria-label="Back one stop"><Icon name="stepBack" size={18} /></button>
+        <div className="story__marks" role="img" aria-label={`Stop ${index + 1} of ${s.stops.length}`}>
+          {s.stops.map((_, i) => <i key={i} className={i === index ? "is-on" : i < index ? "is-done" : ""} />)}
         </div>
-        <div className="story__nav">
-          <button
-            className="tbtn"
-            onClick={() => stepStory(-1, s.stops.length)}
-            disabled={index === 0}
-            aria-label="Previous"
-          >
-            <Icon name="stepBack" size={14} />
-          </button>
-          <button className="btn btn--quiet" onClick={() => stepStory(1, s.stops.length)}>
-            {last ? "Finish" : "Next"}
-            {!last && <Icon name="chevron" size={13} />}
-          </button>
-        </div>
+        <button className="btn" onClick={() => stepStory(1, s.stops.length)}>{last ? "More stories" : "Next"}</button>
       </div>
     </aside>
   );

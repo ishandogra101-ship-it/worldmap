@@ -15,7 +15,10 @@
 - What each people's name refers to: [Wikipedia](https://en.wikipedia.org) redirects and categories (CC BY-SA 4.0) and Wikidata (CC0).
 - State start and end dates are compared with [Wikidata](https://www.wikidata.org) (CC0).
 - People and events: [Wikidata](https://www.wikidata.org) (CC0).
-- Introductions shown in panels: [Wikipedia](https://en.wikipedia.org), CC BY-SA 4.0, loaded live.
+- Introductions shown in panels: [Wikipedia](https://en.wikipedia.org), CC BY-SA 4.0, loaded live. The big pictures beside them come live from [Wikimedia Commons](https://commons.wikimedia.org), and each shows its maker and licence.
+- "What was here?": worked out from the border files above by `scripts/app/here.py`, with town names from GeoNames (CC BY 4.0). `public/data/here/` is shared under CC BY-NC-SA 4.0 like the borders. `public/data/here-peoples/` comes from historical-basemaps and is kept apart under GPL-3.0.
+- The call-outs while the years play (`public/data/shifts.json`), the countries of today (`public/data/today.json`) and the puzzle years (`src/game/years.json`) are worked out from the same border files.
+- Stories: written for this app. Every stop links to the Wikipedia articles its facts come from.
 
 ## How it looks
 
@@ -27,6 +30,7 @@
   - Age of sail: ceiling in the Palazzo Farnese, Caprarola. [Photo](https://commons.wikimedia.org/wiki/File:Fresco_of_costellations_in_Palazzo_Farnese_(Caprarola).jpg) by Livioandronico2013, CC BY-SA 4.0.
   - Age of steam: Vincent van Gogh, [The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg), 1889. Public domain.
   - Modern: [the Milky Way](https://www.eso.org/public/images/eso0932a/), ESO/S. Brunier, CC BY 4.0.
+- Sounds of each age, off unless switched on: recordings by Joseph Sardin, [BigSoundBank](https://bigsoundbank.com), [CC0](https://bigsoundbank.com/licenses.html), cut into quiet loops: [wood fire](https://bigsoundbank.com/big-branching-fire-2-s0988.html), [field crickets](https://bigsoundbank.com/campaign-at-night-4-s1880.html), [four church bells](https://bigsoundbank.com/4-church-bells-s0829.html), [sea and terns](https://bigsoundbank.com/sea-waves-and-seagulls-s0267.html), [steam locomotive](https://bigsoundbank.com/steam-locomotive-1-s3016.html), [street in Aubervilliers](https://bigsoundbank.com/rue-d-aubervilliers-s2722.html).
 - Letters: Rozha One and Alegreya Sans, SIL Open Font License. The licences are in `src/design/fonts/`.
 
 ## Portraits (1837)

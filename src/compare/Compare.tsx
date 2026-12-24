@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
-import { baseStyle, showAge, stateUnder } from "../map/mapStyle";
+import { onGlobe } from "../map/frame";
+import { pickAt } from "../map/pick";
+import { baseStyle, showAge, showChosen, stateUnder } from "../map/mapStyle";
 import { BorderPainter } from "../map/draw";
-import { GroundPainter, peoplesUnder } from "../map/ground";
+import { GroundPainter, heavyGroundIfNeeded, peoplesUnder } from "../map/ground";
 import { loadSnapshot } from "../map/borders";
 import { OverlayEngine } from "../map/overlay";
 import { loadManifest, nearestSnapshot } from "../data/snapshots";
@@ -118,6 +120,12 @@ function Split() {
     };
     a.on("mousemove", readout);
     map.on("mousemove", readout);
+    let clicks = 0;
+    map.on("click", (ev) => {
+      const click = ++clicks, s = store.get(), y = s.compareYear ?? s.year;
+      if (!onGlobe(map, ev.point)) { select(null); return; }
+      pickAt(map, ev, y, shown.current ?? y, () => click === clicks);
+    });
     const leave = () => store.set({ hover: null });
     a.on("mouseout", leave);
     map.on("mouseout", leave);
@@ -170,6 +178,7 @@ function Split() {
 
     // --- the right-hand year's borders ---
     const painter = new BorderPainter(map);
+    heavyGroundIfNeeded(map);
     const ground = new GroundPainter(map);
     const applyYear = async (year: number) => {
       overlay.setYear(year);
@@ -181,12 +190,19 @@ function Split() {
       shown.current = snap.year;
       const drawn = await loadSnapshot(snap.file);
       painter.show(snap.file, drawn);
+      host.style.opacity = "1";
       overlay.setPolities(drawn.polities);
     };
 
+    const light = () => {
+      const x = store.get().selection;
+      showChosen(map, { group: x?.kind === "polity" ? x.group : undefined, people: x?.kind === "people" ? x.people.name : undefined });
+    };
+    let lastChosen = store.get().selection;
     let lastCompare = store.get().compareYear;
     const unsub = store.subscribe(() => {
       const s = store.get();
+      if (s.selection !== lastChosen) { lastChosen = s.selection; if (map.getLayer("polity-fill")) light(); }
       if (s.compareYear !== null && s.compareYear !== lastCompare) {
         lastCompare = s.compareYear;
         void applyYear(s.compareYear);

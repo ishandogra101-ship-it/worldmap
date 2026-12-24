@@ -19,7 +19,7 @@ export function asset(pathUnderPublic: string): string {
 }
 
 export function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} BCE` : `${year} CE`;
+  return year < 0 ? `${Math.abs(year)} BCE` : year < 1000 ? `${year} CE` : String(year);
 }
 
 /** Bare number for the big readout; the era line carries BCE/CE. */
@@ -106,3 +106,6 @@ export function spanText(e: {
   if (e.startYear === e.endYear) return `${about}${y(e.startYear)}`;
   return `${about}${y(e.startYear)} to ${y(e.endYear)}`;
 }
+
+/** Somebody who asked their device for less movement. */
+export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

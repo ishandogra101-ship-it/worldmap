@@ -1,5 +1,263 @@
 [
  {
+  "id": "partition",
+  "title": "The man who split India",
+  "blurb": "Partition, 1946 to 1972",
+  "stops": [
+   {
+    "year": 1946,
+    "lng": 88.36,
+    "lat": 22.6,
+    "zoom": 3.8,
+    "holder": "British Raj",
+    "caption": "1946. Britain is leaving India, and nobody agrees on what comes next. In August, riots break out in Calcutta.",
+    "fact": "More than 4,000 people died and 100,000 lost their homes within 72 hours.",
+    "source": "Direct Action Day",
+    "place": "Calcutta"
+   },
+   {
+    "year": 1947,
+    "lng": 74.3,
+    "lat": 31.5,
+    "zoom": 4.6,
+    "holder": "Dominion of Pakistan",
+    "caption": "1947. A British lawyer, Cyril Radcliffe, gets five weeks to draw a line through Punjab and Bengal. One side will be India, the other Pakistan.",
+    "fact": "Radcliffe had never been east of Paris.",
+    "source": "Cyril Radcliffe, 1st Viscount Radcliffe",
+    "from": "Radcliffe Line",
+    "place": "Lahore"
+   },
+   {
+    "year": 1947,
+    "lng": 74.9,
+    "lat": 31.6,
+    "zoom": 5.6,
+    "holder": "Dominion of India",
+    "caption": "The line is made public on 17 August 1947. The two countries have already been independent for two days.",
+    "fact": "In the Chittagong Hill Tracts nobody had been asked. People there heard which country they were in two days after partition.",
+    "source": "Radcliffe Line",
+    "from": "Cyril Radcliffe, 1st Viscount Radcliffe",
+    "place": "Amritsar"
+   },
+   {
+    "year": 1948,
+    "lng": 74.3,
+    "lat": 31.5,
+    "zoom": 4.4,
+    "holder": "Dominion of Pakistan",
+    "caption": "1948. About 14.5 million people have crossed the new borders, hoping to be safer on the other side.",
+    "fact": "When Radcliffe saw what followed, he turned down his fee of 40,000 rupees.",
+    "source": "Cyril Radcliffe, 1st Viscount Radcliffe",
+    "from": "Partition of India",
+    "place": "Lahore"
+   },
+   {
+    "year": 1965,
+    "lng": 90.4,
+    "lat": 23.8,
+    "zoom": 3.8,
+    "holder": "Pakistan",
+    "caption": "1965. Pakistan is one country in two pieces, with India in between. This is the eastern piece.",
+    "fact": "At the start the two halves had about the same number of people: some 30 million each.",
+    "source": "Partition of India",
+    "from": "East Pakistan",
+    "place": "Dhaka"
+   },
+   {
+    "year": 1972,
+    "lng": 90.4,
+    "lat": 23.8,
+    "zoom": 4.6,
+    "holder": "People's Republic of Bangladesh",
+    "caption": "1972. The eastern half has fought its way out. It is now Bangladesh.",
+    "fact": "Over 93,000 Pakistani troops gave themselves up on 16 December 1971. No surrender since the Second World War had been bigger.",
+    "source": "Bangladesh Liberation War",
+    "place": "Dhaka"
+   }
+  ],
+  "open": {
+   "line": "A man who has never been east of Paris has five weeks to cut India in two.",
+   "button": "See the line he drew",
+   "year": 1947,
+   "lng": 74.3,
+   "lat": 31.5,
+   "zoom": 3.4,
+   "stop": 1,
+   "place": "Lahore"
+  },
+  "cover": 3
+ },
+ {
+  "id": "space",
+  "title": "A stray dog, then the Moon",
+  "blurb": "The space race, 1957 to 1975",
+  "stops": [
+   {
+    "year": 1957,
+    "lng": 63.3,
+    "lat": 45.9,
+    "zoom": 2.8,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "November 1957. The Soviet Union sends a dog into orbit. Her name is Laika.",
+    "fact": "She was a stray from the streets of Moscow. Strays were chosen because they already knew cold and hunger.",
+    "source": "Laika",
+    "place": "Baikonur"
+   },
+   {
+    "year": 1961,
+    "lng": 46,
+    "lat": 51.3,
+    "zoom": 3,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "April 1961. Yuri Gagarin goes once around the Earth, the first human in space.",
+    "fact": "He came down by parachute, away from his ship. Officials hid that, because the rules for a record said a pilot must land with his craft.",
+    "source": "Yuri Gagarin",
+    "place": "Near Saratov"
+   },
+   {
+    "year": 1965,
+    "lng": 56.5,
+    "lat": 59.5,
+    "zoom": 3.2,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "March 1965. Alexei Leonov is the first person to float outside a spacecraft. His suit swells up and he can hardly get back in.",
+    "fact": "Then they landed 386 km off course and spent a freezing night in the forest, with wolves and bears about.",
+    "source": "Voskhod 2",
+    "place": "Upper Kama"
+   },
+   {
+    "year": 1968,
+    "lng": -81,
+    "lat": 28.5,
+    "zoom": 3.2,
+    "holder": "United States of America",
+    "caption": "December 1968. Three Americans leave to fly around the Moon.",
+    "fact": "The night before, Charles Lindbergh came to visit. He worked out that every second their rocket would burn ten times the fuel of his whole flight to Paris.",
+    "source": "Apollo 8",
+    "place": "Cape Kennedy"
+   },
+   {
+    "year": 1969,
+    "lng": -81,
+    "lat": 28.5,
+    "zoom": 3,
+    "holder": "United States of America",
+    "caption": "July 1969. Neil Armstrong and Buzz Aldrin walk on the Moon.",
+    "fact": "The switch that would arm the engine to take them home had broken. Aldrin pushed it in with a felt-tip pen.",
+    "source": "Apollo 11",
+    "place": "Cape Kennedy"
+   },
+   {
+    "year": 1975,
+    "lng": 63.3,
+    "lat": 45.9,
+    "zoom": 2.8,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "July 1975. A Soviet ship and an American one meet in orbit, and the race is over.",
+    "fact": "Leonov was on board again. He took pencils along and drew the American crew.",
+    "source": "Alexei Leonov",
+    "from": "Apollo–Soyuz",
+    "place": "Baikonur"
+   }
+  ],
+  "open": {
+   "line": "Two men are on the Moon. The switch that starts their engine home has just broken.",
+   "button": "Get them home",
+   "year": 1969,
+   "lng": -81,
+   "lat": 28.5,
+   "zoom": 2.4,
+   "stop": 4,
+   "place": "Cape Kennedy"
+  },
+  "cover": 3
+ },
+ {
+  "id": "silk",
+  "title": "Two monks and a bamboo cane",
+  "blurb": "The Silk Road, 138 BCE to 1900",
+  "stops": [
+   {
+    "year": -138,
+    "lng": 108.9,
+    "lat": 34.3,
+    "zoom": 3.2,
+    "holder": "Han Dynasty",
+    "caption": "138 BCE. The Chinese court sends Zhang Qian west with about a hundred men, to look for allies.",
+    "fact": "He was caught on the way out and again on the way back. Only he and his guide got home.",
+    "source": "Zhang Qian",
+    "place": "Chang'an"
+   },
+   {
+    "year": 20,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.4,
+    "holder": "Roman Empire",
+    "caption": "20 CE. At the other end of the road, rich Romans want Chinese silk.",
+    "fact": "The Senate tried several times to ban it. Too much gold was leaving Rome, and silk was thought indecent.",
+    "source": "Silk Road",
+    "place": "Rome"
+   },
+   {
+    "year": 552,
+    "lng": 28.7,
+    "lat": 41.1,
+    "zoom": 3.4,
+    "holder": "Eastern Roman Empire",
+    "caption": "552. Constantinople believes that silk comes from India. Two monks tell the emperor they have seen how it is really made, in China.",
+    "fact": "He sent them back for silkworms. They smuggled the eggs or young grubs out inside their bamboo canes.",
+    "source": "Smuggling of silkworm eggs into the Byzantine Empire",
+    "place": "Constantinople"
+   },
+   {
+    "year": 645,
+    "lng": 108.9,
+    "lat": 34.3,
+    "zoom": 3.2,
+    "holder": "Tang Dynasty",
+    "caption": "645. The monk Xuanzang is back from India, some sixteen years after he left.",
+    "fact": "He had gone in spite of a ban on travelling abroad. He came home with 657 books on twenty horses, and the emperor welcomed him.",
+    "source": "Xuanzang",
+    "place": "Chang'an"
+   },
+   {
+    "year": 1298,
+    "lng": 8.95,
+    "lat": 44.45,
+    "zoom": 4.4,
+    "holder": "Republic of Genoa",
+    "caption": "1298. Marco Polo is home from Asia after 24 years, and sitting in prison in Genoa.",
+    "fact": "He told his story to a cellmate, who wrote it down and put in some tales of his own.",
+    "source": "Marco Polo",
+    "place": "Genoa"
+   },
+   {
+    "year": 1900,
+    "lng": 94.7,
+    "lat": 40.1,
+    "zoom": 3.4,
+    "holder": "Qing Dynasty",
+    "caption": "1900. At Dunhuang a monk is clearing sand from old caves. He sees cigarette smoke drift towards a wall, and finds a room behind it.",
+    "fact": "It was packed with old writings. One is the oldest printed book that carries a date: 11 May 868.",
+    "source": "Diamond Sutra",
+    "from": "Mogao Caves",
+    "place": "Dunhuang"
+   }
+  ],
+  "open": {
+   "line": "Two monks are on their way from China with a stolen secret hidden in their canes.",
+   "button": "See what they stole",
+   "year": 552,
+   "lng": 45,
+   "lat": 41,
+   "zoom": 2.8,
+   "stop": 2,
+   "place": "On the way"
+  },
+  "cover": 4
+ },
+ {
   "id": "berlin",
   "title": "One street, six governments",
   "blurb": "East Berlin, 1910 to 1995",
@@ -10,7 +268,11 @@
     "lat": 52.55,
     "zoom": 4.6,
     "holder": "German Empire",
-    "caption": "Berlin, 1910. Picture a child born here this year, on the east side of town. The country is the German Empire."
+    "caption": "Berlin, 1910. Picture a child born here this year, on the east side of town. The country is the German Empire.",
+    "fact": "Four years earlier a con man in a second-hand captain's uniform ordered some soldiers to follow him, arrested the mayor of Köpenick and walked off with the town's money.",
+    "source": "Wilhelm Voigt",
+    "from": "German Empire",
+    "place": "Berlin"
    },
    {
     "year": 1925,
@@ -18,7 +280,11 @@
     "lat": 52.55,
     "zoom": 4.6,
     "holder": "Weimar Republic",
-    "caption": "She is 15. The emperor is gone and Germany is a republic, smaller than the one she was born in."
+    "caption": "She is 15. The emperor is gone and Germany is a republic, smaller than the one she was born in.",
+    "fact": "When she was 13, a loaf of bread in Berlin cost 200 billion marks.",
+    "source": "Hyperinflation in the Weimar Republic",
+    "from": "Weimar Republic",
+    "place": "Berlin"
    },
    {
     "year": 1938,
@@ -26,7 +292,11 @@
     "lat": 52.55,
     "zoom": 4.6,
     "holder": "Nazi Germany",
-    "caption": "She is 28. Hitler has been in power for five years, and Austria was annexed this spring."
+    "caption": "She is 28. Hitler has been in power for five years, and Austria was annexed this spring.",
+    "fact": "That December two chemists in Berlin split the atom without knowing what they had done. Lise Meitner worked it out. She had fled Nazi Germany a few months before.",
+    "source": "Discovery of nuclear fission",
+    "from": "Anschluss",
+    "place": "Berlin"
    },
    {
     "year": 1946,
@@ -34,7 +304,11 @@
     "lat": 52.55,
     "zoom": 6,
     "holder": "Soviet occupation zone in Germany",
-    "caption": "She is 36. Germany has been split between the armies that beat it. Her street is in the Soviet part."
+    "caption": "She is 36. Germany has been split between the armies that beat it. Her street is in the Soviet part.",
+    "fact": "Two years later the west of the city was cut off and fed by air. One American pilot dropped sweets on tiny parachutes, and wiggled his wings so that the children would know his plane.",
+    "source": "Gail Halvorsen",
+    "from": "Allied-occupied Germany",
+    "place": "Berlin"
    },
    {
     "year": 1970,
@@ -42,7 +316,10 @@
     "lat": 52.55,
     "zoom": 7,
     "holder": "German Democratic Republic",
-    "caption": "She is 60 and lives in East Germany. West Berlin is the small patch next door, behind a wall."
+    "caption": "She is 60 and lives in East Germany. West Berlin is the small patch next door, behind a wall.",
+    "fact": "The wall went all the way round West Berlin. The border was shut in one night, in August 1961.",
+    "source": "Berlin Wall",
+    "place": "Berlin"
    },
    {
     "year": 1995,
@@ -50,167 +327,120 @@
     "lat": 52.55,
     "zoom": 4.6,
     "holder": "Federal Republic of Germany",
-    "caption": "She would be 85. The wall came down in 1989 and there is one Germany again. She never had to move house."
+    "caption": "She would be 85. The wall came down in 1989 and there is one Germany again. She never had to move house.",
+    "fact": "The wall opened by accident. A spokesman who had missed the briefing told reporters that people could travel \"immediately, without delay\".",
+    "source": "Günter Schabowski",
+    "from": "Reunification of Germany",
+    "place": "Berlin"
    }
-  ]
+  ],
+  "open": {
+   "line": "A spokesman who missed the briefing has just opened the Berlin Wall by accident.",
+   "button": "See what happened next",
+   "year": 1989,
+   "lng": 13.55,
+   "lat": 52.55,
+   "zoom": 3.4,
+   "stop": 5,
+   "place": "Berlin"
+  },
+  "cover": 5
  },
  {
-  "id": "delhi",
-  "title": "Who sat in Delhi",
-  "blurb": "Eight hundred years of new owners",
+  "id": "wars",
+  "title": "Two world wars and a lot of luck",
+  "blurb": "Sarajevo to Nagasaki",
   "stops": [
    {
-    "year": 1250,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Mamluk Dynasty",
-    "caption": "1250. Delhi is ruled by the Mamluks. The word means \"owned\": the founder of this line had been a slave soldier."
-   },
-   {
-    "year": 1300,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Khalji Dynasty",
-    "caption": "1300. The Khaljis took the throne ten years ago. Alauddin Khalji is sultan."
-   },
-   {
-    "year": 1350,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Tughlaq Dynasty",
-    "caption": "1350. Now the Tughlaqs. Their second sultan once moved the capital from Delhi to Daulatabad, far to the south, and then moved it back."
-   },
-   {
-    "year": 1500,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Lodi Dynasty",
-    "caption": "1500. The Lodis hold Delhi, and much less of India than the Tughlaqs did."
-   },
-   {
-    "year": 1530,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Mughal Empire",
-    "caption": "1530. Babur beat the last Lodi at Panipat in 1526. The Mughals are in."
-   },
-   {
-    "year": 1545,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 4,
-    "holder": "Sur Empire",
-    "caption": "1545. And out again. Sher Shah Suri beat Babur's son Humayun in 1540 and took Delhi."
-   },
-   {
-    "year": 1700,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 3.6,
-    "holder": "Mughal Empire",
-    "caption": "1700. The Mughals came back in 1555 and kept going. Aurangzeb, now past 80, is fighting in the Deccan."
-   },
-   {
-    "year": 1800,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 3.8,
-    "holder": "Maratha Empire",
-    "caption": "1800. The Marathas hold Delhi. There is still a Mughal emperor in the city, with very little empire left."
-   },
-   {
-    "year": 1900,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 3.6,
-    "holder": "British Raj",
-    "caption": "1900. The last Mughal was exiled to Rangoon after the uprising of 1857. Britain rules India, though from Calcutta, not Delhi."
-   },
-   {
-    "year": 1955,
-    "lng": 77.2,
-    "lat": 28.6,
-    "zoom": 3.8,
-    "holder": "Republic of India",
-    "caption": "1955. Delhi is the capital of a republic. Pakistan is on both sides of it."
-   }
-  ]
- },
- {
-  "id": "rome",
-  "title": "Who owned Rome",
-  "blurb": "From the Republic to a united Italy",
-  "stops": [
-   {
-    "year": -100,
-    "lng": 12.5,
-    "lat": 41.95,
+    "year": 1914,
+    "lng": 18.4,
+    "lat": 43.86,
     "zoom": 4.4,
-    "holder": "Roman Republic",
-    "caption": "100 BCE. Rome is a republic. Julius Caesar has just been born."
+    "holder": "Austria-Hungary",
+    "caption": "Sarajevo, 28 June 1914. A bomb has already missed Archduke Franz Ferdinand this morning. Then his driver takes a wrong turn.",
+    "fact": "The car stalled right by one of the plotters. Another had swallowed old poison and jumped into the river. The river was 13 centimetres deep.",
+    "source": "Assassination of Archduke Franz Ferdinand",
+    "place": "Sarajevo"
    },
    {
-    "year": 117,
-    "lng": 12.5,
-    "lat": 41.95,
-    "zoom": 2.8,
-    "holder": "Roman Empire",
-    "caption": "117. The Roman Empire at its largest, in the year the emperor Trajan died."
+    "year": 1914,
+    "lng": 2.9,
+    "lat": 50.85,
+    "zoom": 5,
+    "holder": "Kingdom of Belgium",
+    "caption": "Christmas 1914. The war is five months old. Along the front, soldiers climb out of their trenches to sing, talk and swap buttons and tobacco.",
+    "fact": "About 100,000 British and German soldiers stopped fighting, without orders.",
+    "source": "Christmas truce",
+    "place": "Ypres"
    },
    {
-    "year": 400,
-    "lng": 12.5,
-    "lat": 41.95,
-    "zoom": 3.4,
-    "holder": "Western Roman Empire",
-    "caption": "400. The empire has been run as two halves since 395. Rome is in the western one, and its emperor does not even live there."
-   },
-   {
-    "year": 510,
-    "lng": 12.5,
-    "lat": 41.95,
-    "zoom": 3.6,
-    "holder": "Ostrogothic Kingdom",
-    "caption": "510. The last western emperor was removed in 476. Italy now has a Gothic king, Theodoric, ruling from Ravenna."
-   },
-   {
-    "year": 560,
-    "lng": 12.5,
-    "lat": 41.95,
+    "year": 1917,
+    "lng": -99.1,
+    "lat": 19.4,
     "zoom": 3.2,
-    "holder": "Eastern Roman Empire",
-    "caption": "560. The eastern half took Rome back under Justinian, after a war that wrecked most of Italy."
+    "holder": "Mexico",
+    "caption": "1917. Germany secretly offers Mexico an alliance against the United States. British code breakers read the telegram on its way.",
+    "fact": "Many Americans thought it was a fake, until the German minister who sent it told a reporter: \"I cannot deny it. It is true.\"",
+    "source": "Zimmermann telegram",
+    "place": "Mexico City"
    },
    {
-    "year": 900,
-    "lng": 12.5,
-    "lat": 41.95,
-    "zoom": 4.6,
-    "holder": "Papal States",
-    "caption": "900. The pope is a ruler with land, as he will be for most of the next thousand years."
-   },
-   {
-    "year": 1810,
-    "lng": 12.5,
-    "lat": 41.95,
-    "zoom": 3.6,
-    "holder": "First French Empire",
-    "caption": "1810. Napoleon has annexed Rome, and the pope is his prisoner."
-   },
-   {
-    "year": 1900,
-    "lng": 12.5,
-    "lat": 41.95,
+    "year": 1919,
+    "lng": 2.1,
+    "lat": 48.8,
     "zoom": 4.4,
-    "holder": "Kingdom of Italy",
-    "caption": "1900. Italian troops entered Rome in 1870 and made it the capital. The pope refused to accept it until 1929."
+    "holder": "French Third Republic",
+    "caption": "The peace treaty with Germany is signed at Versailles on 28 June 1919. That is five years to the day since Sarajevo.",
+    "fact": "The economist John Maynard Keynes called it too harsh. The French marshal Ferdinand Foch called it too soft.",
+    "source": "Treaty of Versailles",
+    "place": "Versailles"
+   },
+   {
+    "year": 1940,
+    "lng": 2.4,
+    "lat": 51,
+    "zoom": 5,
+    "holder": "French Third Republic",
+    "caption": "May 1940. An Allied army is trapped on the beach at Dunkirk. Then the German tanks are ordered to stop.",
+    "fact": "More than 800 boats, many of them small private ones, brought 338,226 soldiers away.",
+    "source": "Dunkirk evacuation",
+    "place": "Dunkirk"
+   },
+   {
+    "year": 1942,
+    "lng": 44.5,
+    "lat": 48.7,
+    "zoom": 3.8,
+    "holder": "Union of Soviet Socialist Republics",
+    "caption": "1942. The German army reaches Stalingrad, on the Volga.",
+    "fact": "The tractor factory went on building tanks until German soldiers broke into the plant.",
+    "source": "Battle of Stalingrad",
+    "place": "Stalingrad"
+   },
+   {
+    "year": 1945,
+    "lng": 130.87,
+    "lat": 33.85,
+    "zoom": 4.8,
+    "holder": "Empire of Japan",
+    "caption": "9 August 1945. A plane with the second atomic bomb comes to Kokura and cannot see the city through the haze. It flies on to Nagasaki.",
+    "fact": "Kokura had been a back-up target for the first bomb too.",
+    "source": "Atomic bombings of Hiroshima and Nagasaki",
+    "from": "Kokura",
+    "place": "Kokura"
    }
-  ]
+  ],
+  "open": {
+   "line": "The driver has just taken a wrong turn. A man with a gun is standing right there.",
+   "button": "See what happens",
+   "year": 1914,
+   "lng": 18.4,
+   "lat": 43.86,
+   "zoom": 3.6,
+   "stop": 0,
+   "place": "Sarajevo"
+  },
+  "cover": 0
  },
  {
   "id": "mongols",
@@ -223,7 +453,10 @@
     "lat": 47.2,
     "zoom": 3.6,
     "holder": "Mongol Empire",
-    "caption": "1207. A year ago Temujin was named Genghis Khan. This is what he has."
+    "caption": "1207. A year ago Temujin was named Genghis Khan. This is what he has.",
+    "fact": "His father died when he was eight, and the tribe left the family behind.",
+    "source": "Genghis Khan",
+    "place": "Mongolia"
    },
    {
     "year": 1228,
@@ -231,7 +464,11 @@
     "lat": 47.2,
     "zoom": 2.6,
     "holder": "Mongol Empire",
-    "caption": "1228. Genghis died last year. His empire already reaches from the Pacific coast to the Caspian Sea."
+    "caption": "1228. Genghis died last year. His empire already reaches from the Pacific coast to the Caspian Sea.",
+    "fact": "Nobody knows where he is buried. He is said to have asked his sons to keep it secret.",
+    "source": "Burial place of Genghis Khan",
+    "from": "Genghis Khan",
+    "place": "Mongolia"
    },
    {
     "year": 1245,
@@ -239,7 +476,10 @@
     "lat": 50.4,
     "zoom": 3.2,
     "holder": "Mongol Empire",
-    "caption": "1245. Kyiv was sacked in 1240. Mongol riders have since been as far as Hungary, and turned back."
+    "caption": "1245. Kyiv was sacked in 1240. Mongol riders have since been as far as Hungary, and turned back.",
+    "fact": "They left soon after the great khan Ögedei died, far away in Mongolia. Historians still argue over whether that is what saved Europe.",
+    "source": "Mongol invasion of Europe",
+    "place": "Kyiv"
    },
    {
     "year": 1259,
@@ -247,7 +487,10 @@
     "lat": 33.3,
     "zoom": 3.2,
     "holder": "Mongol Empire",
-    "caption": "1259. Baghdad fell last year, and with it the caliphs who had reigned there for most of five centuries."
+    "caption": "1259. Baghdad fell last year, and with it the caliphs who had reigned there for most of five centuries.",
+    "fact": "Mongols thought it wrong to spill royal blood. So the caliph was rolled up in a carpet and trampled by horses.",
+    "source": "Siege of Baghdad",
+    "place": "Baghdad"
    },
    {
     "year": 1280,
@@ -255,7 +498,11 @@
     "lat": 39.9,
     "zoom": 3,
     "holder": "Yuan Dynasty",
-    "caption": "1280. Kublai rules all of China. Persia and the western steppe go their own way under his relatives."
+    "caption": "1280. Kublai rules all of China. Persia and the western steppe go their own way under his relatives.",
+    "fact": "Twice Kublai sent a fleet against Japan. The storms that wrecked them gave the Japanese the word kamikaze, \"divine wind\".",
+    "source": "Mongol invasions of Japan",
+    "from": "Yuan dynasty",
+    "place": "Khanbaliq (Beijing)"
    },
    {
     "year": 1300,
@@ -263,7 +510,11 @@
     "lat": 38.1,
     "zoom": 3.4,
     "holder": "Ilkhanate",
-    "caption": "1300. The Persian branch. Its khan, Ghazan, has converted to Islam."
+    "caption": "1300. The Persian branch. Its khan, Ghazan, has converted to Islam.",
+    "fact": "It was part of a deal: changing his faith was the price of a general's support.",
+    "source": "Ghazan",
+    "from": "Ilkhanate",
+    "place": "Tabriz"
    },
    {
     "year": 1370,
@@ -271,9 +522,431 @@
     "lat": 39.9,
     "zoom": 3,
     "holder": "Ming Dynasty",
-    "caption": "1370. The Ming took Beijing two years ago and sent the last Yuan emperor back to the steppe."
+    "caption": "1370. The Ming took Beijing two years ago and sent the last Yuan emperor back to the steppe.",
+    "fact": "The first Ming emperor had been an orphan who begged for his food as a young monk.",
+    "source": "Hongwu Emperor",
+    "from": "Ming dynasty",
+    "place": "Beijing"
    }
-  ]
+  ],
+  "cover": 0
+ },
+ {
+  "id": "plague",
+  "title": "How the Black Death got around",
+  "blurb": "From Central Asia to an English village",
+  "stops": [
+   {
+    "year": 1338,
+    "lng": 74.8,
+    "lat": 42.7,
+    "zoom": 3.4,
+    "holder": "Chagatai Khanate",
+    "caption": "1338. Near Lake Issyk-Kul, in what is now Kyrgyzstan, far more people than usual are being buried.",
+    "fact": "Their gravestones say why: \"pestilence\". In 2022 their teeth showed it was the direct ancestor of the plague that later hit Europe.",
+    "source": "Black Death",
+    "place": "Issyk-Kul"
+   },
+   {
+    "year": 1346,
+    "lng": 35.3,
+    "lat": 45.1,
+    "zoom": 4.2,
+    "holder": "Golden Horde",
+    "caption": "1346. A Mongol army outside the port of Caffa falls ill.",
+    "fact": "One writer says they threw their dead over the walls. He is the only one who says so. It more likely came in by ship.",
+    "source": "Siege of Caffa",
+    "place": "Caffa"
+   },
+   {
+    "year": 1347,
+    "lng": 15.5,
+    "lat": 38.1,
+    "zoom": 4.6,
+    "holder": "Kingdom of Sicily",
+    "caption": "October 1347. Twelve ships from Genoa reach Sicily with the plague on board.",
+    "fact": "Much of Poland was spared this first time. Nobody is sure why.",
+    "source": "Consequences of the Black Death",
+    "from": "Black Death",
+    "place": "Messina"
+   },
+   {
+    "year": 1381,
+    "lng": 0.2,
+    "lat": 51.4,
+    "zoom": 5,
+    "holder": "Kingdom of England",
+    "caption": "1381. So many workers have died that the rest can ask for more. The government holds wages down and puts a new tax on everyone. England revolts.",
+    "fact": "It is called the Peasants' Revolt, but nobody called it that then. The word \"peasant\" was not in English yet.",
+    "source": "Peasants' Revolt",
+    "place": "London"
+   },
+   {
+    "year": 1423,
+    "lng": 12.3,
+    "lat": 45.5,
+    "zoom": 4.8,
+    "holder": "Republic of Venice",
+    "caption": "By the 1400s, ships that may carry plague have to wait before anyone can land.",
+    "fact": "At first it was thirty days. Then it was forty, and the Venetian word for that gave us \"quarantine\".",
+    "source": "Quarantine",
+    "place": "Venice"
+   },
+   {
+    "year": 1666,
+    "lng": -1.67,
+    "lat": 53.28,
+    "zoom": 5.2,
+    "holder": "Kingdom of England",
+    "caption": "1666. Plague has come to the village of Eyam in a bundle of cloth. The villagers decide to shut themselves in, so that it goes no further.",
+    "fact": "Neighbours left food at the edge of the village. The money for it lay in holes filled with vinegar.",
+    "source": "Eyam",
+    "place": "Eyam"
+   }
+  ],
+  "open": {
+   "line": "There is plague in the village. The people inside have just decided to lock themselves in.",
+   "button": "Find out why",
+   "year": 1666,
+   "lng": -1.67,
+   "lat": 53.28,
+   "zoom": 3.6,
+   "stop": 5,
+   "place": "Eyam"
+  },
+  "cover": 2
+ },
+ {
+  "id": "delhi",
+  "title": "Who sat in Delhi",
+  "blurb": "Eight hundred years of new owners",
+  "stops": [
+   {
+    "year": 1250,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Mamluk Dynasty",
+    "caption": "1250. Delhi is ruled by the Mamluks. The word means \"owned\": the founder of this line had been a slave soldier.",
+    "fact": "Sultan Iltutmish, who made Delhi the capital, had been bought by a man who was a slave himself. That made him the slave of a slave.",
+    "source": "Iltutmish",
+    "from": "Mamluk dynasty (Delhi)",
+    "place": "Delhi"
+   },
+   {
+    "year": 1300,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Khalji Dynasty",
+    "caption": "1300. The Khaljis took the throne ten years ago. Alauddin Khalji is sultan.",
+    "fact": "Alauddin set the prices in Delhi's markets. One writer of his century said the aim was to make low pay bearable for his soldiers.",
+    "source": "Alauddin Khalji",
+    "from": "Khalji dynasty",
+    "place": "Delhi"
+   },
+   {
+    "year": 1350,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Tughlaq Dynasty",
+    "caption": "1350. Now the Tughlaqs. Their second sultan once moved the capital from Delhi to Daulatabad, far to the south, and then moved it back.",
+    "fact": "He also made brass and copper coins worth as much as gold and silver. Nobody could tell his from the forged ones, and they were soon gone.",
+    "source": "Muhammad bin Tughluq",
+    "place": "Delhi"
+   },
+   {
+    "year": 1500,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Lodi Dynasty",
+    "caption": "1500. The Lodis hold Delhi, and much less of India than the Tughlaqs did.",
+    "fact": "Sultan Sikandar Lodi wrote poetry on the side: a book of 9,000 verses, in Persian.",
+    "source": "Sikandar Khan Lodi",
+    "from": "Lodi dynasty",
+    "place": "Delhi"
+   },
+   {
+    "year": 1530,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Mughal Empire",
+    "caption": "1530. Babur beat the last Lodi at Panipat in 1526. The Mughals are in.",
+    "fact": "Babur had 12,000 men. The sultan had at least 50,000, and 1,000 elephants. The noise of Babur's cannon made the elephants panic.",
+    "source": "First Battle of Panipat",
+    "from": "Babur",
+    "place": "Delhi"
+   },
+   {
+    "year": 1545,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 4,
+    "holder": "Sur Empire",
+    "caption": "1545. And out again. Sher Shah Suri beat Babur's son Humayun in 1540 and took Delhi.",
+    "fact": "Humayun won Delhi back in 1555. Six months later he tripped on his library stairs with his arms full of books, and died.",
+    "source": "Humayun",
+    "from": "Sher Shah Suri",
+    "place": "Delhi"
+   },
+   {
+    "year": 1700,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.6,
+    "holder": "Mughal Empire",
+    "caption": "1700. The Mughals came back in 1555 and kept going. Aurangzeb, now past 80, is fighting in the Deccan.",
+    "fact": "He ruled one of the largest empires on Earth and lies in a plain grave under the open sky.",
+    "source": "Aurangzeb",
+    "from": "Mughal Empire",
+    "place": "Delhi"
+   },
+   {
+    "year": 1800,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.8,
+    "holder": "Maratha Empire",
+    "caption": "1800. The Marathas hold Delhi. There is still a Mughal emperor in the city, with very little empire left.",
+    "fact": "The emperor, Shah Alam II, is blind. A man who had ransacked the palace for treasure and not found enough put out his eyes in 1788.",
+    "source": "Shah Alam II",
+    "from": "Maratha Empire",
+    "place": "Delhi"
+   },
+   {
+    "year": 1900,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.6,
+    "holder": "British Raj",
+    "caption": "1900. The last Mughal was exiled to Rangoon after the uprising of 1857. Britain rules India, though from Calcutta, not Delhi.",
+    "fact": "The last Mughal emperor, Bahadur Shah Zafar, was also a poet. Part of his work was lost in the uprising.",
+    "source": "Bahadur Shah Zafar",
+    "from": "British Raj",
+    "place": "Delhi"
+   },
+   {
+    "year": 1955,
+    "lng": 77.2,
+    "lat": 28.6,
+    "zoom": 3.8,
+    "holder": "Republic of India",
+    "caption": "1955. Delhi is the capital of a republic. Pakistan is on both sides of it.",
+    "fact": "The constitution of India was written out by hand, by one calligrapher, and every page was decorated by artists.",
+    "source": "Constitution of India",
+    "from": "Delhi",
+    "place": "Delhi"
+   }
+  ],
+  "open": {
+   "line": "Twelve thousand men with cannon are waiting for a thousand elephants.",
+   "button": "See who wins",
+   "year": 1526,
+   "lng": 77.2,
+   "lat": 28.6,
+   "zoom": 3.2,
+   "stop": 4,
+   "place": "Delhi"
+  },
+  "cover": 4
+ },
+ {
+  "id": "smallpox",
+  "title": "The last case",
+  "blurb": "How we got rid of smallpox",
+  "stops": [
+   {
+    "year": -1145,
+    "lng": 32.6,
+    "lat": 25.7,
+    "zoom": 4,
+    "holder": "New Kingdom of Egypt",
+    "caption": "About 1145 BCE. The pharaoh Ramesses V dies in his early thirties.",
+    "fact": "His mummy has marks on its face. If they are from smallpox, he is one of the first people we know who had it.",
+    "source": "Ramesses V",
+    "place": "Thebes"
+   },
+   {
+    "year": 1718,
+    "lng": 28.7,
+    "lat": 41.1,
+    "zoom": 3.8,
+    "holder": "Ottoman Empire",
+    "caption": "1718. In Constantinople, old women scratch a little smallpox into healthy people to protect them. An English visitor, Lady Mary Wortley Montagu, has it done to her small son.",
+    "fact": "Back in England, seven prisoners waiting to be executed were offered the same thing instead. All seven lived, and went free.",
+    "source": "Lady Mary Wortley Montagu",
+    "place": "Constantinople"
+   },
+   {
+    "year": 1721,
+    "lng": -71.2,
+    "lat": 42.3,
+    "zoom": 3.6,
+    "holder": "British Colonial Empire",
+    "caption": "1721. Smallpox reaches Boston. An enslaved African man, Onesimus, has told the man who owns him how it is prevented where he comes from.",
+    "fact": "Of 280 people who tried it, six died. Of nearly 5,900 who did not, 844 did.",
+    "source": "Onesimus (Bostonian)",
+    "place": "Boston"
+   },
+   {
+    "year": 1796,
+    "lng": -2.45,
+    "lat": 51.7,
+    "zoom": 5,
+    "holder": "Kingdom of Great Britain",
+    "caption": "1796. Edward Jenner scratches the arm of his gardener's son with pus from a milder disease, cowpox. The boy is now safe from smallpox.",
+    "fact": "The cow was called Blossom. Her hide still hangs in a London medical school, and \"vaccine\" comes from the Latin for cow.",
+    "source": "Edward Jenner",
+    "place": "Berkeley"
+   },
+   {
+    "year": 1803,
+    "lng": -8.4,
+    "lat": 43.25,
+    "zoom": 3.4,
+    "holder": "Kingdom of Spain",
+    "caption": "1803. A Spanish ship takes the vaccine to the Americas. There is no way to keep it cold, so it travels in children.",
+    "fact": "Twenty-two orphan boys were on board. Two were infected at a time, and each pair passed it on to the next.",
+    "source": "Balmis Expedition",
+    "place": "A Coruña"
+   },
+   {
+    "year": 1977,
+    "lng": 44.7,
+    "lat": 1.75,
+    "zoom": 3.8,
+    "holder": "Federal Republic of Somalia",
+    "caption": "1977. In Merca, Somalia, a hospital cook called Ali Maow Maalin shows two sick children the way. He becomes the last person to catch smallpox in the wild.",
+    "fact": "The ride took 15 minutes at most. He got well, and nobody caught it from him.",
+    "source": "Ali Maow Maalin",
+    "place": "Merca"
+   }
+  ],
+  "open": {
+   "line": "Twenty-two orphans are crossing the Atlantic. The youngest is three, and they are carrying the vaccine.",
+   "button": "Sail with them",
+   "year": 1803,
+   "lng": -25,
+   "lat": 35,
+   "zoom": 2.4,
+   "stop": 4,
+   "place": "At sea"
+  },
+  "cover": 3
+ },
+ {
+  "id": "rome",
+  "title": "Who owned Rome",
+  "blurb": "From the Republic to a united Italy",
+  "stops": [
+   {
+    "year": -100,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.4,
+    "holder": "Roman Republic",
+    "caption": "100 BCE. Rome is a republic. Julius Caesar has just been born.",
+    "fact": "As a young man Caesar was caught by pirates and had to be ransomed. Writers later improved the story a good deal.",
+    "source": "Julius Caesar",
+    "place": "Rome"
+   },
+   {
+    "year": 117,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 2.8,
+    "holder": "Roman Empire",
+    "caption": "117. The Roman Empire at its largest, in the year the emperor Trajan died.",
+    "fact": "Parts of two hills were dug away to make room for Trajan's new forum. Loot from his war in Dacia paid for it.",
+    "source": "Trajan",
+    "place": "Rome"
+   },
+   {
+    "year": 400,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.4,
+    "holder": "Western Roman Empire",
+    "caption": "400. The empire has been run as two halves since 395. Rome is in the western one, and its emperor does not even live there.",
+    "fact": "Rome was sacked ten years later. One old story says the emperor panicked because he thought his pet chicken had died. It was called Rome. The story is probably made up.",
+    "source": "Honorius (emperor)",
+    "from": "Western Roman Empire",
+    "place": "Rome"
+   },
+   {
+    "year": 510,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.6,
+    "holder": "Ostrogothic Kingdom",
+    "caption": "510. The last western emperor was removed in 476. Italy now has a Gothic king, Theodoric, ruling from Ravenna.",
+    "fact": "He got Italy at a dinner. He raised a toast to the old ruler, then drew his sword and cut him down.",
+    "source": "Theodoric the Great",
+    "from": "Ostrogothic Kingdom",
+    "place": "Rome"
+   },
+   {
+    "year": 560,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.2,
+    "holder": "Eastern Roman Empire",
+    "caption": "560. The eastern half took Rome back under Justinian, after a war that wrecked most of Italy.",
+    "fact": "In the siege of 537 the Goths cut the water that drove Rome's flour mills. The defenders built mills that floated on the Tiber.",
+    "source": "Siege of Rome (537–538)",
+    "from": "Gothic War (535–554)",
+    "place": "Rome"
+   },
+   {
+    "year": 900,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.6,
+    "holder": "Papal States",
+    "caption": "900. The pope is a ruler with land, as he will be for most of the next thousand years.",
+    "fact": "Three years ago a pope had a dead pope dug up, propped on a throne and put on trial.",
+    "source": "Cadaver Synod",
+    "from": "Papal States",
+    "place": "Rome"
+   },
+   {
+    "year": 1810,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 3.6,
+    "holder": "First French Empire",
+    "caption": "1810. Napoleon has annexed Rome, and the pope is his prisoner.",
+    "fact": "Six years earlier the same pope had been a guest at Napoleon's coronation.",
+    "source": "Pope Pius VII",
+    "place": "Rome"
+   },
+   {
+    "year": 1900,
+    "lng": 12.5,
+    "lat": 41.95,
+    "zoom": 4.4,
+    "holder": "Kingdom of Italy",
+    "caption": "1900. Italian troops entered Rome in 1870 and made it the capital. The pope refused to accept it until 1929.",
+    "fact": "For 59 years no pope would set foot outside the Vatican.",
+    "source": "Prisoner in the Vatican",
+    "from": "Capture of Rome",
+    "place": "Rome"
+   }
+  ],
+  "open": {
+   "line": "The pope has been dead for nine months. Today he goes on trial.",
+   "button": "Go to the trial",
+   "year": 897,
+   "lng": 12.5,
+   "lat": 41.95,
+   "zoom": 3.4,
+   "stop": 5,
+   "place": "Rome"
+  },
+  "cover": 2
  },
  {
   "id": "ottomans",
@@ -286,7 +959,11 @@
     "lat": 41.15,
     "zoom": 5,
     "holder": "Byzantine Empire",
-    "caption": "1310. Constantinople is Byzantine. The Ottomans are a small patch to the south-east of it."
+    "caption": "1310. Constantinople is Byzantine. The Ottomans are a small patch to the south-east of it.",
+    "fact": "A legend says the first of the Ottomans dreamed of a tree whose branches grew to cover the world. The story turns up more than a century after he died.",
+    "source": "Osman's Dream",
+    "from": "Osman I",
+    "place": "Constantinople"
    },
    {
     "year": 1400,
@@ -294,7 +971,10 @@
     "lat": 41.15,
     "zoom": 4.6,
     "holder": "Byzantine Empire",
-    "caption": "1400. The Ottomans are now on both sides of the city. The Byzantine emperor is touring Paris and London, asking for help."
+    "caption": "1400. The Ottomans are now on both sides of the city. The Byzantine emperor is touring Paris and London, asking for help.",
+    "fact": "He stayed with the king of England for two months and went home showered with gifts. He was the only Byzantine emperor ever to visit England.",
+    "source": "Manuel II Palaiologos",
+    "place": "Constantinople"
    },
    {
     "year": 1453,
@@ -302,7 +982,10 @@
     "lat": 41.15,
     "zoom": 4.6,
     "holder": "Ottoman Empire",
-    "caption": "1453. Mehmed II takes the city on 29 May. He is 21."
+    "caption": "1453. Mehmed II takes the city on 29 May. He is 21.",
+    "fact": "One of his cannon was so big that it took 60 oxen and more than 400 men to drag it there.",
+    "source": "Fall of Constantinople",
+    "place": "Constantinople"
    },
    {
     "year": 1600,
@@ -310,7 +993,11 @@
     "lat": 41.15,
     "zoom": 3,
     "holder": "Ottoman Empire",
-    "caption": "1600. The city now runs an empire on three continents."
+    "caption": "1600. The city now runs an empire on three continents.",
+    "fact": "Sultan Mehmed III began his reign, in 1595, by having all nineteen of his brothers killed.",
+    "source": "Mehmed III",
+    "from": "Ottoman Empire",
+    "place": "Constantinople"
    },
    {
     "year": 1914,
@@ -318,7 +1005,11 @@
     "lat": 41.15,
     "zoom": 3.2,
     "holder": "Ottoman Empire",
-    "caption": "1914. Most of its land in Europe is gone, and all of North Africa. The empire joins the First World War this autumn, on the losing side."
+    "caption": "1914. Most of its land in Europe is gone, and all of North Africa. The empire joins the First World War this autumn, on the losing side.",
+    "fact": "Two German warships joined the Ottoman navy that summer. The German crews came with them and put on fezzes.",
+    "source": "SMS Goeben",
+    "from": "Ottoman Empire",
+    "place": "Constantinople"
    },
    {
     "year": 1920,
@@ -326,7 +1017,10 @@
     "lat": 41.15,
     "zoom": 5,
     "holder": "Allied-occupied Constantinople",
-    "caption": "1920. British, French and Italian troops occupy the city."
+    "caption": "1920. British, French and Italian troops occupy the city.",
+    "fact": "The troops had come in 1918. That was the first time the city had changed hands since 1453.",
+    "source": "Occupation of Istanbul",
+    "place": "Constantinople"
    },
    {
     "year": 1925,
@@ -334,8 +1028,23 @@
     "lat": 41.15,
     "zoom": 4.2,
     "holder": "Turkey",
-    "caption": "1925. The troops have left and the sultan has too. Turkey is a republic, with its capital at Ankara."
+    "caption": "1925. The troops have left and the sultan has too. Turkey is a republic, with its capital at Ankara.",
+    "fact": "In November 1925 the new parliament banned the fez and told its members to wear hats.",
+    "source": "Hat Revolution",
+    "from": "Atatürk's reforms",
+    "place": "Istanbul"
    }
-  ]
+  ],
+  "open": {
+   "line": "Sixty oxen are dragging one cannon towards the walls of Constantinople.",
+   "button": "See what it does",
+   "year": 1453,
+   "lng": 28.6,
+   "lat": 41.15,
+   "zoom": 3.4,
+   "stop": 2,
+   "place": "Constantinople"
+  },
+  "cover": 2
  }
 ]
