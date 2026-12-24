@@ -76,7 +76,7 @@ export default function App() {
         store.set({ commandOpen: !s.commandOpen });
         return;
       }
-      if (isTyping(e.target)) return;
+      if (isTyping(e.target) && document.activeElement === e.target) return;
 
       // a running story owns the arrows; it handles them on capture
       if (s.story && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;

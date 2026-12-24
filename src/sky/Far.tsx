@@ -99,8 +99,10 @@ async function picture(born: number, way: Life[]): Promise<void> {
     x.fillStyle = r.me ? "#ffc93c" : i === rows.length - 1 ? "#ff7a5c" : "#9fb4f5"; x.fillRect(a, y - bar / 2, Math.max(5, z - a), bar);
     const label = r.me ? `Me, born ${born}` : `${r.name}, ${r.about ? "about " : ""}${r.a < 0 ? formatYear(r.a) : r.a} to ${r.z < 0 ? formatYear(r.z) : r.z}`;
     const face = r.face ? r0 * 2 + 14 : 0;
-    fit(label, text, Math.min(36, step * 0.3), W - 140 - face);
-    const wide = x.measureText(label).width + face, right = z + 18 + wide < W - 30, lx = right ? z + 18 : a - 18 - wide > 30 ? a - 18 - wide : 0;
+    // beside the bar, on the side with more room; on the bar itself only if the bar is the widest of the three
+    const after = W - 48 - z, before = a - 48, on = z - a - 24, room = Math.max(after, before, on);
+    fit(label, text, Math.min(36, step * 0.3), room - face);
+    const wide = x.measureText(label).width + face, lx = room === on ? 0 : after >= wide || after >= before ? z + 18 : a - 18 - wide;
     if (r.face) { const cx = (lx || a + 10) + r0, side = Math.min(r.face.width, r.face.height); x.save(); x.beginPath(); x.arc(cx, y, r0, 0, 7); x.clip(); x.drawImage(r.face, (r.face.width - side) / 2, 0, side, side, cx - r0, y - r0, r0 * 2, r0 * 2); x.restore(); }
     x.fillStyle = lx ? "#fff6dc" : "#06102f"; x.fillText(label, (lx || a + 10) + face, y + 11);
   });

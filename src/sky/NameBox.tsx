@@ -28,7 +28,7 @@ export default function NameBox({ all, lost, not, label, placeholder, onPick }: 
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (list.length) setAt((at + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length); }
           else if (e.key === "Enter" && list[at]) { e.preventDefault(); take(list[at]); }
-          else if (e.key === "Escape" && typed) { e.stopPropagation(); setTyped(""); }
+          else if (e.key === "Escape") { if (typed) { e.stopPropagation(); setTyped(""); } else e.currentTarget.blur(); }
         }}
       />
       {open && (

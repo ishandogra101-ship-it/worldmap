@@ -576,7 +576,7 @@ kbd { font: 700 15px/1 var(--text); display: inline-block; padding: 5px 8px; mar
 
 .meet__run { margin-left: 16px; color: var(--gold) }
 .meet__more { display: flex; justify-content: space-between; align-items: center; gap: 4px 20px; flex-wrap: wrap; font-weight: 700; animation: fade .6s 3.1s both } .meet__more .year__all { padding: 0 }
-.meet--end .meet__from { margin-top: 2px }
+.meet--end .meet__from { margin-top: 2px } .meet__from a { padding-block: 6px }
 
 /* the first screen: the same two people, with the ways in */
 .meet--open { z-index: 8; bottom: var(--line); grid-template-columns: minmax(0, 27%) 1fr minmax(0, 27%) }
